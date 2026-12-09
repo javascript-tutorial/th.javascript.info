@@ -2,11 +2,11 @@ importance: 5
 
 ---
 
-# Error ตอนสร้างอินสแตนซ์
+# ข้อผิดพลาดเมื่อสร้างอินสแตนซ์ (instance)
 
-โค้ดด้านล่างมี `Rabbit` สืบทอดจาก `Animal`
+ในตัวอย่างนี้ คลาส (class) `Rabbit` สืบทอดจาก `Animal`
 
-แต่น่าเสียดาย ออบเจ็กต์ `Rabbit` สร้างไม่ได้ อะไรผิดพลาด? ลองแก้ดู
+เมื่อเรียก `new Rabbit("White Rabbit")` กลับเกิดข้อผิดพลาด ลองหาสาเหตุแล้วแก้โค้ดให้สร้างกระต่ายและแสดงชื่อของมันได้
 ```js run
 class Animal {
 
@@ -24,7 +24,7 @@ class Rabbit extends Animal {
 }
 
 *!*
-let rabbit = new Rabbit("White Rabbit"); // Error: this is not defined
+let rabbit = new Rabbit("White Rabbit"); // ReferenceError
 */!*
 alert(rabbit.name);
 ```

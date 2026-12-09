@@ -2,11 +2,11 @@ importance: 3
 
 ---
 
-# Class extends Object?
+# ถ้าเขียนให้คลาส (class) สืบทอดจาก Object จะต่างกันอย่างไร?
 
-อย่างที่เราทราบ ออบเจ็กต์ทุกตัวจะสืบทอดจาก `Object.prototype` โดยปกติ ทำให้เข้าถึงเมธอดทั่วไปของออบเจ็กต์ได้ เช่น `hasOwnProperty` เป็นต้น
+โดยปกติ ออบเจ็กต์ (object) สืบทอดจาก `Object.prototype` จึงเรียกเมธอด (method) ที่ใช้ได้กับออบเจ็กต์ทั่วไป เช่น `hasOwnProperty` ได้
 
-ตัวอย่าง:
+ลองดูตัวอย่างของ `Rabbit`
 
 ```js run
 class Rabbit {
@@ -18,16 +18,16 @@ class Rabbit {
 let rabbit = new Rabbit("Rab");
 
 *!*
-// เมธอด hasOwnProperty มาจาก Object.prototype
+// เมธอด hasOwnProperty สืบทอดมาจาก Object.prototype
 alert( rabbit.hasOwnProperty('name') ); // true
 */!*
 ```
 
-แต่ถ้าเราเขียนแบบระบุชัดเจนว่า `"class Rabbit extends Object"` ผลลัพธ์จะต่างจาก `"class Rabbit"` ธรรมดาไหม?
+ถ้าเปลี่ยนจาก `class Rabbit` เป็น `class Rabbit extends Object` ผลจะยังเหมือนเดิมไหม?
 
-ต่างกันตรงไหน?
+ลองอธิบายว่าคลาสสองแบบนี้ต่างกันตรงไหน
 
-ลองดูตัวอย่างโค้ดนี้ (ซึ่งใช้ไม่ได้ -- ทำไม? แก้ยังไง?):
+โค้ดด้านล่างนี้เกิดข้อผิดพลาด ลองหาสาเหตุแล้วแก้ให้บรรทัดสุดท้ายแสดง `true` ได้เหมือนตัวอย่างแรก
 
 ```js
 class Rabbit extends Object {
@@ -36,7 +36,7 @@ class Rabbit extends Object {
   }
 }
 
-let rabbit = new Rabbit("Rab");
+let rabbit = new Rabbit("Rab"); // เกิดข้อผิดพลาดขณะสร้างกระต่าย
 
-alert( rabbit.hasOwnProperty('name') ); // Error
+alert( rabbit.hasOwnProperty('name') );
 ```

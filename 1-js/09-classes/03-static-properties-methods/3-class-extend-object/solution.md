@@ -1,14 +1,14 @@
-มาดูกันก่อนว่าทำไมโค้ดด้านบนถึงใช้ไม่ได้
+เริ่มจากข้อผิดพลาดที่เกิดตอนสร้าง `rabbit` ในตัวอย่างที่สอง
 
-สาเหตุจะเห็นชัดเมื่อลองรันดู คลาสลูกที่สืบทอดมาจำเป็นต้องเรียก `super()` ในคอนสตรักเตอร์ ไม่อย่างนั้น `"this"` จะยังไม่ถูกกำหนดค่า
+เมื่อคลาส (class) `Rabbit` สืบทอดจาก `Object` คอนสตรักเตอร์ (constructor) ของ `Rabbit` ต้องเรียก `super()` ก่อนจึงจะใช้ `this` ได้ ในโจทย์ เราพยายามเขียน `this.name` ตั้งแต่ก่อนเรียก `super()`
 
-แก้ไขได้ดังนี้:
+แก้โดยเรียกคอนสตรักเตอร์ของคลาสแม่ (parent class) ก่อนบรรทัดที่ใช้ `this`
 
 ```js run
 class Rabbit extends Object {
   constructor(name) {
 *!*
-    super(); // ต้องเรียกคอนสตรักเตอร์ของคลาสแม่เมื่อมีการสืบทอด
+    super(); // เรียกคอนสตรักเตอร์ของคลาสแม่ก่อนใช้ this
 */!*
     this.name = name;
   }
@@ -19,16 +19,16 @@ let rabbit = new Rabbit("Rab");
 alert( rabbit.hasOwnProperty('name') ); // true
 ```
 
-แต่ยังไม่จบแค่นี้
+ตอนนี้ `rabbit.hasOwnProperty('name')` ให้ผลเป็น `true` ทั้งสองตัวอย่างแล้ว
 
-แม้แก้ไขแล้ว ยังมีความแตกต่างสำคัญระหว่าง `"class Rabbit extends Object"` กับ `class Rabbit` ธรรมดา
+ถึงอย่างนั้น `class Rabbit extends Object` กับ `class Rabbit` ก็ยังสืบทอดต่างกัน
 
-อย่างที่เราทราบ ไวยากรณ์ "extends" สร้างการเชื่อมโยงโปรโตไทป์ 2 จุด:
+เมื่อใช้ `extends` จะเกิดความเชื่อมโยงผ่านโปรโตไทป์ (prototype) สองแห่ง
 
-1. ระหว่าง `"prototype"` ของคอนสตรักเตอร์ (สำหรับเมธอดปกติ)
-2. ระหว่างตัวคอนสตรักเตอร์เอง (สำหรับเมธอด static)
+1. `Rabbit.prototype` ของคลาสลูก (child class) สืบทอดจาก `Object.prototype` ของคลาสแม่ เส้นทางนี้ใช้หาเมธอด (method) ที่เรียกผ่านอินสแตนซ์ (instance)
+2. ตัวคอนสตรักเตอร์ของคลาสลูกเองสืบทอดจากคอนสตรักเตอร์ของคลาสแม่ เส้นทางนี้ใช้หาเมธอดแบบสแตติก (static)
 
-ในกรณีของ `class Rabbit extends Object` จะเป็นแบบนี้:
+เมื่อตรวจทั้งสองเส้นทางใน `class Rabbit extends Object` จึงได้ผลดังนี้
 
 ```js run
 class Rabbit extends Object {}
@@ -37,45 +37,45 @@ alert( Rabbit.prototype.__proto__ === Object.prototype ); // (1) true
 alert( Rabbit.__proto__ === Object ); // (2) true
 ```
 
-ดังนั้น `Rabbit` จึงเข้าถึงเมธอด static ของ `Object` ผ่านตัว `Rabbit` ได้เลย เช่น:
+ตัวคลาส `Rabbit` จึงเรียกเมธอดแบบสแตติกของ `Object` ได้ เช่น `getOwnPropertyNames`
 
 ```js run
 class Rabbit extends Object {}
 
 *!*
-// ปกติเราเรียก Object.getOwnPropertyNames
+// โดยปกติเราจะเรียก Object.getOwnPropertyNames
 alert ( Rabbit.getOwnPropertyNames({a: 1, b: 2})); // a,b
 */!*
 ```
 
-แต่ถ้าไม่มี `extends Object` ค่า `Rabbit.__proto__` จะไม่ชี้ไปที่ `Object`
+แล้วถ้าประกาศแค่ `class Rabbit` ล่ะ? คราวนี้ `Rabbit.__proto__` จะชี้ไปยัง `Function.prototype` โดยตรง
 
-ลองดูตัวอย่าง:
+ลองตรวจเส้นทางเดิมทั้งสองแห่งอีกครั้ง
 
 ```js run
 class Rabbit {}
 
 alert( Rabbit.prototype.__proto__ === Object.prototype ); // (1) true
 alert( Rabbit.__proto__ === Object ); // (2) false (!)
-alert( Rabbit.__proto__ === Function.prototype ); // เป็นค่าเริ่มต้นของทุกฟังก์ชัน
+alert( Rabbit.__proto__ === Function.prototype ); // เช่นเดียวกับฟังก์ชันทั่วไป
 
 *!*
-// ไม่มีฟังก์ชันนี้ใน Rabbit
+// เกิดข้อผิดพลาด เพราะ Rabbit ไม่มีเมธอดนี้
 alert ( Rabbit.getOwnPropertyNames({a: 1, b: 2})); // Error
 */!*
 ```
 
-ในกรณีนี้ `Rabbit` จึงเข้าถึงเมธอด static ของ `Object` ไม่ได้
+อินสแตนซ์ยังคงสืบทอดเมธอดจาก `Object.prototype` แต่ตัวคลาส `Rabbit` ในตัวอย่างนี้หาเมธอดแบบสแตติกของ `Object` ไม่เจอ
 
-อีกอย่าง `Function.prototype` ก็มีเมธอดทั่วไปของฟังก์ชัน เช่น `call`, `bind` เป็นต้น ซึ่งใช้ได้ทั้งสองกรณี เพราะคอนสตรักเตอร์ `Object` ในตัวก็มี `Object.__proto__ === Function.prototype` เช่นกัน
+อย่างไรก็ตาม ทั้งสองคลาสใช้เมธอดของฟังก์ชัน (function) เช่น `call` และ `bind` ได้ เพราะเมธอดเหล่านี้อยู่บน `Function.prototype` แม้จะเขียน `extends Object` เส้นทางก็ยังไปถึงที่เดียวกัน เนื่องจาก `Object.__proto__ === Function.prototype`
 
-ภาพประกอบ:
+ภาพนี้แสดงเส้นทางค้นหาเมธอดจากตัวคลาสทั้งสองแบบ
 
-![](rabbit-extends-object.svg)
+![|alt="ถ้าประกาศเพียง class Rabbit การค้นหาจะไปจาก Rabbit ถึง Function.prototype โดยตรง ถ้าใช้ extends Object จะผ่าน Object ก่อน"](rabbit-extends-object.svg)
 
-สรุปสั้นๆ ความแตกต่างมีสองข้อ:
+สรุปความแตกต่างได้สองข้อ
 
 | class Rabbit | class Rabbit extends Object  |
 |--------------|------------------------------|
-| --             | ต้องเรียก `super()` ในคอนสตรักเตอร์ |
+| เริ่มใช้ `this` ในคอนสตรักเตอร์ได้เลย | ต้องเรียก `super()` ก่อนใช้ `this` ในคอนสตรักเตอร์ |
 | `Rabbit.__proto__ === Function.prototype` | `Rabbit.__proto__ === Object` |

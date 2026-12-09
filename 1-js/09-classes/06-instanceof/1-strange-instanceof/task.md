@@ -2,9 +2,9 @@ importance: 5
 
 ---
 
-# instanceof ที่ดูแปลกๆ
+# ทำไม a instanceof B ถึงคืนค่า true?
 
-ในโค้ดด้านล่าง ทำไม `instanceof` ถึงคืนค่า `true`? ทั้งๆ ที่ `a` ไม่ได้ถูกสร้างจาก `B()` เลย
+โค้ดนี้สร้าง `a` ด้วย `new A()` ทั้งที่ไม่ได้ใช้ `B` สร้าง `a` เลย ทำไมตัวดำเนินการ (operator) `instanceof` จึงให้ผลดังที่เห็น?
 
 ```js run
 function A() {}

@@ -1,42 +1,42 @@
-# การตรวจสอบคลาส: "instanceof"
+# ตรวจสอบคลาส (class) ด้วย instanceof
 
-ตัวดำเนินการ `instanceof` ใช้ตรวจสอบว่าออบเจ็กต์นั้นเป็นอินสแตนซ์ของคลาสใดคลาสหนึ่งหรือไม่ โดยตรวจสอบรวมถึงการสืบทอดด้วย
+ตัวดำเนินการ (operator) `instanceof` ใช้ตรวจว่าออบเจ็กต์ (object) เป็นอินสแตนซ์ (instance) ของคลาสที่ระบุหรือไม่ ตามปกติ ออบเจ็กต์ที่สร้างจากคลาสลูก (child class) จะผ่านการตรวจทั้งกับคลาสลูกและกับคลาสแม่ (parent class)
 
-การตรวจสอบแบบนี้จำเป็นในหลายสถานการณ์ ยกตัวอย่างเช่น ใช้สร้างฟังก์ชันแบบ *polymorphic* ที่จัดการอาร์กิวเมนต์ต่างกันตามชนิดของข้อมูล
+เรานำผลนี้ไปใช้ได้ เช่น เมื่อเขียนฟังก์ชัน (function) ที่รับอาร์กิวเมนต์ (argument) ได้หลายชนิดและเลือกวิธีจัดการตามชนิดที่ได้รับ ฟังก์ชันที่ทำงานได้หลายรูปแบบเช่นนี้เรียกว่า *polymorphic function*
 
 ## ตัวดำเนินการ instanceof [#ref-instanceof]
 
-รูปแบบการเขียนเป็นดังนี้:
+เราเขียนออบเจ็กต์ที่จะตรวจไว้ทางซ้าย และคลาสไว้ทางขวา
 ```js
 obj instanceof Class
 ```
 
-จะคืนค่า `true` ถ้า `obj` เป็นอินสแตนซ์ของ `Class` หรือคลาสที่สืบทอดมาจากคลาสนั้น
+ในการตรวจตามปกติ ถ้า `obj` เป็นอินสแตนซ์ของ `Class` หรือของคลาสที่สืบทอดจาก `Class` นิพจน์ (expression) นี้จะคืนค่า `true`
 
-ตัวอย่างเช่น:
+ลองตรวจออบเจ็กต์ที่สร้างจากคลาส `Rabbit`
 
 ```js run
 class Rabbit {}
 let rabbit = new Rabbit();
 
-// rabbit เป็นออบเจ็กต์ของคลาส Rabbit ไหม?
+// rabbit เป็นอินสแตนซ์ของ Rabbit หรือไม่?
 *!*
 alert( rabbit instanceof Rabbit ); // true
 */!*
 ```
 
-ใช้ได้กับคอนสตรักเตอร์ฟังก์ชันเช่นกัน:
+ถ้าใช้ฟังก์ชันคอนสตรักเตอร์ (constructor function) สร้างออบเจ็กต์ ก็ตรวจได้เหมือนกัน
 
 ```js run
 *!*
-// ใช้ฟังก์ชันแทนคลาส
+// คราวนี้ประกาศฟังก์ชันแทนคลาส
 function Rabbit() {}
 */!*
 
 alert( new Rabbit() instanceof Rabbit ); // true
 ```
 
-...รวมถึงคลาสมาตรฐานอย่าง `Array` ด้วย:
+เรายังใช้ `instanceof` กับคลาสมาตรฐานของภาษา (built-in class) อย่าง `Array` ได้ด้วย
 
 ```js run
 let arr = [1, 2, 3];
@@ -44,19 +44,19 @@ alert( arr instanceof Array ); // true
 alert( arr instanceof Object ); // true
 ```
 
-สังเกตว่า `arr` จัดอยู่ในคลาส `Object` ด้วยเช่นกัน เพราะ `Array` สืบทอดมาจาก `Object` ผ่านทางโปรโตไทป์นั่นเอง
+อาร์เรย์ (array) `arr` ให้ผล `true` ทั้งสองครั้ง เพราะโปรโตไทป์ (prototype) ของอาร์เรย์สืบทอดจาก `Object.prototype` อีกทอดหนึ่ง
 
-ปกติแล้ว `instanceof` จะตรวจสอบโดยไล่ดูตาม prototype chain แต่เราสามารถกำหนดตรรกะเองได้ผ่าน static method `Symbol.hasInstance`
+ตามปกติ `instanceof` จะไล่ดูสายโปรโตไทป์ (prototype chain) แต่เรากำหนดวิธีตรวจเองได้ด้วยเมธอดแบบสแตติก (static method) ที่ใช้ `Symbol.hasInstance` เป็นชื่อ
 
-อัลกอริทึมของ `obj instanceof Class` ทำงานคร่าวๆ ดังนี้:
+ลองไล่ดูว่า `obj instanceof Class` ตัดสินผลอย่างไร
 
-1. ถ้ามี static method `Symbol.hasInstance` อยู่ ก็เรียกใช้เลย: `Class[Symbol.hasInstance](obj)` ซึ่งจะคืนค่า `true` หรือ `false` แค่นี้ก็จบ นี่คือวิธีที่เราปรับแต่งพฤติกรรมของ `instanceof` ได้
+1. ถ้าคลาสมีเมธอด `[Symbol.hasInstance]` ที่กำหนดวิธีตรวจไว้เป็นพิเศษ ไม่ว่าจะเขียนไว้ในคลาสนั้นหรือสืบทอดมา `instanceof` จะเรียก `Class[Symbol.hasInstance](obj)` แล้วใช้ผลนั้นตัดสินว่าเป็น `true` หรือ `false` เราจึงเขียนเงื่อนไขการตรวจไว้ในเมธอดนี้ได้
 
-    ตัวอย่างเช่น:
+    ตัวอย่างนี้ใช้ค่าของพร็อพเพอร์ตี้ (property) ชื่อ `canEat` ตัดสินว่าออบเจ็กต์เป็นสัตว์หรือไม่
 
     ```js run
-    // กำหนดให้ instanceof ถือว่า
-    // ถ้ามีพร็อพเพอร์ตี้ canEat แสดงว่าเป็นสัตว์
+    // กำหนดวิธีตรวจสำหรับ instanceof เอง
+    // ถ้าค่า canEat ทำให้เงื่อนไขเป็นจริง ให้ถือว่าเป็นสัตว์
     class Animal {
       static [Symbol.hasInstance](obj) {
         if (obj.canEat) return true;
@@ -65,24 +65,24 @@ alert( arr instanceof Object ); // true
 
     let obj = { canEat: true };
 
-    alert(obj instanceof Animal); // true: เรียก Animal[Symbol.hasInstance](obj)
+    alert(obj instanceof Animal); // true เพราะเรียก Animal[Symbol.hasInstance](obj)
     ```
 
-2. คลาสส่วนใหญ่ไม่มี `Symbol.hasInstance` กรณีนี้จะใช้ตรรกะปกติ คือ `obj instanceof Class` จะตรวจว่า `Class.prototype` ตรงกับโปรโตไทป์ตัวใดตัวหนึ่งใน prototype chain ของ `obj` หรือไม่
+2. คลาสส่วนใหญ่ใช้เมธอด `[Symbol.hasInstance]` มาตรฐาน ซึ่งตรวจว่าในสายโปรโตไทป์ของ `obj` มีออบเจ็กต์ที่ตรงกับ `Class.prototype` หรือไม่
 
-    พูดง่ายๆ ก็คือเปรียบเทียบทีละตัวตามลำดับ:
+    ให้เริ่มจากโปรโตไทป์ของ `obj` แล้วไล่ขึ้นไปทีละชั้น
     ```js
     obj.__proto__ === Class.prototype?
     obj.__proto__.__proto__ === Class.prototype?
     obj.__proto__.__proto__.__proto__ === Class.prototype?
     ...
-    // ถ้าตรงกับตัวไหนก็คืนค่า true
-    // แต่ถ้าไล่จนสุดสายแล้วไม่ตรงสักตัว ก็คืนค่า false
+    // ถ้าพบออบเจ็กต์ที่ตรงกัน ให้คืนค่า true
+    // ถ้าถึงปลายสายแล้วยังไม่พบ ให้คืนค่า false
     ```
 
-    จากตัวอย่างข้างต้น `rabbit.__proto__ === Rabbit.prototype` ตรงกันเลยตั้งแต่ขั้นแรก จึงได้คำตอบทันที
+    ในตัวอย่างแรก `rabbit.__proto__ === Rabbit.prototype` จึงพบออบเจ็กต์ที่ตรงกันตั้งแต่ชั้นแรก
 
-    แต่ถ้ามีการสืบทอด จะตรงกันที่ขั้นที่สอง:
+    ถ้า `Rabbit` สืบทอดจาก `Animal` แล้วเราตรวจด้วย `rabbit instanceof Animal` คราวนี้จะพบออบเจ็กต์ที่ตรงกันในชั้นที่สอง
 
     ```js run
     class Animal {}
@@ -93,76 +93,76 @@ alert( arr instanceof Object ); // true
     alert(rabbit instanceof Animal); // true
     */!*
 
-    // rabbit.__proto__ === Animal.prototype (ไม่ตรง)
+    // rabbit.__proto__ === Animal.prototype (ยังไม่ตรง)
     *!*
-    // rabbit.__proto__.__proto__ === Animal.prototype (ตรง!)
+    // rabbit.__proto__.__proto__ === Animal.prototype (ตรงกัน)
     */!*
     ```
 
-นี่คือภาพแสดงสิ่งที่ `rabbit instanceof Animal` เปรียบเทียบกับ `Animal.prototype`:
+ภาพนี้แสดงโปรโตไทป์แต่ละชั้นที่ `rabbit instanceof Animal` นำมาเทียบกับ `Animal.prototype`
 
-![](instanceof.svg)
+![|alt="จาก rabbit ไล่ขึ้นไปจะพบ Rabbit.prototype ก่อน แล้วจึงพบ Animal.prototype ในชั้นถัดไป"](instanceof.svg)
 
-นอกจากนี้ยังมีเมธอด [objA.isPrototypeOf(objB)](mdn:js/object/isPrototypeOf) ที่คืนค่า `true` ถ้า `objA` อยู่ใน prototype chain ของ `objB` ดังนั้น `obj instanceof Class` จึงเขียนอีกแบบได้เป็น `Class.prototype.isPrototypeOf(obj)`
+เมธอด [objA.isPrototypeOf(objB)](mdn:js/object/isPrototypeOf) ก็ใช้ตรวจความสัมพันธ์นี้ได้ ถ้า `objA` อยู่ในสายโปรโตไทป์ของ `objB` เมธอดจะคืนค่า `true` ดังนั้นเมื่อใช้วิธีตรวจตามปกติ `obj instanceof Class` จึงให้ผลเหมือน `Class.prototype.isPrototypeOf(obj)`
 
-ที่น่าสนใจคือ ตัวคอนสตรักเตอร์ `Class` เองไม่ได้มีส่วนร่วมในการตรวจสอบเลย! สิ่งที่มีผลคือ prototype chain และ `Class.prototype` เท่านั้น
+สังเกตว่าการตรวจแบบนี้ไม่ต้องย้อนดูว่าคอนสตรักเตอร์ตัวไหนสร้างออบเจ็กต์ ขอเพียงพบ `Class.prototype` ในสายโปรโตไทป์ก็พอ
 
-เรื่องนี้อาจทำให้เกิดผลลัพธ์ที่น่าแปลกใจ เมื่อพร็อพเพอร์ตี้ `prototype` ถูกเปลี่ยนหลังจากสร้างออบเจ็กต์ไปแล้ว
+ด้วยเหตุนี้ ถ้าเปลี่ยนค่า `prototype` ของฟังก์ชันคอนสตรักเตอร์หลังจากสร้างออบเจ็กต์ไปแล้ว ผลของ `instanceof` ก็อาจเปลี่ยนได้
 
-ลองดูตัวอย่างนี้:
+ตัวอย่างนี้ `rabbit` ยังชี้ไปที่โปรโตไทป์เดิม ส่วน `Rabbit.prototype` เปลี่ยนไปชี้ที่ออบเจ็กต์ใหม่แล้ว
 
 ```js run
 function Rabbit() {}
 let rabbit = new Rabbit();
 
-// เปลี่ยน prototype
+// ให้ Rabbit.prototype ชี้ไปที่ออบเจ็กต์ใหม่
 Rabbit.prototype = {};
 
-// ...ไม่ใช่กระต่ายอีกต่อไปแล้ว!
+// คราวนี้ตรวจไม่พบ Rabbit.prototype ในสายของ rabbit
 *!*
 alert( rabbit instanceof Rabbit ); // false
 */!*
 ```
 
-## โบนัส: Object.prototype.toString สำหรับตรวจชนิดข้อมูล
+## ตรวจชนิดข้อมูลด้วย Object.prototype.toString
 
-เรารู้แล้วว่าออบเจ็กต์ธรรมดาเมื่อแปลงเป็นสตริงจะได้ `[object Object]`:
+เรารู้แล้วว่าเมื่อแปลงออบเจ็กต์ธรรมดาเป็นสตริง (string) จะได้ `[object Object]`
 
 ```js run
 let obj = {};
 
 alert(obj); // [object Object]
-alert(obj.toString()); // เหมือนกัน
+alert(obj.toString()); // [object Object] เหมือนกัน
 ```
 
-นี่คือการทำงานของ `toString` ของออบเจ็กต์ แต่จริงๆ แล้วมีความสามารถซ่อนอยู่ที่ทำให้ `toString` ทรงพลังกว่าที่คิดมาก เราสามารถใช้มันเป็น `typeof` เวอร์ชันอัปเกรด และเป็นตัวเลือกแทน `instanceof` ได้เลย
+นี่คือผลจากเมธอด `toString` ที่ออบเจ็กต์ธรรมดาได้รับมา เมธอดเดียวกันนี้ยังบอกชนิดของค่าได้ละเอียดกว่า `typeof` ในบางกรณี และใช้เป็นอีกทางเลือกหนึ่งเมื่อเราต้องการทราบชนิดโดยไม่ต้องตรวจทีละคลาสด้วย `instanceof`
 
-ฟังดูแปลกใช่ไหม? มาดูกันว่าทำได้อย่างไร
+แล้วเราจะใช้เมธอดของออบเจ็กต์ธรรมดาตรวจค่าชนิดอื่นได้อย่างไร?
 
-ตาม[สเปก](https://tc39.github.io/ecma262/#sec-object.prototype.tostring) เราสามารถดึงเมธอด `toString` มาตรฐานออกมาจากออบเจ็กต์ แล้วเรียกใช้กับค่าอะไรก็ได้ ผลลัพธ์ที่ได้จะขึ้นอยู่กับค่าที่ส่งเข้าไป
+ตาม[ข้อกำหนดของ JavaScript](https://tc39.github.io/ecma262/#sec-object.prototype.tostring) เรานำ `Object.prototype.toString` มาเรียกโดยกำหนดให้ `this` เป็นค่าใดก็ได้ เมธอดจะคืนสตริงที่ขึ้นอยู่กับค่านั้น
 
-- ถ้าเป็นตัวเลข จะได้ `[object Number]`
-- ถ้าเป็นบูลีน จะได้ `[object Boolean]`
-- ถ้าเป็น `null`: `[object Null]`
-- ถ้าเป็น `undefined`: `[object Undefined]`
-- ถ้าเป็นอาร์เรย์: `[object Array]`
-- ...และอื่นๆ (ปรับแต่งได้)
+- ถ้าเป็นตัวเลข (number) จะได้ `[object Number]`
+- ถ้าเป็นบูลีน (boolean) จะได้ `[object Boolean]`
+- ถ้าเป็น `null` จะได้ `[object Null]`
+- ถ้าเป็น `undefined` จะได้ `[object Undefined]`
+- ถ้าเป็นอาร์เรย์ จะได้ `[object Array]`
+- ค่าชนิดอื่นก็มีชื่อที่ใช้แสดงผล และเรากำหนดชื่อนี้เองได้ด้วย
 
-ลองดูตัวอย่าง:
+ลองใช้เมธอดนี้ตรวจอาร์เรย์
 
 ```js run
-// คัดลอกเมธอด toString มาเก็บไว้ในตัวแปรเพื่อความสะดวก
+// เก็บเมธอด toString ไว้ในตัวแปร (variable) เพื่อให้เรียกใช้ได้สะดวก
 let objectToString = Object.prototype.toString;
 
-// ข้อมูลนี้เป็นชนิดอะไร?
+// arr เป็นข้อมูลชนิดไหน?
 let arr = [];
 
 alert( objectToString.call(arr) ); // [object *!*Array*/!*]
 ```
 
-ตรงนี้เราใช้ [call](mdn:js/function/call) ตามที่อธิบายไว้ในบท [](info:call-apply-decorators) เพื่อเรียกฟังก์ชัน `objectToString` โดยกำหนดให้ `this=arr`
+เราใช้ [call](mdn:js/function/call) ตามที่เรียนในบท [](info:call-apply-decorators) เพื่อเรียกฟังก์ชัน `objectToString` โดยให้ `this` มีค่าเป็น `arr`
 
-ภายในอัลกอริทึม `toString` จะตรวจสอบค่า `this` แล้วคืนผลลัพธ์ที่สอดคล้องกัน ลองดูตัวอย่างเพิ่มเติม:
+เมื่อเปลี่ยนค่าที่ใช้เป็น `this` เมธอด `toString` จะตรวจค่านั้นแล้วคืนสตริงที่สอดคล้องกัน ลองเปรียบเทียบผลทั้งสามบรรทัด
 
 ```js run
 let s = Object.prototype.toString;
@@ -174,9 +174,9 @@ alert( s.call(alert) ); // [object Function]
 
 ### Symbol.toStringTag
 
-พฤติกรรมของ `toString` ของ Object สามารถปรับแต่งได้ผ่านพร็อพเพอร์ตี้พิเศษ `Symbol.toStringTag`
+ถ้าอยากกำหนดชื่อที่ `Object.prototype.toString` ใช้แสดงออบเจ็กต์ของเรา ให้ใส่ชื่อไว้ในพร็อพเพอร์ตี้ `[Symbol.toStringTag]`
 
-ตัวอย่างเช่น:
+ตัวอย่างนี้กำหนดให้แสดงชื่อ `User`
 
 ```js run
 let user = {
@@ -186,10 +186,10 @@ let user = {
 alert( {}.toString.call(user) ); // [object User]
 ```
 
-ออบเจ็กต์เฉพาะของแต่ละสภาพแวดล้อมก็มีพร็อพเพอร์ตี้นี้เช่นกัน ตัวอย่างจากเบราว์เซอร์:
+ออบเจ็กต์ส่วนใหญ่ที่สภาพแวดล้อมการทำงานมีให้ก็กำหนดชื่อนี้ไว้ เช่น `window` และ `XMLHttpRequest` ในเบราว์เซอร์ (browser)
 
 ```js run
-// toStringTag ของออบเจ็กต์และคลาสเฉพาะสภาพแวดล้อม:
+// อ่านชื่อที่เบราว์เซอร์กำหนดไว้ให้ออบเจ็กต์และคลาสเหล่านี้
 alert( window[Symbol.toStringTag]); // Window
 alert( XMLHttpRequest.prototype[Symbol.toStringTag] ); // XMLHttpRequest
 
@@ -197,22 +197,22 @@ alert( {}.toString.call(window) ); // [object Window]
 alert( {}.toString.call(new XMLHttpRequest()) ); // [object XMLHttpRequest]
 ```
 
-จะเห็นว่าผลลัพธ์คือค่าของ `Symbol.toStringTag` (ถ้ามี) ครอบด้วย `[object ...]`
+ถ้าค่าของ `[Symbol.toStringTag]` เป็นสตริง เมธอดจะใช้สตริงนั้นเป็นชื่อในผลลัพธ์รูปแบบ `[object ...]`
 
-สรุปแล้วเรามี "typeof เวอร์ชันอัปเกรด" ที่ใช้ได้ไม่ใช่แค่กับชนิดข้อมูลพื้นฐาน แต่ยังใช้กับออบเจ็กต์มาตรฐาน และปรับแต่งเองได้ด้วย
+วิธีนี้จึงบอกได้ทั้งชนิดของค่าพื้นฐาน (primitive) และชื่อของออบเจ็กต์มาตรฐาน รวมถึงชื่อที่เรากำหนดเอง
 
-เราสามารถใช้ `{}.toString.call` แทน `instanceof` สำหรับออบเจ็กต์มาตรฐาน เมื่อต้องการได้ชนิดข้อมูลเป็นสตริง แทนที่จะแค่ตรวจสอบว่าจริงหรือเท็จ
+เมื่อต้องการชื่อชนิดของออบเจ็กต์มาตรฐานเป็นสตริง เราจึงใช้ `{}.toString.call` ได้ ส่วน `instanceof` ใช้ตอบคำถามเจาะจงว่าออบเจ็กต์เป็นอินสแตนซ์ของคลาสหนึ่งหรือไม่
 
 ## สรุป
 
-มาสรุปวิธีตรวจสอบชนิดข้อมูลที่เรารู้จักกัน:
+วิธีตรวจแต่ละแบบให้คำตอบคนละรูปแบบ
 
-|               | ใช้กับ   |  คืนค่า      |
+| วิธีตรวจ | ใช้ตรวจ | ค่าที่คืน |
 |---------------|-------------|---------------|
-| `typeof`      | ค่าพื้นฐาน (primitives)  |  สตริง       |
-| `{}.toString` | ค่าพื้นฐาน, ออบเจ็กต์มาตรฐาน, ออบเจ็กต์ที่มี `Symbol.toStringTag`   |       สตริง |
-| `instanceof`  | ออบเจ็กต์     |  true/false   |
+| `typeof` | แยกชนิดของค่าพื้นฐานส่วนใหญ่ และบอกได้ว่าค่าเป็นฟังก์ชันหรือไม่ | สตริง เช่น `"number"` หรือ `"function"` |
+| `Object.prototype.toString.call(value)` | ดูชื่อชนิดหรือชื่อที่กำหนดด้วย `Symbol.toStringTag` | สตริง เช่น `"[object Array]"` |
+| `value instanceof Class` | ตรวจว่าค่าผ่านเงื่อนไขของคลาสหรือไม่ โดยปกติดูจากสายโปรโตไทป์ | `true` หรือ `false` |
 
-จะเห็นว่า `{}.toString` เป็น `typeof` เวอร์ชันอัปเกรดที่ทำได้มากกว่า
+ตัวอย่างเช่น `typeof null` และ `typeof []` ต่างก็ได้ `"object"` แต่เมื่อเรียก `Object.prototype.toString` ด้วย `call` จะได้ `[object Null]` กับ `[object Array]` ตามลำดับ
 
-ส่วน `instanceof` จะเหมาะมากเมื่อทำงานกับลำดับชั้นของคลาส และต้องการตรวจสอบคลาสโดยนับรวมการสืบทอดด้วย
+ถ้าคำถามคือออบเจ็กต์เป็นอินสแตนซ์ของคลาสที่สนใจหรือไม่ ให้ใช้ `instanceof` เพราะการตรวจตามปกติจะนับรวมคลาสที่สืบทอดมาด้วย
