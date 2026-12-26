@@ -2,13 +2,13 @@ importance: 5
 
 ---
 
-# สืบทอดจาก SyntaxError
+# สร้าง FormatError จาก SyntaxError
 
-สร้างคลาส `FormatError` ที่สืบทอดมาจากคลาส `SyntaxError` ซึ่งเป็นคลาส built-in
+ให้สร้างคลาส (class) `FormatError` ที่สืบทอด (inherit) จากคลาส `SyntaxError` ที่ JavaScript มีให้
 
-คลาสนี้ต้องรองรับพร็อพเพอร์ตี้ `message`, `name` และ `stack`
+ออบเจ็กต์ (object) ที่สร้างจาก `FormatError` ต้องมีพร็อพเพอร์ตี้ (property) `message`, `name` และ `stack`
 
-ตัวอย่างการใช้งาน:
+ลองตรวจผลด้วยตัวอย่างนี้
 
 ```js
 let err = new FormatError("formatting error");

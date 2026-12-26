@@ -1,1 +1,1 @@
-# การจัดการข้อผิดพลาด (Error handling)
+# การจัดการข้อผิดพลาด (error handling)
