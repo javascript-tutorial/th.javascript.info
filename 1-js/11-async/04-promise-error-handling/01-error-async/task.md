@@ -1,6 +1,6 @@
-# Error ใน setTimeout
+# ข้อผิดพลาด (error) ใน setTimeout
 
-ลองดูว่า `.catch` จะทำงานไหม? ช่วยอธิบายคำตอบด้วย
+เมื่อเกิดข้อผิดพลาดในตัวอย่างนี้ `.catch` จะเรียก `alert` ไหม? อธิบายเหตุผลด้วย
 
 ```js
 new Promise(function(resolve, reject) {

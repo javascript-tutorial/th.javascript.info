@@ -1,2 +1,2 @@
 
-# Promises, async/await
+# การทำงานกับ promise และ async/await

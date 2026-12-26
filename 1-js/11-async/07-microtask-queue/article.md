@@ -1,11 +1,11 @@
 
-# Microtasks
+# ลำดับการทำงานของ promise กับ microtask
 
-handler ของ Promise อย่าง `.then`/`.catch`/`.finally` นั้น asynchronous เสมอ
+ฟังก์ชัน (function) ที่เราส่งให้ `.then`, `.catch` หรือ `.finally` เรียกว่า *handler* ของ promise ฟังก์ชันเหล่านี้ทำงานแบบ asynchronous เสมอ คือ JavaScript จะเรียกในภายหลังเมื่อโค้ด (code) ที่กำลังทำงานอยู่จบแล้ว
 
-แม้ promise จะ resolve ทันทีตั้งแต่ต้น โค้ดที่อยู่ *ใต้* `.then`/`.catch`/`.finally` ก็ยังรันก่อน handler เสมอ
+ดังนั้นแม้ promise จะมีผลลัพธ์พร้อมอยู่แล้ว โค้ดที่เขียน *ต่อจาก* บรรทัดที่เรียก `.then`, `.catch` หรือ `.finally` ก็ยังทำงานก่อน handler
 
-ลองดูตัวอย่างนี้:
+ลองดูตัวอย่างนี้
 
 ```js run
 let promise = Promise.resolve();
@@ -15,40 +15,34 @@ promise.then(() => alert("promise done!"));
 alert("code finished"); // alert นี้โผล่ขึ้นมาก่อน
 ```
 
-รันแล้วจะเห็น `code finished` ขึ้นมาก่อน แล้วค่อยตามมาด้วย `promise done!`
+เมื่อเรียกใช้โค้ดนี้ เราจะเห็น `code finished` ก่อน แล้วจึงเห็น `promise done!`
 
-แปลกดีใช่ไหม? ก็ promise นี้ resolve ไปแล้วตั้งแต่แรกนี่
+ในเมื่อ `Promise.resolve()` ทำให้เราได้ promise ที่สำเร็จแล้วตั้งแต่บรรทัดแรก ทำไม handler ของ `.then` ถึงทำงานทีหลัง `alert` บรรทัดสุดท้าย?
 
-แล้วทำไม `.then` ถึงยังรอก่อน? เกิดอะไรขึ้นล่ะ?
+## คิวของ microtask (microtask queue)
 
-## คิวของ Microtask
+JavaScript จัดลำดับงานที่ต้องทำในภายหลัง เช่น การเรียก handler ของ promise โดยนำงานเหล่านี้ไปเข้าคิว แต่ละงานในคิวนี้เรียกว่า *microtask*
 
-งาน asynchronous ต้องการระบบจัดการที่ดีพอ มาตรฐาน ECMA จึงกำหนดให้มีคิว internal ชื่อ `PromiseJobs`
+มาตรฐาน ECMAScript ฉบับปี 2015 ใช้ชื่อ `PromiseJobs` สำหรับคิวงานของ promise ส่วนชื่อที่ใช้กันทั่วไปตาม V8 คือ *microtask queue* ลองดูหลักการจัดลำดับงานตาม[ข้อกำหนดของ ECMAScript](https://tc39.github.io/ecma262/#sec-jobs-and-job-queues)
 
-คนส่วนใหญ่เรียกกันสั้นๆ ว่า "microtask queue" — คำที่ใช้กันใน V8
+- งานที่เข้าคิวก่อนจะได้ทำก่อน (first in, first out)
+- งานในคิวจะเริ่มทำได้ก็ต่อเมื่อไม่มีโค้ดอื่นกำลังทำงานอยู่
 
-ตาม [specification](https://tc39.github.io/ecma262/#sec-jobs-and-job-queues) บอกไว้ว่า:
+เมื่อ promise พร้อมแล้ว งานที่ต้องเรียก handler ของ `.then`, `.catch` หรือ `.finally` จะเข้าคิวไว้ก่อน
 
-- คิวเป็นแบบ first-in-first-out: งานที่เข้าคิวก่อนก็รันก่อน
-- งานชิ้นหนึ่งจะเริ่มรันได้ก็ต่อเมื่อไม่มีอะไรกำลังรันอยู่
+พอเอนจิน JavaScript (JavaScript engine) ทำงานตามโค้ดปัจจุบันจนจบ จึงจะเริ่มนำงานออกจากคิวมาทำ
 
-พูดง่ายๆ คือ พอ promise พร้อมแล้ว handler `.then/catch/finally` จะโดนโยนเข้าคิว — ยังไม่รันทันที
+ในตัวอย่างข้างต้น พอเรียก `promise.then(...)` งานที่ต้องเรียก handler ก็เข้าคิว ระหว่างที่งานนั้นรออยู่ `alert` บรรทัดสุดท้ายจึงแสดง `code finished` ก่อน
 
-รอจนกว่า JavaScript engine จะว่างจากโค้ดปัจจุบันก่อน แล้วถึงค่อยดึงงานจากคิวมารัน
+![|alt="เมื่อเรียก promise.then(handler) งานที่ต้องเรียก handler จะไปเข้าคิว จากนั้น alert จะแสดง code finished เมื่อโค้ดปัจจุบันทำงานจบจึงถึงคิวของ handler"](promiseQueue.svg)
 
-เลยเป็นเหตุผลว่าทำไม "code finished" ถึงโผล่ขึ้นมาก่อนในตัวอย่างข้างบน
+งานที่เรียก handler ของ promise จะผ่านคิวนี้เสมอ
 
-![](promiseQueue.svg)
+ถ้าเราต่อ `.then`, `.catch` หรือ `.finally` กันหลายตัว handler แต่ละตัวก็ทำงานแบบ asynchronous เช่นกัน เมื่อถึงขั้นที่ต้องเรียก handler ตัวไหน งานนั้นก็จะเข้าคิวและรอให้โค้ดปัจจุบันกับงานที่เข้าคิวก่อนหน้าทำงานเสร็จก่อน
 
-handler ของ promise ทุกตัวต้องผ่านคิว internal นี้เสมอ
+**ถ้าเราอยากให้ `code finished` แสดงหลัง `promise done!` ต้องทำอย่างไร?**
 
-ถ้ามี chain ที่ต่อ `.then/catch/finally` หลายตัว แต่ละตัวก็รัน asynchronous เหมือนกัน
-
-เข้าคิวก่อน แล้วรอจนโค้ดปัจจุบันเสร็จและ handler ก่อนหน้ารันครบแล้วค่อยรัน
-
-**แล้วถ้าเราต้องการให้ลำดับถูกต้องล่ะ? จะให้ `code finished` ขึ้นหลัง `promise done` ได้ยังไง?**
-
-ง่ายมาก — โยนเข้าคิวด้วย `.then` เลย:
+ให้ย้าย `alert` ที่แสดง `code finished` ไปไว้ใน handler ของ `.then` ที่ต่อท้ายอีกตัว
 
 ```js run
 Promise.resolve()
@@ -56,17 +50,17 @@ Promise.resolve()
   .then(() => alert("code finished"));
 ```
 
-ได้ลำดับตามที่ต้องการเลย
+คราวนี้ handler ตัวแรกจะแสดง `promise done!` แล้วตัวที่สองจึงแสดง `code finished` ตามลำดับที่เราต้องการ
 
-## Unhandled rejection
+## เมื่อไม่มีใครจัดการข้อผิดพลาด (error) ใน promise
 
-ยังจำ event `unhandledrejection` จากบทความ <info:promise-error-handling> ได้ไหม?
+ยังจำอีเวนต์ (event) `unhandledrejection` จากบท <info:promise-error-handling> ได้ไหม?
 
-ทีนี้เราเข้าใจแล้วว่า JavaScript รู้ได้ยังไงว่ามี rejection ที่ไม่มีใครจัดการ
+คิวของ microtask ช่วยให้เราเข้าใจว่าเบราว์เซอร์ (browser) ตรวจหาข้อผิดพลาดใน promise ที่ไม่มีใครจัดการเมื่อไร
 
-**"unhandled rejection" เกิดขึ้นเมื่อ error ใน promise ไม่ถูกจัดการก่อนที่คิว microtask จะหมด**
+**เมื่อทำงานในคิวของ microtask จนหมดแล้ว ถ้า promise ที่ทำงานไม่สำเร็จยังไม่มี handler มารับข้อผิดพลาด เราเรียกกรณีนี้ว่า unhandled rejection**
 
-ปกติถ้าเราคาดว่าจะมี error ก็แค่ต่อ `.catch` เข้าไปใน promise chain:
+ปกติถ้าคาดว่าอาจเกิดข้อผิดพลาด เราก็ต่อ `.catch` ไว้เพื่อจัดการ อย่างในตัวอย่างนี้เราจะเห็นแค่ `caught`
 
 ```js run
 let promise = Promise.reject(new Error("Promise Failed!"));
@@ -78,7 +72,7 @@ promise.catch(err => alert('caught'));
 window.addEventListener('unhandledrejection', event => alert(event.reason));
 ```
 
-แต่ถ้าลืมต่อ `.catch` เอาไว้ พอคิว microtask ว่าง engine จะยิง event นั้นขึ้นมา:
+ถ้าเราลืมต่อ `.catch` แบบในตัวอย่างถัดไป เมื่อคิวว่างแล้วเบราว์เซอร์จะแจ้งข้อผิดพลาดผ่านอีเวนต์ `unhandledrejection`
 
 ```js run
 let promise = Promise.reject(new Error("Promise Failed!"));
@@ -87,7 +81,7 @@ let promise = Promise.reject(new Error("Promise Failed!"));
 window.addEventListener('unhandledrejection', event => alert(event.reason));
 ```
 
-แล้วถ้าเราจัดการ error ทีหลังล่ะ? แบบนี้:
+แล้วถ้าเรารอประมาณหนึ่งวินาทีค่อยต่อ `.catch` ล่ะ?
 
 ```js run
 let promise = Promise.reject(new Error("Promise Failed!"));
@@ -99,22 +93,20 @@ setTimeout(() => promise.catch(err => alert('caught')), 1000);
 window.addEventListener('unhandledrejection', event => alert(event.reason));
 ```
 
-รันแล้วจะเห็น `Promise Failed!` ขึ้นก่อน แล้วค่อยตามด้วย `caught`
+เมื่อเรียกใช้โค้ดนี้ เราจะเห็น `Error: Promise Failed!` ก่อน แล้วจึงเห็น `caught`
 
-ถ้าไม่รู้เรื่องคิว microtask ก็คงงงว่า "ทำไม `unhandledrejection` ถึงยิง? เราจัดการ error แล้วนี่!"
+เราเขียน `.catch` ไว้แล้ว ทำไม handler ของ `unhandledrejection` ถึงยังทำงาน?
 
-แต่ตอนนี้เราเข้าใจแล้ว — `unhandledrejection` จะยิงขึ้นมาตอนที่คิว microtask ว่างหมด
+จุดสำคัญอยู่ที่เวลาที่เราต่อ `.catch` เมื่อทำงานในคิวของ microtask จนหมด เบราว์เซอร์จะตรวจดู promise ที่เข้าสู่สถานะ (state) rejected เพราะงานล้มเหลว แล้วเตรียมแจ้งอีเวนต์ `unhandledrejection` เฉพาะตัวที่ยังไม่มีใครจัดการข้อผิดพลาด
 
-engine จะสแกน promise ทั้งหมด ถ้าเจออันไหนยังอยู่ในสถานะ "rejected" ก็ยิง event ทันที
+ในตัวอย่างนี้ ตอนที่คิวว่าง เรายังไม่ได้ต่อ `.catch` เพราะ `setTimeout` ยังไม่ถึงเวลาที่จะเรียกคอลแบ็ก (callback) เมื่อถึงเวลา `.catch` ก็รับข้อผิดพลาดและแสดง `caught` ได้ตามปกติ แต่ตอนนั้น `unhandledrejection` เกิดขึ้นไปแล้ว
 
-ในตัวอย่างข้างบน `.catch` ที่ใส่ผ่าน `setTimeout` ก็รันได้นะ — แต่รันทีหลัง ตอน `unhandledrejection` เกิดขึ้นไปแล้ว เลยไม่เปลี่ยนอะไรทั้งนั้น
+## สรุปลำดับการทำงานของ microtask
 
-## สรุป
+handler ของ promise ทำงานแบบ asynchronous เสมอ เพราะงานที่เรียก handler ต้องผ่านคิวของ microtask
 
-การจัดการ promise นั้น asynchronous เสมอ — ทุก action ของ promise ต้องผ่านคิว internal "promise jobs" หรือที่เรียกว่า "microtask queue" (คำของ V8)
+JavaScript จึงเรียก handler ของ `.then`, `.catch` และ `.finally` หลังจากโค้ดปัจจุบันทำงานจบแล้ว
 
-เลยแปลว่า handler `.then/catch/finally` จะรันหลังจากโค้ดปัจจุบันเสร็จสิ้นเสมอ
+ถ้าต้องการให้โค้ดบางส่วนทำงานหลัง handler ก่อนหน้าทำงานสำเร็จ ให้นำโค้ดนั้นไปไว้ใน `.then` อีกตัวที่ต่อท้าย
 
-ถ้าต้องการให้โค้ดบางส่วนรันหลัง `.then/catch/finally` แน่นอน ก็ต่อ `.then` เพิ่มเข้าไปใน chain ได้เลย
-
-ใน JavaScript engine ส่วนใหญ่ ทั้งเบราว์เซอร์และ Node.js แนวคิดของ microtask ผูกติดกับ "event loop" และ "macrotasks" อย่างแนบแน่น แต่เรื่องพวกนั้นไม่ได้เกี่ยวกับ promise โดยตรง เราไปคุยกันต่อในบทความ <info:event-loop>
+ในเอนจิน JavaScript ส่วนใหญ่ รวมถึงที่ใช้ในเบราว์เซอร์และ Node.js การจัดลำดับ microtask เกี่ยวข้องอย่างใกล้ชิดกับ event loop และ macrotask สองเรื่องนี้ไม่ได้เกี่ยวกับ promise โดยตรง เราจะเรียนกันในบท <info:event-loop>

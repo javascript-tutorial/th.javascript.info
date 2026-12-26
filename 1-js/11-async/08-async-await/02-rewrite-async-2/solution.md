@@ -1,5 +1,7 @@
 
-ไม่มีเทคนิคพิเศษอะไรเลย แค่เปลี่ยน `.catch` เป็น `try..catch` ใน `demoGithubUser` แล้วใส่ `async/await` ในจุดที่จำเป็น:
+เราเปลี่ยนทั้ง `loadJson` และ `demoGithubUser` เป็นฟังก์ชัน (function) แบบ `async` แล้วใช้ `await` รอผล ใน `demoGithubUser` เราใช้ `try...catch` แทน `.catch` และใช้ลูป (loop) `while` เพื่อให้ถามชื่อซ้ำได้
+
+ถ้าเกิดข้อผิดพลาด (error) ชนิด `HttpError` ที่มีรหัสสถานะ (status code) `404` เราจะแสดงข้อความแล้วกลับไปถามชื่อใหม่ ส่วนข้อผิดพลาดอื่นจะถูกโยนต่อ เมื่อได้ข้อมูลผู้ใช้แล้ว `break` จะพาเราออกจากลูปไปแสดงชื่อเต็มและคืนค่า (return) `user`
 
 ```js run
 class HttpError extends Error {

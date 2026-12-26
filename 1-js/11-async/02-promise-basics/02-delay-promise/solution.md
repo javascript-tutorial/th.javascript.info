@@ -6,4 +6,4 @@ function delay(ms) {
 delay(3000).then(() => alert('runs after 3 seconds'));
 ```
 
-สังเกตว่าในโจทย์นี้ `resolve` ถูกเรียกโดยไม่มีอาร์กิวเมนต์ เราไม่ได้คืนค่าอะไรจาก `delay` แค่แน่ใจว่ามีการหน่วงเวลาก็พอ
+`delay` คืนค่า (return) เป็น promise ทันที เมื่อผ่านไป `ms` มิลลิวินาที (millisecond) `setTimeout` จึงเรียก `resolve` โดยไม่ส่งอาร์กิวเมนต์ (argument) ให้ เพราะเราต้องการแค่บอกว่าครบเวลาแล้ว

@@ -1,9 +1,9 @@
 
-# วงกลมเคลื่อนไหวด้วย promise
+# ขยายวงกลมด้วย promise
 
-เขียนฟังก์ชัน `showCircle` ใน solution ของโจทย์ <info:task/animate-circle-callback> ใหม่ โดยให้คืน promise แทนที่จะรับ callback
+ปรับฟังก์ชัน (function) `showCircle` ในเฉลยของโจทย์ <info:task/animate-circle-callback> จากเดิมที่รับคอลแบ็ก (callback) ให้คืนค่า (return) เป็น promise
 
-การใช้งานแบบใหม่:
+เมื่อวงกลมขยายจนได้ขนาดที่กำหนดแล้ว ฟังก์ชันที่ส่งให้ `.then` ควรได้รับ `div` ของวงกลมเพื่อใส่ข้อความได้แบบนี้
 
 ```js
 showCircle(150, 150, 100).then(div => {
@@ -12,4 +12,4 @@ showCircle(150, 150, 100).then(div => {
 });
 ```
 
-ให้เอา solution ของโจทย์ <info:task/animate-circle-callback> เป็นฐาน
+เริ่มจากโค้ด (code) ในเฉลยของโจทย์ <info:task/animate-circle-callback> ได้เลย

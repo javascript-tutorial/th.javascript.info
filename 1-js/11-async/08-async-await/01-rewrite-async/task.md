@@ -1,7 +1,7 @@
 
-# เขียนใหม่ด้วย async/await
+# เขียน loadJson ใหม่ด้วย async/await
 
-เขียนโค้ดตัวอย่างนี้จากบท <info:promise-chaining> ใหม่โดยใช้ `async/await` แทน `.then/catch`:
+ลองนำโค้ด (code) จากบท <info:promise-chaining> มาเขียนใหม่ ให้ใช้ `async/await` ในฟังก์ชัน (function) `loadJson` แทนการต่อ `.then` โดยให้ผลเหมือนเดิมทั้งเมื่อได้ข้อมูลและเมื่อเกิดข้อผิดพลาด (error)
 
 ```js run
 function loadJson(url) {

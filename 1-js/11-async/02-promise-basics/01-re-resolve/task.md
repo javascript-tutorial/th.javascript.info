@@ -1,8 +1,8 @@
 
-# Re-resolve a promise?
+# เรียก resolve ซ้ำกับ promise เดิมได้ไหม?
 
 
-ผลลัพธ์ของโค้ดด้านล่างคืออะไร?
+เมื่อรันโค้ด (code) นี้ `alert` จะแสดงอะไรบ้าง?
 
 ```js
 let promise = new Promise(function(resolve, reject) {

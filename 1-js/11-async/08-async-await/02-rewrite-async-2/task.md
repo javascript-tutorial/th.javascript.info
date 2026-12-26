@@ -1,9 +1,9 @@
 
-# เขียน "rethrow" ใหม่ด้วย async/await
+# เขียนตัวอย่างการโยนข้อผิดพลาดต่อ (rethrowing) ใหม่ด้วย async/await
 
-ด้านล่างคือตัวอย่าง "rethrow" เขียนมันใหม่โดยใช้ `async/await` แทน `.then/catch`
+ให้เขียนตัวอย่างต่อไปนี้ใหม่โดยใช้ `async/await` แทนการต่อ `.then` และ `.catch`
 
-แถมยังให้ตัดการ recursion ออก แล้วเปลี่ยนเป็น loop ใน `demoGithubUser` แทน — ด้วย `async/await` ทำได้ง่ายมาก
+ในฟังก์ชัน (function) `demoGithubUser` ให้เปลี่ยนจากการเรียกตัวเองซ้ำ (recursion) มาใช้ลูป (loop) แทน เมื่อ GitHub ตอบกลับด้วยรหัสสถานะ (status code) `404` ให้ถามชื่อผู้ใช้อีกครั้ง ถ้าเกิดข้อผิดพลาด (error) ชนิดอื่นให้โยนต่อเหมือนเดิม
 
 ```js run
 class HttpError extends Error {

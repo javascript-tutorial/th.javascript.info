@@ -1,4 +1,4 @@
-คำตอบคือ: **ไม่ `.catch` จะไม่ทำงาน**:
+**`.catch` จะไม่เรียก `alert`**
 
 ```js run
 new Promise(function(resolve, reject) {
@@ -8,6 +8,6 @@ new Promise(function(resolve, reject) {
 }).catch(alert);
 ```
 
-อย่างที่อธิบายไปในบท executor มี `try..catch` ล่องหนครอบอยู่ เลย error แบบ synchronous จะโดนดักจับได้หมด
+ฟังก์ชัน (function) ที่ส่งให้ `new Promise` หรือ executor ทำงานเสมือนมี `try...catch` ครอบอยู่ จึงจับข้อผิดพลาด (error) ที่เกิดขึ้นระหว่างที่ executor กำลังทำงานได้ นั่นคือข้อผิดพลาดที่เกิดขึ้นแบบ synchronous
 
-แต่ตรงนี้ error ไม่ได้เกิดขึ้นตอนที่ executor กำลังทำงาน — มันเกิดทีหลัง ตอนที่ `setTimeout` callback รัน promise จึงจัดการ error ตัวนี้ไม่ได้
+ในตัวอย่างนี้ executor แค่ส่งคอลแบ็ก (callback) ให้ `setTimeout` แล้วก็จบการทำงาน พอผ่านไปประมาณหนึ่งวินาที คอลแบ็กจึงเริ่มทำงานและโยนข้อผิดพลาด `Error: Whoops!` ตอนนั้น `try...catch` ที่ครอบ executor จับข้อผิดพลาดนี้ไม่ได้แล้ว ข้อผิดพลาดจึงไปไม่ถึง `.catch` ของ promise
