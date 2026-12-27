@@ -1,17 +1,17 @@
 
-# Async iteration และ generators
+# การวนซ้ำแบบ asynchronous (asynchronous iteration) และ async generator
 
-บางทีข้อมูลไม่ได้พร้อมทันที — ต้องรอโหลดจากเน็ต ต้องรอ `setTimeout` หรือต้องมาทีละ chunk ถ้าใช้ iterator แบบปกติจะรับมือกับเคสแบบนี้ไม่ได้เลย
+สมมติว่าเรากำลังดาวน์โหลด (download) ข้อมูลผ่านเครือข่าย (network) ข้อมูลทยอยมาทีละส่วน (chunk) เราอยากเริ่มใช้ส่วนแรกได้เลย แล้วค่อยขอส่วนถัดไปเมื่อพร้อมจะใช้
 
-Async iteration คือทางออก — ให้เราวน loop ข้อมูลที่มาแบบ asynchronous ได้ แถม async generators ยังทำให้โค้ดกระชับขึ้นอีก
+การวนซ้ำแบบ asynchronous ช่วยให้เราทำแบบนี้ได้ แม้จะต้องรอข้อมูลในแต่ละรอบ และถ้าใช้ async generator เราก็เขียนโค้ด (code) ได้กระชับขึ้นอีก
 
-มาดูตัวอย่างง่ายๆ กันก่อน แล้วค่อยไปดูตัวอย่างจริงที่เจอบ่อยในงาน
+ลองดูวิธีเขียนจากตัวอย่างสั้น ๆ ก่อน แล้วค่อยนำไปใช้กับข้อมูลจริงกัน
 
-## ทบทวน iterables
+## ทบทวนเรื่องข้อมูลที่วนซ้ำได้ (iterable)
 
-ก่อนไปต่อ เอา iterables มาทบทวนกันนิดนึงก่อนนะ
+ก่อนจะดูวิธีวนซ้ำแบบ asynchronous ลองทบทวนกันก่อนว่า iterable ทำงานอย่างไร
 
-สมมติมีออบเจ็กต์ `range` แบบนี้:
+สมมติว่าเรามีออบเจ็กต์ (object) ชื่อ `range`
 
 ```js
 let range = {
@@ -20,15 +20,15 @@ let range = {
 };
 ```
 
-แล้วเราอยากใช้ `for..of` วนดูค่าตั้งแต่ `1` ถึง `5` — พูดง่ายๆ คือต้องการ*ความสามารถในการวนซ้ำ* (iteration) ให้กับออบเจ็กต์นี้
+เราอยากใช้ลูป (loop) `for..of` กับ `range` เพื่อรับค่าตั้งแต่ `1` ถึง `5` ทีละค่า นั่นคือเราต้องทำให้ `range` *เป็น iterable*
 
-ทำได้โดยเพิ่มเมธอดพิเศษชื่อ `Symbol.iterator`:
+วิธีหนึ่งคือเพิ่มเมธอด (method) พิเศษที่ใช้ `Symbol.iterator` เป็นชื่อ
 
-- `for..of` เรียกเมธอดนี้แค่ครั้งเดียวตอนเริ่มต้น และต้องคืนค่าออบเจ็กต์ที่มีเมธอด `next`
-- แต่ละรอบ loop จะเรียก `next()` เพื่อดึงค่าถัดไป
-- `next()` ต้องคืนค่าในรูป `{done: true/false, value: <ค่าในลูป>}` โดย `done: true` หมายถึงจบแล้ว
+- เมื่อเริ่มลูป `for..of` จะเรียกเมธอดนี้ครั้งเดียว เมธอดต้องคืนค่า (return) เป็นออบเจ็กต์ที่มีเมธอด `next` เราเรียกออบเจ็กต์ที่ได้ว่า iterator
+- ในแต่ละรอบ ลูปจะเรียก `next()` เพื่อขอค่าถัดไป
+- `next()` จะคืนออบเจ็กต์ที่บอกผลของรอบนั้น เช่น `{done: false, value: 1}` หมายถึงได้ค่า `1` ส่วน `{done: true}` หมายถึงไม่มีค่าให้วนต่อแล้ว
 
-ตัวอย่าง `range` ที่ใช้งาน iterable ได้:
+เมื่อเขียนให้ `range` เป็น iterable ตามนี้ เราจะได้โค้ดดังตัวอย่าง
 
 ```js run
 let range = {
@@ -60,23 +60,23 @@ for(let value of range) {
 }
 ```
 
-ถ้าตรงไหนยังงงอยู่ ลองไปอ่านบทความ [](info:iterable) ที่อธิบาย iterables แบบปกติไว้ครบมากๆ
+ในตัวอย่างนี้ `current` เริ่มที่ `1` ตราบใดที่ `current` ยังไม่เกิน `5` นิพจน์ (expression) `this.current++` จะให้ค่าเดิมของ `current` เป็น `value` แล้วเพิ่ม `current` ขึ้นหนึ่ง เมื่อ `current` เป็น `6` เมธอด `next()` จะคืน `{done: true}` ลูปจึงจบลง อ่านรายละเอียดได้ในบท [](info:iterable)
 
-## Async iterables
+## ข้อมูลที่วนซ้ำแบบ asynchronous ได้ (async iterable)
 
-แล้วถ้าค่าที่ต้องการมันมาช้า ต้องรอ `setTimeout` หรือต้องยิง network request ก่อน ล่ะ?
+บางครั้ง `next()` ยังให้ค่าถัดไปไม่ได้ทันที เช่น ต้องรอให้ครบเวลาที่ตั้งไว้ด้วย `setTimeout`
 
-เคสที่เจอบ่อยที่สุดคือต้องยิง request ไปดึงข้อมูลก่อน ถึงจะรู้ว่าค่าถัดไปคืออะไร — เดี๋ยวจะเห็นตัวอย่างจริงกัน
+กรณีที่พบบ่อยที่สุดคือออบเจ็กต์ต้องส่งคำขอผ่านเครือข่าย (network request) เพื่อดึงข้อมูลมาก่อน เราจะได้เห็นตัวอย่างจริงกันในช่วงท้ายบท
 
-วิธีทำให้ออบเจ็กต์ iterable แบบ asynchronous:
+ถ้าอยากให้ลูปรอข้อมูลในแต่ละรอบได้ เราเขียนให้ `range` เป็น *async iterable* ได้ดังนี้
 
 1. ใช้ `Symbol.asyncIterator` แทน `Symbol.iterator`
-2. เมธอด `next()` ต้องคืนค่าเป็น promise (เพื่อ resolve เป็นค่าถัดไป)
-    - ใช้ keyword `async` ช่วยได้ — แค่เขียน `async next()` ก็พอ
-3. เวลาวน loop ต้องใช้ `for await (let item of iterable)`
-    - สังเกตว่ามี `await` ต่อท้าย `for`
+2. ให้เมธอด `next()` คืนค่าเป็น promise เมื่อ promise สำเร็จ เราจะได้ออบเจ็กต์ที่บอกผลของรอบนั้น
+    - ถ้าใช้คีย์เวิร์ด (keyword) `async` เขียนเมธอดเป็น `async next()` เมธอดนี้จะคืนค่าเป็น promise ให้เอง
+3. ใช้ลูป `for await (let item of iterable)` เพื่อรับค่าทีละรอบ
+    - สังเกตว่ามี `await` ต่อจาก `for`
 
-ลองทำ `range` ที่ให้ค่าแบบ asynchronous ทีละวินาที — แก้โค้ดเดิมแค่นิดเดียวก็ได้เลย:
+ลองปรับ `range` จากตัวอย่างก่อนให้รอประมาณ 1 วินาทีก่อนส่งแต่ละค่าออกมา
 
 ```js run
 let range = {
@@ -120,41 +120,44 @@ let range = {
 })()
 ```
 
-โครงสร้างคล้าย iterator แบบปกติมาก เพิ่มแค่ตรงนี้:
+โครงสร้างยังคล้ายกับตัวอย่างแรก ลองไล่ดูว่าแต่ละจุดเปลี่ยนไปอย่างไร
 
-1. ออบเจ็กต์ที่จะ iterate แบบ async ต้องมีเมธอด `Symbol.asyncIterator` `(1)`
-2. เมธอดนี้ต้องคืนออบเจ็กต์ที่มี `next()` คืนค่าเป็น promise `(2)`
-3. `next()` ไม่จำเป็นต้องเป็น `async` ก็ได้ — แค่ให้คืน promise ก็พอ แต่ใช้ `async` แล้วเขียนสบายกว่า เพราะใช้ `await` ข้างในได้ ในตัวอย่างนี้แค่หน่วงเวลา 1 วินาที `(3)`
-4. ตอนวน loop ใช้ `for await(let value of range)` `(4)` — เติม `await` หลัง `for` ก็จบ JavaScript จะเรียก `range[Symbol.asyncIterator]()` ครั้งเดียว แล้วค่อยเรียก `next()` ทีละรอบ
+1. ตรง `(1)` เรากำหนดเมธอด `[Symbol.asyncIterator]()` เพื่อให้ `range` เป็น async iterable
+2. เมธอดนี้คืนค่าเป็น async iterator ซึ่งมีเมธอด `next()` ที่คืน promise ตรง `(2)`
+3. เราจะเขียน `next()` เป็นเมธอดธรรมดาที่คืน promise ก็ได้ แต่พอใช้ `async` เราก็เขียน `await` ในเมธอดได้ด้วย ตัวอย่างนี้ใช้ `await` รอประมาณ 1 วินาทีตรง `(3)` ก่อนตรวจว่า `current` เกิน `last` หรือยัง จึงต้องรอแม้แต่ในรอบสุดท้ายที่ได้ `done: true`
+4. ลูป `for await (let value of range)` ตรง `(4)` เรียก `range[Symbol.asyncIterator]()` ครั้งเดียวตอนเริ่มลูป จากนั้นแต่ละรอบจะเรียก `next()` ของ async iterator ที่ได้มา แล้วรอผลก่อนนำ `value` ไปใช้ พอได้ `done: true` ลูปก็จบลง
 
-สรุปความต่างในตาราง:
+ลองเทียบ iterator ทั้งสองแบบในตารางนี้
 
-|       | Iterators | Async iterators |
+|       | iterator แบบปกติ | async iterator |
 |-------|-----------|-----------------|
-| เมธอดบนออบเจ็กต์ | `Symbol.iterator` | `Symbol.asyncIterator` |
-| `next()` คืนค่า | ค่าใดก็ได้         | `Promise`  |
-| ใช้ loop แบบ | `for..of`         | `for await..of` |
+| เมธอดที่เรียกเพื่อขอ iterator | `Symbol.iterator` | `Symbol.asyncIterator` |
+| ค่าที่ `next()` คืน | ออบเจ็กต์ที่บอกผลของรอบนั้น | promise ที่ให้ผลเป็นออบเจ็กต์แบบเดียวกัน |
+| ลูปที่ใช้ในตัวอย่าง | `for..of` | `for await..of` |
 
-````warn header="Spread syntax `...` ไม่รองรับ async"
-ฟีเจอร์ที่ต้องการ iterator แบบ synchronous จะใช้กับ async iterator ไม่ได้
+````warn header="ทำไมใช้ `[...range]` ไม่ได้เมื่อมีแค่ `Symbol.asyncIterator`?"
+ไวยากรณ์ (syntax) ที่ต้องใช้ iterator แบบปกติ (synchronous iterator) จะใช้กับ `range` ในตัวอย่างล่าสุดไม่ได้
 
-เช่น spread syntax จะพังทันที:
+เช่น ถ้าลองใช้ spread เพื่อรวบรวมค่าไว้ในอาร์เรย์ (array) จะเกิดข้อผิดพลาด (error)
+
 ```js
 alert( [...range] ); // Error, no Symbol.iterator
 ```
 
-เพราะ spread ไปหา `Symbol.iterator` ไม่ใช่ `Symbol.asyncIterator`
+เพราะ `[...range]` ต้องเรียก `range[Symbol.iterator]()` แต่ `range` ตัวนี้มีแค่ `[Symbol.asyncIterator]()`
 
-เช่นเดียวกับ `for..of` ธรรมดา: ถ้าไม่มี `await` ก็ต้องการ `Symbol.iterator` อยู่ดี
+ลูป `for..of` ที่ไม่มี `await` ก็ต้องใช้ `Symbol.iterator` เช่นกัน
 ````
 
-## ทบทวน generators
+## ทบทวนการใช้ generator
 
-ก่อนไปถึง async generators มาทบทวน generator แบบปกติกันก่อน — เพราะมันทำให้โค้ด iteration สั้นลงเยอะมาก
+เวลาอยากทำให้ออบเจ็กต์เป็น iterable เรามักใช้ generator เพื่อให้โค้ดสั้นลง
 
-พูดสั้นๆ generator คือ "ฟังก์ชันที่ส่งค่าออกมาทีละตัว" รายละเอียดเต็มอยู่ที่บทความ [](info:generators)
+ถ้าจำกันได้จากบท [](info:generators) เมื่อเรียกฟังก์ชัน (function) แบบ generator เราจะได้ออบเจ็กต์ที่ส่งค่าออกมาให้เราทีละค่า
 
-Generator ใช้ `function*` (สังเกตมีดาว) และใช้ `yield` เพื่อส่งค่าออกมาทีละตัว จากนั้นใช้ `for..of` วนรับค่าได้เลย:
+เราใช้ `function*` ประกาศฟังก์ชันแบบนี้ สังเกตเครื่องหมาย `*` หลัง `function` ส่วนในฟังก์ชันเราใช้ `yield` ส่งค่าออกมาให้ลูป `for..of` รับไปใช้
+
+ตัวอย่างนี้ใช้ `generateSequence(start, end)` สร้างลำดับค่าตั้งแต่ `start` ถึง `end` ลูป `for..of` รับค่าทีละค่าจาก generator ที่ได้เมื่อเรียก `generateSequence(1, 5)` แล้ว `alert(value)` ก็แสดง `1` ถึง `5` ตามลำดับ
 
 ```js run
 function* generateSequence(start, end) {
@@ -168,7 +171,7 @@ for(let value of generateSequence(1, 5)) {
 }
 ```
 
-ถ้าอยากให้ออบเจ็กต์ iterable ได้ก็แค่ใส่ `Symbol.iterator`:
+ก่อนหน้านี้เราทำให้ `range` เป็น iterable โดยเพิ่มเมธอด `[Symbol.iterator]()` ที่คืนออบเจ็กต์ซึ่งมีเมธอด `next` ดังโครงร่างนี้
 
 ```js
 let range = {
@@ -182,7 +185,7 @@ let range = {
 }
 ```
 
-เทคนิคที่นิยมกันคือให้ `Symbol.iterator` คืน generator เลย โค้ดสั้นลงเห็นชัด:
+วิธีที่นิยมกันคือเขียน `[Symbol.iterator]()` เป็นเมธอดแบบ generator โดยเติม `*` ไว้ข้างหน้า เมื่อเรียกเมธอดนี้เราก็จะได้ generator ที่มี `next()` อยู่แล้ว เราจึงเขียนแค่ลูปที่ใช้ `yield` ส่งค่าออกมาทีละค่าได้เลย
 
 ```js run
 let range = {
@@ -201,21 +204,21 @@ for(let value of range) {
 }
 ```
 
-ดูรายละเอียดเพิ่มเติมได้ที่บทความ [](info:generators)
+อ่านรายละเอียดของวิธีนี้ได้ในบท [](info:generators)
 
-แต่ generator แบบปกติใช้ `await` ไม่ได้นะ — ค่าทุกตัวต้องออกมาแบบ synchronous ตาม `for..of`
+แต่ในฟังก์ชันแบบ generator ปกติเราใช้ `await` ไม่ได้ เมื่อ `for..of` ขอค่าถัดไป `next()` ต้องคืนออบเจ็กต์ที่บอกผลของรอบนั้นทันที
 
-แล้วถ้าอยากดึงค่าแบบ asynchronous ล่ะ? เช่น ต้องยิง network request ก่อน?
+แล้วถ้าต้องส่งคำขอผ่านเครือข่ายและรอข้อมูลก่อนจึงจะส่งค่าถัดไปได้ล่ะ?
 
-ตรงนี้แหละที่ async generators เข้ามาช่วย
+ตรงนี้เองที่ async generator เข้ามาช่วย
 
-## Async generators (ในที่สุด!)
+## ส่งค่าทีละค่าด้วย async generator
 
-ส่วนใหญ่ถ้าอยากได้ออบเจ็กต์ที่ส่งค่าแบบ asynchronous ก็ใช้ async generator ตรงๆ เลย
+เวลาต้องสร้างออบเจ็กต์ที่ทยอยส่งค่าออกมาแบบ asynchronous เรามักใช้ async generator ได้
 
-วิธีเขียนง่ายมาก — แค่เติม `async` หน้า `function*` แค่นี้ก็ได้ async generator แล้ว
+วิธีเขียนคือเติม `async` หน้า `function*` เราก็จะได้ฟังก์ชันแบบ async generator
 
-จากนั้นใช้ `for await (...)` วน loop:
+จากนั้นใช้ `for await..of` วนรับค่าจาก generator ที่ได้ ดังตัวอย่างนี้
 
 ```js run
 *!*async*/!* function* generateSequence(start, end) {
@@ -242,26 +245,29 @@ for(let value of range) {
 })();
 ```
 
-เพราะ generator นี้เป็น async เราก็ใช้ `await` ข้างในได้ รอ promise ได้ ยิง network request ได้ ทุกอย่างเลย
+คราวนี้เราใช้ `await` ในฟังก์ชันแบบ async generator ได้แล้ว แต่ละรอบจึงรอให้ promise สำเร็จก่อนจะถึง `yield i` ตัวอย่างนี้รอประมาณ 1 วินาทีก่อนส่งแต่ละค่าออกมา ในงานจริงเราจะใช้ `await` รอผลจากคำขอผ่านเครือข่ายก็ได้
 
-````smart header="ความต่างภายใน"
-สำหรับคนที่จำรายละเอียด generators ได้แม่น — มีความต่างด้านใน
+````smart header="`generator.next()` คืนค่าอะไร?"
+ลองดูว่าเกิดอะไรขึ้นถ้าเราเรียก `next()` เอง
 
-ใน async generator เมธอด `generator.next()` เป็น asynchronous คืนค่าเป็น promise
+สำหรับ generator ปกติ เราเขียน `result = generator.next()` ก็จะได้ออบเจ็กต์ที่บอกผลของรอบนั้นทันที
 
-ใน generator ปกติเราใช้ `result = generator.next()` ดึงค่าได้เลย แต่ใน async generator ต้องเติม `await`:
+แต่สำหรับ async generator เมธอด `generator.next()` จะคืน promise เราจึงต้องรอผลด้วย `await` ถ้าอยากให้ออบเจ็กต์นั้นอยู่ใน `result`
 
 ```js
 result = await generator.next(); // result = {value: ..., done: true/false}
 ```
-นั่นเองที่ทำให้ async generator ทำงานกับ `for await...of` ได้
+
+ลูป `for await..of` รอผลให้เราทุกครั้งที่เรียก `next()` จึงใช้กับ async generator ได้
 ````
 
-### Async iterable range
+### ใช้ async generator กับ range
 
-เหมือนกับที่ generator ปกติใช้แทน `Symbol.iterator` ได้ async generator ก็ใช้แทน `Symbol.asyncIterator` ได้เช่นกัน
+เราเคยเขียนเมธอด `[Symbol.iterator]()` เป็น generator เพื่อให้โค้ดสั้นลงมาแล้ว
 
-ยกตัวอย่าง — แปลง `range` ให้ส่งค่าแบบ async ทีละวินาที แค่เปลี่ยน `Symbol.iterator` เป็น `Symbol.asyncIterator` ก็จบ:
+ในทำนองเดียวกัน เราเขียนเมธอด `[Symbol.asyncIterator]()` เป็น async generator ได้
+
+ลองปรับ `range` ให้รอประมาณ 1 วินาทีก่อนส่งแต่ละค่าอีกครั้ง คราวนี้ใช้ `async *[Symbol.asyncIterator]()` แทน `*[Symbol.iterator]()` แล้วใส่ `await` ไว้ก่อน `yield`
 
 ```js run
 let range = {
@@ -291,31 +297,33 @@ let range = {
 })();
 ```
 
-ตอนนี้ค่าแต่ละตัวมีดีเลย์ 1 วินาทีระหว่างกัน
+เรายังได้ค่า `1` ถึง `5` ตามลำดับ โดยรอประมาณ 1 วินาทีก่อนส่งแต่ละค่าเหมือนเดิม คราวนี้เราไม่ต้องเขียนเมธอด `next()` เอง
 
 ```smart
-จริงๆ แล้วใส่ทั้ง `Symbol.iterator` และ `Symbol.asyncIterator` ในออบเจ็กต์เดียวกันก็ได้ — ทำให้รองรับทั้ง `for..of` และ `for await..of`
+เรากำหนดทั้ง `Symbol.iterator` และ `Symbol.asyncIterator` ไว้ในออบเจ็กต์เดียวกันได้ เมื่อใช้ `for..of` ลูปจะเรียกเมธอดแรก ส่วน `for await..of` จะเรียกเมธอดที่สอง
 
-แต่ในทางปฏิบัติ แทบไม่มีเหตุผลที่จะทำแบบนั้นเลย
+ในทางปฏิบัติ เราไม่ค่อยต้องกำหนดทั้งสองเมธอดพร้อมกัน
 ```
 
-## ตัวอย่างจริง: ข้อมูลแบบแบ่งหน้า (paginated data)
+## ตัวอย่างการดึงข้อมูลแบบแบ่งหน้า (paginated data) จาก GitHub
 
-ตัวอย่างที่ผ่านมาเป็นแค่ basic เพื่อให้เห็นภาพ ทีนี้มาดูของจริงกันบ้าง
+ลองนำสิ่งที่เราเพิ่งเรียนมาใช้กับงานที่มักเจอเวลาเรียก API กัน
 
-API ออนไลน์หลายตัวส่งข้อมูลมาแบบแบ่งหน้า (paginated) เช่น ขอรายชื่อ user มา — ก็ได้มาครั้งละ 100 คน พร้อม URL ของหน้าถัดไป ต้องขอซ้ำเรื่อยๆ จนครบ
+บริการออนไลน์หลายแห่งส่งข้อมูลกลับมาทีละหน้า เช่น ถ้าเราขอรายชื่อผู้ใช้ เราอาจได้รายชื่อมาครั้งละ 100 คน นับเป็นหนึ่งหน้า พร้อม URL สำหรับขอหน้าถัดไป
 
-pattern นี้เจอทุกที่ ไม่ใช่แค่ user แต่คือเกือบทุกอย่าง
+วิธีแบ่งข้อมูลเป็นหน้า ๆ แบบนี้เรียกว่า *pagination* และใช้ได้กับข้อมูลหลายประเภท
 
-GitHub ก็ใช้ pattern นี้สำหรับดึง commit history:
+ตัวอย่างเช่น เราขอรายการคอมมิต (commit) จาก GitHub ได้ทีละหน้า
 
-- ยิง request ไปที่ `https://api.github.com/repos/<repo>/commits`
-- ได้ JSON กลับมา 30 commits พร้อม link หน้าถัดไปใน header `Link`
-- เอา link นั้นไปยิง request ต่อ วนซ้ำจนครบ
+- เรียก `fetch` เพื่อส่งคำขอไปที่ `https://api.github.com/repos/<repo>/commits`
+- โดยปกติ GitHub จะส่งข้อมูลกลับมาในรูป JSON หน้าละไม่เกิน 30 คอมมิต ถ้ามีหน้าถัดไปก็จะให้ลิงก์ (link) ไปหน้านั้นมาในส่วนหัว (header) ชื่อ `Link` ของการตอบกลับ (response)
+- เราใช้ลิงก์นั้นขอคอมมิตหน้าถัดไปได้ แล้วทำแบบนี้ต่อไปตราบเท่าที่ต้องการข้อมูลเพิ่มและยังมีหน้าถัดไป
 
-เราอยากเขียนโค้ดที่ใช้งานง่าย ไม่ต้องคิดเรื่อง pagination เอง
+ถ้าเราแค่อยากอ่านคอมมิตทีละรายการ คงสะดวกกว่าถ้าไม่ต้องคอยดูว่าอ่านถึงหน้าไหนแล้ว
 
-ลองสร้างฟังก์ชัน `fetchCommits(repo)` ที่ดึง commit มาให้ รับผิดชอบเรื่อง pagination ทั้งหมด ส่วนคนเรียกใช้ก็แค่ `for await..of` ได้เลย:
+ลองเขียนฟังก์ชัน `fetchCommits(repo)` ให้จัดการเรื่องการแบ่งหน้าทั้งหมด โดยส่งคำขอเมื่อจำเป็นต้องใช้ข้อมูลหน้าใหม่เท่านั้น ส่วนโค้ดที่เรียกใช้ก็แค่วนรับคอมมิตทีละรายการด้วย `for await..of`
+
+โค้ดที่ขออ่านคอมมิตจึงเขียนได้สั้น ๆ แบบนี้
 
 ```js
 for await (let commit of fetchCommits("username/repository")) {
@@ -323,7 +331,7 @@ for await (let commit of fetchCommits("username/repository")) {
 }
 ```
 
-ตัวฟังก์ชัน implement เป็น async generator:
+ตัวอย่างนี้ใช้ async generator เขียน `fetchCommits` โดยสมมติว่ารายการคอมมิตมีหลายหน้าและ GitHub ส่งส่วนหัว `Link` มาด้วย
 
 ```js
 async function* fetchCommits(repo) {
@@ -349,18 +357,18 @@ async function* fetchCommits(repo) {
 }
 ```
 
-โค้ดทำงานยังไงล่ะ:
+ลองไล่ดูการทำงานตามหมายเลขในตัวอย่าง
 
-1. ใช้เมธอด [fetch](info:fetch) ของ browser ดึง commit มา
+1. เราใช้เมธอด [fetch](info:fetch) ของเบราว์เซอร์ (browser) ดึงข้อมูลคอมมิต
 
-    - URL เริ่มต้นคือ `https://api.github.com/repos/<repo>/commits` URL หน้าถัดไปจะอยู่ใน header `Link` ของ response
-    - `fetch` รองรับการใส่ authorization หรือ header อื่นๆ ได้ตามต้องการ — GitHub บังคับให้ส่ง `User-Agent` มาด้วย
-2. commit กลับมาเป็น JSON
-3. ดึง URL หน้าถัดไปออกจาก header `Link` — format พิเศษ ต้องใช้ regular expression (ดูรายละเอียดได้ที่ [Regular expressions](info:regular-expressions))
-    - URL หน้าถัดไปอาจมีหน้าตาแบบนี้: `https://api.github.com/repositories/93253246/commits?page=2` — GitHub สร้างให้เอง
-4. yield commit ทีละตัวจนหมดหน้า แล้ว `while(url)` รอบต่อไปจะยิง request หน้าถัดไป
+    - หน้าแรกใช้ URL `https://api.github.com/repos/<repo>/commits` ส่วนหน้าถัดไปใช้ URL ที่ได้จากส่วนหัว `Link` ของการตอบกลับ
+    - เมื่อเรียก `fetch` เราระบุส่วนหัวเพิ่มเติมได้ เช่น `Authorization` สำหรับข้อมูลยืนยันสิทธิ์ ในตัวอย่างนี้ GitHub กำหนดให้คำขอมีส่วนหัว `User-Agent` ซึ่งโดยปกติเบราว์เซอร์จะส่งให้อยู่แล้ว
+2. GitHub ส่งข้อมูลมาในรูป JSON เราใช้ `await response.json()` อ่านข้อมูลหน้านี้ออกมาเป็นอาร์เรย์ของคอมมิต
+3. ส่วนหัว `Link` อาจมีหลายลิงก์ โค้ดนี้ใช้[นิพจน์ปกติ (regular expression)](info:regular-expressions) ดึง URL ของหน้าถัดไป โดยสมมติว่าถ้ามีลิงก์ที่ระบุ `rel="next"` ลิงก์นั้นจะอยู่เป็นอันดับแรก ถ้าไม่มีลิงก์ไปหน้าถัดไป `nextPage?.[1]` จะให้ค่า `undefined`
+    - GitHub สร้าง URL ของหน้าถัดไปให้เรา เช่น `https://api.github.com/repositories/93253246/commits?page=2`
+4. เราใช้ `yield` ส่งคอมมิตออกมาทีละรายการ เมื่อส่งครบทั้งหน้าแล้วและผู้เรียกขอข้อมูลต่อ ลูป `while (url)` จะเริ่มรอบใหม่เพื่อขอหน้าถัดไปถ้ายังมี URL อยู่
 
-ตัวอย่างการใช้งาน (แสดงชื่อ author ของ commit ใน console):
+ตัวอย่างต่อไปนี้จะแสดงชื่อบัญชี GitHub ของผู้เขียนแต่ละคอมมิตในคอนโซล (console) โดยสมมติว่าแต่ละคอมมิตมีข้อมูล `author.login`
 
 ```js run
 (async () => {
@@ -381,30 +389,30 @@ async function* fetchCommits(repo) {
 // หมายเหตุ: ถ้ารันใน sandbox ภายนอก ต้องวางฟังก์ชัน fetchCommits ที่นิยามไว้ด้านบนไว้ในที่นี้ด้วย
 ```
 
-ได้ผลลัพธ์แบบที่ต้องการเลย
+ทุกครั้งที่ได้รับคอมมิต ลูปจะพิมพ์ `commit.author.login` แล้วเพิ่ม `count` ขึ้นหนึ่ง เมื่อครบ 100 คอมมิต `break` จะหยุดลูป
 
-รายละเอียด pagination ทั้งหมดซ่อนอยู่ข้างใน คนใช้เห็นแค่ async generator ที่ส่ง commit มาทีละตัวเท่านั้น ไม่ต้องคิดเรื่องหน้าถัดไปเลย
+โค้ดที่เรียกใช้จึงเห็นแค่คอมมิตที่ทยอยมาทีละรายการ ส่วน `fetchCommits` จัดการเองว่าต้องขอข้อมูลหน้าใหม่เมื่อไร
 
-## สรุป
+## สรุปการใช้ async iterator และ async generator
 
-Iterator และ generator แบบปกติใช้ได้ดีกับข้อมูลที่ไม่ต้องรอ
+ถ้าได้ข้อมูลแต่ละค่าทันทีที่ขอ เราก็ใช้ iterator และ generator แบบปกติได้
 
-ถ้าข้อมูลมาแบบ async มีดีเลย์ ก็ใช้คู่แฝด async ของมันแทน พร้อมกับเปลี่ยน `for..of` เป็น `for await..of`
+ถ้าต้องรอข้อมูล เราใช้ async iterator หรือ async generator แล้ววนรับค่าด้วย `for await..of` แทน `for..of` ได้
 
-ความต่างของ async และปกติสำหรับ iterables:
+ลองเทียบวิธีเขียน iterable ทั้งสองแบบ
 
-|       | Iterable | Async Iterable |
+|       | iterable แบบปกติ | async iterable |
 |-------|-----------|-----------------|
-| เมธอดสำหรับ iterator | `Symbol.iterator` | `Symbol.asyncIterator` |
-| `next()` คืนค่า | `{value:…, done: true/false}`         | `Promise` ที่ resolve เป็น `{value:…, done: true/false}`  |
+| เมธอดที่เรียกเพื่อขอ iterator | `Symbol.iterator` | `Symbol.asyncIterator` |
+| ค่าที่ `next()` คืน | `{value:…, done: true/false}` | promise ที่ให้ผลเป็น `{value:…, done: true/false}` |
 
-ความต่างของ async และปกติสำหรับ generators:
+ส่วน generator ทั้งสองแบบต่างกันดังนี้
 
-|       | Generators | Async generators |
+|       | generator แบบปกติ | async generator |
 |-------|-----------|-----------------|
-| การประกาศ | `function*` | `async function*` |
-| `next()` คืนค่า | `{value:…, done: true/false}`         | `Promise` ที่ resolve เป็น `{value:…, done: true/false}`  |
+| การประกาศ (declaration) | `function*` | `async function*` |
+| ค่าที่ `next()` คืน | `{value:…, done: true/false}` | promise ที่ให้ผลเป็น `{value:…, done: true/false}` |
 
-ในงาน web development เจอ data stream บ่อยมาก — ข้อมูลที่มาทีละ chunk เช่น การดาวน์โหลดหรืออัพโหลดไฟล์ใหญ่
+เวลาพัฒนาเว็บ เรามักเจอข้อมูลที่ทยอยมาทีละส่วน เรียกว่ากระแสข้อมูล (data stream) เช่น ตอนดาวน์โหลดหรืออัปโหลด (upload) ไฟล์ (file) ขนาดใหญ่
 
-async generator จัดการกับงานแบบนี้ได้ แถม browser ยังมี Streams API ด้วย ซึ่งมี interface เฉพาะสำหรับจัดการ stream แปลงข้อมูล และส่งต่อจาก stream หนึ่งไปอีก stream (เช่น ดาวน์โหลดจากที่หนึ่ง แล้วส่งต่อไปอีกที่ทันที)
+เราใช้ async generator ประมวลผลข้อมูลเหล่านี้ทีละส่วนได้ ในบางสภาพแวดล้อม เช่น เบราว์เซอร์ ยังมี Streams API ซึ่งมีอินเทอร์เฟซ (interface) สำหรับแปลงข้อมูลและส่งต่อจากสตรีม (stream) หนึ่งไปยังอีกสตรีมหนึ่ง เช่น เมื่อดาวน์โหลดข้อมูลส่วนหนึ่งจากที่หนึ่งมาแล้ว ก็ส่งส่วนนั้นต่อไปยังอีกที่หนึ่งได้ทันที

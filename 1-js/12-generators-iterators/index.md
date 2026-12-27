@@ -1,2 +1,2 @@
 
-# Generators กับ iteration ขั้นสูง
+# generator และการวนซ้ำ (iteration) ขั้นสูง
