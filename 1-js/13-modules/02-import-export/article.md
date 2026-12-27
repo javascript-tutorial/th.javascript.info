@@ -1,14 +1,14 @@
-# Export and Import
+# การใช้ export และ import
 
-คำสั่ง export และ import มีรูปแบบ syntax ให้เลือกใช้หลายแบบ
+เวลาเขียนโมดูล (module) เราใช้ `export` เพื่อให้โมดูลอื่นนำสิ่งที่เราสร้างไว้ไปใช้ได้ ส่วนฝั่งที่ต้องการใช้งานก็ใช้ `import`
 
-บทที่แล้วเราดูตัวอย่างง่ายๆ ไปแล้ว คราวนี้มาลงรายละเอียดกันให้ครบ
+บทที่แล้วเราเห็นวิธีใช้เบื้องต้นกันไปแล้ว คราวนี้มาดูกันว่าไวยากรณ์ (syntax) ของ `export` และ `import` มีรูปแบบไหนอีกบ้าง
 
-## Export ก่อน declaration
+## วาง export ไว้หน้าการประกาศ (declaration)
 
-วางคำว่า `export` ไว้หน้า declaration ใดก็ได้ — จะเป็นตัวแปร ฟังก์ชัน หรือคลาสก็โอเค
+ถ้าอยากให้โมดูลอื่นใช้ตัวแปร (variable) ฟังก์ชัน (function) หรือคลาส (class) ที่เราประกาศไว้ได้ ก็วาง `export` ไว้หน้าการประกาศนั้นได้เลย
 
-เช่น ตัวอย่างข้างล่างนี้ export ได้ทุกแบบเลย:
+ลองดูตัวอย่างที่เรา export อาร์เรย์ (array) `months` ค่าคงที่ (constant) `MODULES_BECAME_STANDARD_YEAR` และคลาส `User`
 
 ```js
 // export อาร์เรย์
@@ -25,12 +25,12 @@
 }
 ```
 
-````smart header="ไม่ต้องใส่ semicolon หลัง export class/function"
-สังเกตว่า `export` ที่วางไว้หน้าคลาสหรือฟังก์ชัน ไม่ได้ทำให้มันกลายเป็น [function expression](info:function-expressions) นะ มันยังเป็น function declaration อยู่ แค่ export ออกไปด้วยเท่านั้น
+````smart header="ไม่ต้องใส่เครื่องหมายอัฒภาค (semicolon) หลัง `export class` หรือ `export function`"
+เมื่อเราเติม `export` หน้า `function` ก็ยังเป็นการประกาศฟังก์ชัน (function declaration) ตามเดิม ตรงนี้ต่างจากการเขียน[นิพจน์ฟังก์ชัน (function expression)](info:function-expressions) ส่วน `export class` ก็ยังเป็นการประกาศคลาสเช่นกัน
 
-style guide ของ JavaScript ส่วนใหญ่ไม่แนะนำให้ใส่ semicolon หลัง function หรือ class declaration
+คู่มือการเขียนโค้ด (code) JavaScript ส่วนใหญ่แนะนำให้ละเครื่องหมายอัฒภาคหลังการประกาศฟังก์ชันและคลาส
 
-เพราะฉะนั้น `export class` และ `export function` ก็ไม่ต้องใส่ semicolon ท้ายบรรทัดเหมือนกัน:
+เมื่อใช้ `export class` หรือ `export function` ก็ทำแบบเดียวกันได้ สังเกตท้ายบรรทัดที่มี `}` ในตัวอย่างนี้
 
 ```js
 export function sayHi(user) {
@@ -40,9 +40,9 @@ export function sayHi(user) {
 
 ````
 
-## Export แยกออกจาก declaration
+## แยก export ออกจากการประกาศ
 
-อีกวิธีคือประกาศก่อน แล้วค่อย export ทีหลัง
+เราเขียน `export` แยกออกมาได้ด้วย เช่น ในไฟล์ (file) `say.js` เราประกาศ `sayHi` กับ `sayBye` ไว้ก่อน แล้วค่อย export ทั้งสองฟังก์ชันพร้อมกัน
 
 ```js
 // 📁 say.js
@@ -59,11 +59,11 @@ export {sayHi, sayBye}; // รายการฟังก์ชันที่�
 */!*
 ```
 
-...หรือจะวาง `export` ไว้เหนือฟังก์ชันก็ได้เหมือนกัน
+จะย้ายบรรทัด `export {sayHi, sayBye}` ไปไว้ก่อนการประกาศทั้งสองฟังก์ชันก็ได้เช่นกัน
 
-## Import *
+## ใช้ import * เพื่อรับทุกอย่างที่โมดูล export
 
-ปกติเราจะระบุรายชื่อที่จะ import ใน curly braces แบบนี้:
+โดยปกติเราจะระบุชื่อที่ต้องการ import ไว้ในวงเล็บปีกกา (curly braces) `{...}` เช่น ถ้าต้องการใช้ทั้ง `sayHi` และ `sayBye` ใน `main.js` ก็เขียนได้แบบนี้
 
 ```js
 // 📁 main.js
@@ -75,7 +75,7 @@ sayHi('John'); // Hello, John!
 sayBye('John'); // Bye, John!
 ```
 
-แต่ถ้ามีของที่จะ import เยอะมาก จะ import ทุกอย่างเป็นออบเจ็กต์เดียวด้วย `import * as <obj>` ก็ได้:
+ถ้ามีหลายชื่อ เราจะใช้ `import * as <obj>` เพื่อรวมทุกอย่างที่โมดูล export ไว้ในออบเจ็กต์ (object) เดียวก็ได้ ในตัวอย่างนี้เราตั้งชื่อออบเจ็กต์ว่า `say` แล้วเรียกฟังก์ชันผ่าน `say.sayHi` กับ `say.sayBye`
 
 ```js
 // 📁 main.js
@@ -87,24 +87,24 @@ say.sayHi('John');
 say.sayBye('John');
 ```
 
-มองผิวเผินก็ดูเจ๋งดีนะ — เขียนน้อย import ได้ทั้งหมด แล้วทำไมต้องระบุรายชื่อให้ยุ่งยากล่ะ?
+ในเมื่อ `import *` เขียนสั้นและได้ครบทุกชื่อ แล้วทำไมเรายังต้องระบุชื่อทีละตัวด้วยล่ะ?
 
-จริงๆ แล้วมีเหตุผลอยู่สองข้อ
+การระบุชื่อมีข้อดีอยู่สองอย่าง
 
-1. ระบุชื่อที่ import ชัดๆ จะได้ชื่อสั้นกว่า: `sayHi()` แทน `say.sayHi()`
-2. มีรายชื่อ import ชัดเจน ทำให้เห็นภาพรวมของโค้ดได้ดีขึ้น — รู้ว่าใช้อะไรบ้าง ใช้ที่ไหน ช่วยให้แก้โค้ดและ refactor ง่ายขึ้นด้วย
+1. เวลาเรียกฟังก์ชัน เราเขียนแค่ `sayHi()` ได้เลย แทนที่จะต้องเขียน `say.sayHi()`
+2. แค่อ่านบรรทัด `import` เราก็เห็นว่าไฟล์นี้ใช้ชื่ออะไรจากโมดูลไหนบ้าง จึงดูแลและปรับโครงสร้างโค้ด (refactoring) ได้ง่ายขึ้น
 
-```smart header="ไม่ต้องกังวลว่า import เยอะเกินไป"
-build tool สมัยใหม่อย่าง [webpack](https://webpack.js.org/) จะ bundle โมดูลและ optimize ให้อัตโนมัติ รวมถึงตัด import ที่ไม่ได้ใช้ออกด้วย
+```smart header="ใช้ `import *` แล้วต้องโหลดโค้ดทั้งหมดหรือเปล่า?"
+เครื่องมือสร้างโปรแกรม (build tool) อย่าง [webpack](https://webpack.js.org/) ช่วยรวมโมดูลเข้าด้วยกันและปรับโค้ดให้โหลดได้เร็วขึ้น ทั้งยังตัดโค้ดที่ไม่ได้ใช้ออกได้ด้วย
 
-เช่น ถ้าเรา `import * as library` จาก library ขนาดใหญ่ แล้วใช้แค่ไม่กี่เมธอด เมธอดที่ไม่ได้ใช้ [จะไม่รวม](https://github.com/webpack/webpack/tree/main/examples/harmony-unused#examplejs) เข้าไปใน bundle สุดท้าย
+เช่น ถ้าเราใช้ `import * as library` กับไลบรารี (library) ขนาดใหญ่ แต่เรียกใช้เพียงไม่กี่เมธอด (method) เมื่อ webpack ตรวจได้ว่าตัดส่วนที่เหลือออกได้อย่างปลอดภัย [ไฟล์รวม (bundle) ที่ได้ก็จะไม่มีโค้ดส่วนนั้น](https://github.com/webpack/webpack/tree/main/examples/harmony-unused#examplejs)
 ```
 
-## Import "as"
+## ตั้งชื่อใหม่ตอน import ด้วย as
 
-ใช้ `as` เปลี่ยนชื่อตอน import ได้
+เราใช้ `as` เพื่อเลือกชื่อที่จะใช้ในโมดูลของเราได้ โดยชื่อที่โมดูลต้นทาง export ไว้ยังคงเดิม
 
-เช่น import `sayHi` แล้วเก็บไว้ในตัวแปร `hi` เพื่อให้ชื่อสั้นลง และ import `sayBye` เป็น `bye`:
+เช่น ถ้าต้องการเรียกฟังก์ชันด้วยชื่อสั้น ๆ ใน `main.js` ก็ import `sayHi` มาใช้ในชื่อ `hi` และ `sayBye` ในชื่อ `bye`
 
 ```js
 // 📁 main.js
@@ -116,11 +116,11 @@ hi('John'); // Hello, John!
 bye('John'); // Bye, John!
 ```
 
-## Export "as"
+## ตั้งชื่อใหม่ตอน export ด้วย as
 
-ฝั่ง `export` ก็มีวิธีเดียวกัน
+ฝั่งที่ export ก็ใช้ `as` ได้เหมือนกัน
 
-export ฟังก์ชันออกไปในชื่อ `hi` และ `bye`:
+คราวนี้ลองเปลี่ยน `say.js` ให้ export ฟังก์ชัน `sayHi` กับ `sayBye` ออกไปในชื่อ `hi` กับ `bye`
 
 ```js
 // 📁 say.js
@@ -128,7 +128,7 @@ export ฟังก์ชันออกไปในชื่อ `hi` และ 
 export {sayHi as hi, sayBye as bye};
 ```
 
-ทีนี้ `hi` และ `bye` กลายเป็นชื่อทางการที่ฝั่งผู้ใช้จะเห็นตอน import:
+ตอนนี้ชื่อที่โมดูลอื่น import ได้คือ `hi` และ `bye` เมื่อ `main.js` ใช้ `import * as say` เราจึงเรียกทั้งสองฟังก์ชันได้ด้วย `say.hi()` และ `say.bye()`
 
 ```js
 // 📁 main.js
@@ -138,20 +138,20 @@ say.*!*hi*/!*('John'); // Hello, John!
 say.*!*bye*/!*('John'); // Bye, John!
 ```
 
-## Export default
+## กำหนด default export ด้วย export default
 
-ในทางปฏิบัติ โมดูลมักมีอยู่สองแบบ
+เวลาเขียนโปรแกรม เรามักเจอโมดูลสองแบบ
 
-1. โมดูลที่รวมฟังก์ชันหลายตัวเป็น library เดียว เช่น `say.js` ด้านบน
-2. โมดูลที่ export สิ่งเดียว เช่น `user.js` ที่ export แค่ `class User`
+1. โมดูลที่รวมฟังก์ชันหลายตัวไว้เป็นไลบรารี เช่น `say.js` ที่เราเพิ่งใช้กัน
+2. โมดูลที่ประกาศและ export เพียงอย่างเดียว เช่น `user.js` ที่ export เฉพาะคลาส `User`
 
-แนวทางที่สองนิยมกันมากกว่า เพราะแต่ละ "สิ่ง" ก็อยู่ในโมดูลของตัวเอง
+หลายคนนิยมแบบที่สอง เพราะแยกแต่ละส่วนไว้ในโมดูลของตัวเองได้ชัดเจน
 
-แน่นอนว่าต้องสร้างไฟล์เยอะหน่อย แต่ถ้าตั้งชื่อดีและจัดโครงสร้างโฟลเดอร์ชัดเจน การ navigate โค้ดจะง่ายกว่ามาก
+แม้จะมีไฟล์มากขึ้น แต่ถ้าตั้งชื่อไฟล์ให้สื่อความหมายและจัดไฟล์เป็นหมวดหมู่ในโฟลเดอร์ (folder) ก็จะหาโค้ดที่ต้องการได้ง่ายขึ้น
 
-โมดูลมี syntax พิเศษชื่อ `export default` สำหรับรูปแบบ "หนึ่งโมดูล หนึ่งสิ่ง" โดยเฉพาะ
+สำหรับโมดูลที่มีสิ่งหลักเพียงอย่างเดียวให้โมดูลอื่นใช้ เราใช้ `export default` กำหนดให้สิ่งนั้นเป็น *default export* ของโมดูลได้
 
-วาง `export default` ไว้หน้าสิ่งที่จะ export:
+เช่น ถ้าต้องการให้คลาส `User` เป็น default export ของ `user.js` ก็วาง `export default` ไว้หน้า `class User`
 
 ```js
 // 📁 user.js
@@ -162,9 +162,9 @@ export *!*default*/!* class User { // แค่เพิ่ม "default"
 }
 ```
 
-ในแต่ละไฟล์มี `export default` ได้แค่ตัวเดียว
+แต่ละโมดูลมี default export ได้เพียงหนึ่งเดียว
 
-...แล้ว import มาใช้โดยไม่ต้องใส่ curly braces:
+เวลา import คลาสนี้มาใช้ใน `main.js` เราจึงเขียนชื่อ `User` ได้เลยโดยไม่ต้องใส่วงเล็บปีกกา
 
 ```js
 // 📁 main.js
@@ -173,18 +173,18 @@ import *!*User*/!* from './user.js'; // ไม่ใช่ {User} แต่เ�
 new User('John');
 ```
 
-Import โดยไม่มี curly braces ดูสะอาดตากว่า ข้อผิดพลาดที่เจอบ่อยตอนเริ่มใช้โมดูลคือลืม curly braces ไปเลย จำไว้ว่า `import` ต้องมี curly braces สำหรับ named export แต่ default export ไม่ต้องใส่
+การเขียน `import` แบบนี้ดูกระชับ แต่พอเริ่มใช้โมดูล เราอาจเผลอลืมวงเล็บปีกกาในกรณีที่ต้องใช้ ลองเทียบสองแบบนี้ ถ้า import โดยระบุชื่อที่โมดูล export ไว้ (*named export*) ให้ใส่ชื่อนั้นใน `{...}` ส่วน default export ใช้รูปแบบสั้นที่ไม่ต้องใส่ `{...}` ได้
 
-| Named export | Default export |
+| export แบบระบุชื่อ (named export) | export แบบค่าเริ่มต้น (default export) |
 |--------------|----------------|
 | `export class User {...}` | `export default class User {...}` |
 | `import {User} from ...` | `import User from ...`|
 
-จริงๆ แล้วมีทั้ง default และ named export ในโมดูลเดียวกันได้ แต่ในทางปฏิบัติคนส่วนใหญ่ไม่ผสมกัน โมดูลจะเลือกใช้อย่างใดอย่างหนึ่ง
+เรามีทั้ง default export และ named export ในโมดูลเดียวกันได้ แต่ในทางปฏิบัติมักเลือกใช้แบบใดแบบหนึ่ง
 
-เนื่องจากไฟล์นึงมี default export ได้แค่ตัวเดียว สิ่งที่ export ออกไปไม่จำเป็นต้องมีชื่อก็ได้
+เมื่อไฟล์หนึ่งมี default export ได้เพียงอย่างเดียว เราจึงละชื่อคลาสหรือฟังก์ชันที่ export แบบนี้ได้
 
-เช่น ตัวอย่างข้างล่างนี้เป็น default export ที่ถูกต้องทั้งหมด:
+ตัวอย่างต่อไปนี้แสดงวิธีเขียน default export สามแบบ แต่ละแบบอยู่คนละไฟล์
 
 ```js
 export default class { // ไม่มีชื่อคลาส
@@ -203,9 +203,9 @@ export default function(user) { // ไม่มีชื่อฟังก์ช
 export default ['Jan', 'Feb', 'Mar','Apr', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 ```
 
-ไม่มีชื่อก็โอเค เพราะในไฟล์นึงมี `export default` ได้แค่ตัวเดียว `import` โดยไม่มี curly braces จึงรู้ว่าต้อง import อะไร
+ทั้งสามตัวอย่างนี้เราเลือกชื่อเองตอน import ได้เลย เพราะเมื่อเขียน `import` ตามด้วยชื่อแล้วต่อด้วย `from` อย่างใน `import User from './user.js'` JavaScript จะนำ default export ของโมดูลนั้นมาให้เราใช้ในชื่อที่เลือก
 
-แต่ถ้าไม่มี `default` จะ error ทันที:
+แต่ถ้าเอา `default` ออกจากตัวอย่างคลาสที่ไม่มีชื่อ จะเกิดข้อผิดพลาด (error) เพราะการประกาศคลาสด้วย `export class` ต้องระบุชื่อคลาสด้วย
 
 ```js
 export class { // Error! (named export ต้องมีชื่อ)
@@ -213,11 +213,11 @@ export class { // Error! (named export ต้องมีชื่อ)
 }
 ```
 
-### ชื่อ "default"
+### ใช้ชื่อ default อ้างถึง default export
 
-บางสถานการณ์ใช้ keyword `default` อ้างอิงถึง default export ได้
+บางครั้งเราใช้คีย์เวิร์ด (keyword) `default` ตรงตำแหน่งที่ปกติจะเขียนชื่อที่ export
 
-เช่น export ฟังก์ชันแยกออกจากนิยามฟังก์ชัน:
+เช่น ถ้าประกาศฟังก์ชัน `sayHi` ไว้แล้ว เราเขียน `export {sayHi as default}` แยกออกมาเพื่อให้ฟังก์ชันนี้เป็น default export ได้
 
 ```js
 function sayHi(user) {
@@ -228,7 +228,7 @@ function sayHi(user) {
 export {sayHi as default};
 ```
 
-หรืออีกกรณี สมมติโมดูล `user.js` export สิ่งหลักเป็น default แล้วยังมี named export เพิ่มด้วย (พบได้ไม่บ่อย แต่ก็มี):
+อีกกรณีหนึ่งคือโมดูลที่ใช้ export ทั้งสองแบบร่วมกัน แม้จะพบได้ไม่บ่อยนัก ลองดู `user.js` ที่มีคลาส `User` เป็น default export และฟังก์ชัน `sayHi` เป็น named export
 
 ```js
 // 📁 user.js
@@ -243,7 +243,7 @@ export function sayHi(user) {
 }
 ```
 
-วิธี import default export พร้อมกับ named export:
+เมื่อต้องการ import ทั้งสองอย่างพร้อมกัน เราเขียน `default as User` ในวงเล็บปีกกาเพื่อรับ default export มาใช้ในชื่อ `User` แล้วระบุ `sayHi` ต่อท้ายได้เลย
 
 ```js
 // 📁 main.js
@@ -252,7 +252,7 @@ import {*!*default as User*/!*, sayHi} from './user.js';
 new User('John');
 ```
 
-และถ้า import ทุกอย่างด้วย `*` เป็นออบเจ็กต์ พร็อพเพอร์ตี้ `default` จะเป็น default export นั้นเอง:
+ถ้าใช้ `import * as user` เราก็เข้าถึง default export ได้ทางพร็อพเพอร์ตี้ (property) `default` ของออบเจ็กต์ `user` ในตัวอย่างนี้ `user.default` จึงเป็นคลาส `User`
 
 ```js
 // 📁 main.js
@@ -264,16 +264,16 @@ new User('John');
 
 ### ข้อเสียของ default export
 
-Named export บอกชัดว่า import อะไร เพราะชื่อมันตายตัว — ข้อดีชัดเจน
+ข้อดีของ named export คือพออ่านบรรทัด `import` ก็รู้ทันทีว่าเรากำลังขอชื่อไหนจากโมดูลต้นทาง
 
-Named export บังคับให้ใช้ชื่อที่ถูกต้องตอน import:
+สมมติว่า `user.js` มี named export ชื่อ `User` เราต้องระบุชื่อ `User` ให้ตรง แม้จะใช้ `as` ตั้งชื่อใหม่ในไฟล์ของเราได้ แต่จะเขียน `{MyUser}` เลยไม่ได้
 
 ```js
 import {User} from './user.js';
 // import {MyUser} ไม่ได้ ต้องใช้ {User} เท่านั้น
 ```
 
-...แต่ default export ตั้งชื่อเองได้ตอน import:
+ทีนี้ถ้า `user.js` ให้คลาสเดียวกันนี้เป็น default export เราเลือกชื่อได้เองตอน import จะเรียกว่า `User` หรือ `MyUser` ก็ได้
 
 ```js
 import User from './user.js'; // โอเค
@@ -281,9 +281,9 @@ import MyUser from './user.js'; // โอเคเหมือนกัน
 // จะ import Anything... ก็ยังได้
 ```
 
-เพราะอย่างนี้ คนในทีมอาจใช้ชื่อต่างกันในการ import สิ่งเดียวกัน — ไม่ดีแน่
+คนในทีมจึงอาจเรียกคลาสเดียวกันด้วยชื่อที่ต่างกันไปในแต่ละไฟล์ ทำให้ตามอ่านโค้ดได้ยากขึ้น
 
-วิธีที่ทีมส่วนใหญ่ใช้แก้ปัญหานี้คือกำหนดกฎว่าชื่อตัวแปรที่ import ต้องตรงกับชื่อไฟล์:
+วิธีหนึ่งที่นิยมใช้กันคือกำหนดให้ชื่อที่เลือกตอน import สอดคล้องกับชื่อไฟล์ เช่น ใช้ `User` กับ `user.js` และ `LoginForm` กับ `loginForm.js`
 
 ```js
 import User from './user.js';
@@ -292,13 +292,13 @@ import func from '/path/to/func.js';
 ...
 ```
 
-บางทีมถือว่านี่เป็นข้อเสียร้ายแรงของ default export จนเลือกใช้ named export ตลอด แม้จะ export สิ่งเดียวก็ยังใส่ชื่อไว้โดยไม่ใช้ `default`
+บางทีมมองว่าเรื่องนี้เป็นข้อเสียสำคัญ จึงใช้ named export เสมอ แม้โมดูลนั้นจะ export เพียงอย่างเดียวก็ตาม
 
-แนวทางนี้ยังทำให้การ re-export (ดูด้านล่าง) ง่ายขึ้นด้วย
+การใช้ named export ยังช่วยให้เรา export ต่อไปยังโมดูลอื่น (re-export) ได้ง่ายขึ้นด้วย ลองดูตัวอย่างกัน
 
-## Re-export
+## ส่งต่อสิ่งที่โมดูลอื่น export ไว้ด้วย re-export
 
-syntax `export ... from ...` ช่วยให้ import มาแล้ว export ต่อได้ทันที (จะเปลี่ยนชื่อด้วยก็ได้):
+ถ้าต้องการส่งต่อสิ่งที่โมดูลอื่น export ไว้ เราเขียน `export ... from ...` ได้เลย จะเปลี่ยนชื่อตอนส่งต่อด้วยก็ได้ ตัวอย่างนี้กลับมาใช้ `say.js` ฉบับแรกที่ export ชื่อ `sayHi` และใช้ `user.js` ที่มีคลาส `User` เป็น default export
 
 ```js
 export {sayHi} from './say.js'; // re-export sayHi
@@ -306,11 +306,11 @@ export {sayHi} from './say.js'; // re-export sayHi
 export {default as User} from './user.js'; // re-export default
 ```
 
-ใช้ทำอะไรล่ะ? ลองดูกรณีที่ใช้งานจริง
+เราจะใช้วิธีนี้เมื่อไร? ลองดูตัวอย่างที่พบได้ในการเขียนโปรแกรมจริง
 
-สมมติเรากำลังเขียน "package" — โฟลเดอร์ที่มีโมดูลเยอะมาก บางโมดูล export ฟีเจอร์ออกไปให้คนอื่นใช้ (เหมือน NPM package แต่ไม่จำเป็นต้อง publish) และอีกหลายโมดูลเป็นแค่ "helper" ใช้งานภายใน package เท่านั้น
+สมมติว่าเรากำลังเขียนแพ็กเกจ (package) ที่รวมหลายโมดูลไว้ในโฟลเดอร์เดียวกัน เราอยากเปิดให้คนอื่นใช้ความสามารถบางส่วนของแพ็กเกจ ส่วนโมดูลที่เหลือมีไว้ช่วยงานภายในเท่านั้น ถ้าต้องการเผยแพร่แพ็กเกจให้คนอื่นใช้ก็ทำได้ผ่านเครื่องมืออย่าง npm แต่จะใช้ภายในโครงการของเราเองก็ได้
 
-โครงสร้างไฟล์อาจหน้าตาแบบนี้:
+โครงสร้างไฟล์ของแพ็กเกจนี้อาจเป็นแบบนี้
 ```
 auth/
     index.js
@@ -324,21 +324,21 @@ auth/
         ...
 ```
 
-เราต้องการให้คนอื่น import ผ่านจุดเดียว
+เราอยากให้คนที่ใช้แพ็กเกจเข้าถึงความสามารถต่าง ๆ ได้จากจุดเดียว (entry point)
 
-พูดง่ายๆ คือคนที่จะใช้ package นี้ ควร import จาก "ไฟล์หลัก" `auth/index.js` เท่านั้น
+จึงกำหนดให้ `auth/index.js` เป็นไฟล์หลัก ผู้ใช้แพ็กเกจจะได้ import จากไฟล์นี้เพียงไฟล์เดียว
 
-แบบนี้:
+ตัวอย่างนี้สมมติว่าเราได้ตั้งค่าให้ระบบรู้แล้วว่าชื่อ `auth/index.js` ตรงกับไฟล์ไหน เช่น ในเบราว์เซอร์ (browser) เราใช้ import map จับคู่ชื่อนี้กับ URL ของไฟล์ได้
 
 ```js
 import {login, logout} from 'auth/index.js'
 ```
 
-`auth/index.js` จะ export ทุกฟีเจอร์ที่ต้องการเปิดให้ใช้งาน
+เราให้ `auth/index.js` เป็นที่รวมทุกชื่อที่ต้องการ export ให้ผู้ใช้แพ็กเกจ
 
-ไอเดียคือคนภายนอกไม่ควรต้องไปยุ่งกับโครงสร้างภายใน ไปค้นหาไฟล์ใน package โดยตรง เรา export แค่ที่จำเป็นใน `auth/index.js` แล้วซ่อนส่วนที่เหลือไว้
+ผู้ใช้จึงไม่ต้องรู้ว่า `login` หรือ `logout` อยู่ในไฟล์ไหนภายในแพ็กเกจ แค่ดูว่า `auth/index.js` เปิดให้ใช้อะไรบ้างก็พอ ส่วนที่ใช้กันเองภายในเราก็ไม่ต้อง export ผ่านไฟล์นี้
 
-เนื่องจากฟีเจอร์กระจายอยู่ตามโมดูลต่างๆ เราก็ import มาที่ `auth/index.js` แล้ว export ต่อ:
+ถ้าฟังก์ชันและคลาสที่ต้องการเปิดให้ใช้อยู่กระจายกันหลายไฟล์ เราก็ import เข้ามาใน `auth/index.js` แล้ว export ต่อได้
 
 ```js
 // 📁 auth/index.js
@@ -353,9 +353,9 @@ export {User};
 ...
 ```
 
-ตอนนี้คนใช้ package เรา `import {login} from "auth/index.js"` ได้เลย
+เท่านี้ผู้ใช้แพ็กเกจก็เขียน `import {login} from "auth/index.js"` ได้แล้ว
 
-syntax `export ... from ...` เป็นแค่ shorthand ของ import-export แบบข้างบน:
+ถ้าเพียงแค่ต้องการส่งต่อ เราเขียนให้สั้นลงได้ด้วย `export ... from ...`
 
 ```js
 // 📁 auth/index.js
@@ -367,13 +367,13 @@ export {default as User} from './user.js';
 ...
 ```
 
-ข้อแตกต่างสำคัญของ `export ... from` เทียบกับ import/export ธรรมดาคือ โมดูลที่ re-export ออกไปจะ**ใช้งานในไฟล์ปัจจุบันไม่ได้** ใน `auth/index.js` ด้านบน เราเรียกฟังก์ชัน `login/logout` ที่ re-export ออกไปตรงนั้นไม่ได้
+จุดสำคัญคือ `export ... from ...` **ไม่ได้สร้างชื่อให้ใช้ในไฟล์ที่ส่งต่อ** เช่น ใน `auth/index.js` แบบหลัง เราส่งต่อ `login` และ `logout` ให้คนอื่น import ได้ แต่ถ้าอยากเรียกสองฟังก์ชันนี้ใน `auth/index.js` เอง ก็ต้อง import เข้ามาด้วย
 
-### Re-export default export
+### วิธีส่งต่อ default export
 
-การ re-export default export ต้องจัดการแยกต่างหาก
+ถ้าจะส่งต่อ default export เราต้องระบุให้ชัดว่าจะส่งต่อในชื่ออะไร
 
-สมมติมี `user.js` ที่มี `export default class User` แล้วต้องการ re-export:
+สมมติว่าเราต้องการส่งต่อคลาส `User` ซึ่งเป็น default export ของ `user.js`
 
 ```js
 // 📁 user.js
@@ -382,52 +382,52 @@ export default class User {
 }
 ```
 
-มีปัญหาที่เจอได้สองข้อ:
+มีสองจุดที่ต้องระวัง
 
-1. `export User from './user.js'` ไม่ได้ — เป็น syntax error
+1. ถ้าเขียน `export User from './user.js'` จะเกิดข้อผิดพลาดทางไวยากรณ์ (syntax error)
 
-    ต้องเขียน `export {default as User}` ตามตัวอย่างด้านบน
+    ถ้าอยากให้โมดูลอื่น import คลาสนี้ในชื่อ `User` ให้เขียน `export {default as User} from './user.js'` เหมือนตัวอย่างก่อนหน้า
 
-2. `export * from './user.js'` re-export เฉพาะ named export แต่ข้าม default ไป
+2. `export * from './user.js'` ส่งต่อเฉพาะ named export จึงข้าม default export ไป
 
-    ถ้าต้องการ re-export ทั้ง named และ default ต้องเขียนสองบรรทัด:
+    ถ้าต้องการส่งต่อ named export ทั้งหมดพร้อมกับคง default export ไว้ด้วย เราใช้สองคำสั่ง (statement) ร่วมกันได้แบบนี้
     ```js
     export * from './user.js'; // re-export named exports
     export {default} from './user.js'; // re-export default export
     ```
 
-ความยุ่งยากพวกนี้คือหนึ่งในเหตุผลที่นักพัฒนาหลายคนไม่ชอบ default export และเลือกใช้ named export แทน
+บางคนจึงเลือกใช้ named export เพื่อให้ส่งต่อได้สะดวกโดยไม่ต้องจัดการ default export แยกต่างหาก
 
-## สรุป
+## สรุปการใช้ export และ import
 
-นี่คือ `export` ทุกรูปแบบที่เราพูดถึงในบทนี้และบทก่อนหน้า
+ต่อไปนี้คือรูปแบบของ `export` ที่เราได้เรียนกันในบทนี้และบทก่อนหน้า
 
-ลองอ่านดูแล้วนึกว่าแต่ละแบบทำงานยังไง:
+ลองอ่านแต่ละแบบแล้วนึกดูว่าใช้ทำอะไร ในโครงร่างด้านล่าง วงเล็บเหลี่ยม (square brackets) `[...]` ครอบส่วนที่เลือกใส่ได้
 
-- วางไว้หน้า declaration ของ class/function/...:
+- วาง `export` หน้าการประกาศ ถ้าเป็นการประกาศคลาสหรือฟังก์ชันจะใส่ `default` ด้วยก็ได้ ส่วนการประกาศตัวแปรด้วย `let`, `const` หรือ `var` ให้ใช้ `export` โดยไม่มี `default`
   - `export [default] class/function/variable ...`
-- export แบบแยกออกมา:
-  - `export {x [as y], ...}`.
-- Re-export:
+- เขียน `export` แยกจากการประกาศ
+  - `export {x [as y], ...}`
+- ส่งต่อสิ่งที่โมดูลอื่น export ไว้
   - `export {x [as y], ...} from "module"`
-  - `export * from "module"` (ไม่ re-export default)
-  - `export {default [as y]} from "module"` (re-export default)
+  - `export * from "module"` ส่งต่อเฉพาะ named export
+  - `export {default [as y]} from "module"` ส่งต่อ default export
 
-Import:
+ส่วน `import` มีรูปแบบที่เราได้เรียนกันดังนี้
 
-- Import named exports:
+- import ตามชื่อที่โมดูล export ไว้
   - `import {x [as y], ...} from "module"`
-- Import default export:
+- import สิ่งที่เป็น default export
   - `import x from "module"`
   - `import {default as x} from "module"`
-- Import ทั้งหมด:
+- import ทุกอย่างที่โมดูล export ไว้มาใช้ผ่านออบเจ็กต์ `obj`
   - `import * as obj from "module"`
-- Import โมดูล (รันโค้ด) แต่ไม่รับค่า export ใดๆ:
+- import โมดูลเพื่อให้โค้ดในโมดูลทำงาน โดยไม่รับชื่อใดมาใช้
   - `import "module"`
 
-วาง `import/export` ไว้บนสุดหรือล่างสุดของ script ก็ได้ ไม่มีผลต่างกัน
+เราวาง `import` และ `export` แบบที่เห็นในบทนี้ไว้ตอนต้นหรือตอนท้ายไฟล์ก็ได้ ขอแค่ให้อยู่ที่ระดับบนสุด (top level) ของโมดูล
 
-เช่น โค้ดแบบนี้ก็โอเค:
+ในตัวอย่างนี้ เราเรียก `sayHi()` ได้แม้จะเขียน `import` ไว้ท้ายไฟล์ เพราะชื่อที่ import มาใช้ได้ทั่วทั้งโมดูล ถ้าใช้ `say.js` ฉบับแรกที่ export ชื่อ `sayHi` จะเห็น `Hello, undefined!` เพราะครั้งนี้เราเรียกฟังก์ชันโดยไม่ส่งอาร์กิวเมนต์ (argument) ให้
 ```js
 sayHi();
 
@@ -436,17 +436,17 @@ sayHi();
 import {sayHi} from './say.js'; // import ที่ท้ายไฟล์
 ```
 
-ในทางปฏิบัตินิยมวาง import ไว้บนสุดเพื่อความสะดวก
+ในทางปฏิบัติ เรามักวาง `import` ไว้ต้นไฟล์เพื่อให้ดูได้สะดวกว่าไฟล์นี้ต้องใช้โมดูลไหนบ้าง
 
-**จุดสำคัญ: `import/export` ใช้ภายใน `{...}` ไม่ได้**
+**ข้อสำคัญคือเราวาง `import` และ `export` แบบนี้ไว้ในบล็อก (block) `{...}` ไม่ได้**
 
-import แบบมีเงื่อนไขแบบนี้จะไม่ทำงาน:
+เช่น ถ้าเราเขียน `import` ไว้ใน `if` แบบนี้ จะเกิดข้อผิดพลาดทางไวยากรณ์
 ```js
 if (something) {
   import {sayHi} from "./say.js"; // Error: import ต้องอยู่ระดับบนสุด
 }
 ```
 
-...แล้วถ้าต้องการ import ตามเงื่อนไขจริงๆ ล่ะ? หรือ import ตอนที่ต้องการเท่านั้น? เช่น โหลดโมดูลเมื่อมีคนร้องขอ?
+แล้วถ้าเราอยาก import เฉพาะเมื่อเงื่อนไขเป็นจริง หรืออยากรอให้มีคนขอใช้โมดูลก่อนค่อยโหลด จะทำอย่างไร?
 
-เรื่อง dynamic import จะพูดถึงในบทถัดไป
+บทถัดไปเราจะมาดูวิธีโหลดโมดูลเมื่อต้องการด้วย *dynamic import* กัน
