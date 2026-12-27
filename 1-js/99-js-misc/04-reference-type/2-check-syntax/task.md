@@ -2,9 +2,9 @@ importance: 2
 
 ---
 
-# Syntax check
+# ตรวจไวยากรณ์ (syntax)
 
-What is the result of this code?
+เมื่อรันโค้ด (code) นี้ จะเกิดอะไรขึ้น?
 
 
 ```js no-beautify
@@ -16,4 +16,4 @@ let user = {
 (user.go)()
 ```
 
-P.S. There's a pitfall :)
+มีจุดที่ชวนให้พลาดอยู่ด้วยนะ :)

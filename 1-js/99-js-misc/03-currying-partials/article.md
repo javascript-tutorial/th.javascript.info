@@ -5,19 +5,19 @@ libs:
 
 # Currying
 
-[Currying](https://en.wikipedia.org/wiki/Currying) is an advanced technique of working with functions. It's used not only in JavaScript, but in other languages as well.
+[Currying](https://en.wikipedia.org/wiki/Currying) เป็นเทคนิคขั้นสูงในการทำงานกับฟังก์ชัน (function) ใช้ได้ทั้งใน JavaScript และภาษาอื่น ๆ
 
-Currying is a transformation of functions that translates a function from callable as `f(a, b, c)` into callable as `f(a)(b)(c)`.
+สมมติว่าเรามีฟังก์ชันที่ต้องเรียกแบบ `f(a, b, c)` เราใช้ currying แปลงฟังก์ชันนี้ให้เรียกแบบ `f(a)(b)(c)` ได้
 
-Currying doesn't call a function. It just transforms it.
+ขั้นตอนที่แปลงฟังก์ชันยังไม่ได้เรียกฟังก์ชันเดิมให้ทำงาน
 
-Let's see an example first, to better understand what we're talking about, and then practical applications.
+ลองเริ่มจากตัวอย่างสั้น ๆ แล้วค่อยไปดูว่าจะนำไปใช้ทำอะไรได้บ้าง
 
-We'll create a helper function `curry(f)` that performs currying for a two-argument `f`. In other words, `curry(f)` for two-argument `f(a, b)` translates it into a function that runs as `f(a)(b)`:
+เราจะเขียนฟังก์ชัน `curry(f)` มาช่วยแปลง `f` ที่รับอาร์กิวเมนต์ (argument) สองตัว จากที่ต้องส่งค่าทั้งสองพร้อมกันแบบ `f(a, b)` ให้ส่งทีละค่าแบบ `f(a)(b)` ได้
 
 ```js run
 *!*
-function curry(f) { // curry(f) does the currying transform
+function curry(f) { // curry(f) แปลง f ด้วยเทคนิค currying
   return function(a) {
     return function(b) {
       return f(a, b);
@@ -26,7 +26,7 @@ function curry(f) { // curry(f) does the currying transform
 }
 */!*
 
-// usage
+// วิธีใช้
 function sum(a, b) {
   return a + b;
 }
@@ -36,30 +36,30 @@ let curriedSum = curry(sum);
 alert( curriedSum(1)(2) ); // 3
 ```
 
-As you can see, the implementation is straightforward: it's just two wrappers.
+เคล็ดลับของ `curry` อยู่ที่การใช้ฟังก์ชันครอบ (wrapper) สองชั้น ลองไล่ดูว่า `curriedSum(1)(2)` ทำงานอย่างไร
 
-- The result of `curry(func)` is a wrapper `function(a)`.
-- When it is called like `curriedSum(1)`, the argument is saved in the Lexical Environment, and a new wrapper is returned `function(b)`.
-- Then this wrapper is called with `2` as an argument, and it passes the call to the original `sum`.
+- `curry(sum)` คืนค่า (return) เป็นฟังก์ชันชั้นนอก `function(a)` ซึ่งเราเก็บไว้ใน `curriedSum`
+- เมื่อเรียก `curriedSum(1)` ฟังก์ชันชั้นนอกจะเก็บค่า `1` ไว้ใน `a` ในสภาพแวดล้อมของการเรียกครั้งนี้ (lexical environment) แล้วคืนฟังก์ชันชั้นใน `function(b)` ที่ยังเข้าถึง `a` ได้
+- `(2)` เรียกฟังก์ชันชั้นในโดยส่ง `2` ให้ `b` ตอนนี้มีค่าครบแล้ว จึงเรียก `sum(1, 2)` แล้วคืนผลบวก `3`
 
-More advanced implementations of currying, such as [_.curry](https://lodash.com/docs#curry) from lodash library, return a wrapper that allows a function to be called both normally and partially:
+ถ้าใช้เครื่องมือที่ทำได้มากกว่านี้ เช่น [_.curry](https://lodash.com/docs#curry) จากไลบรารี (library) Lodash ฟังก์ชันที่ได้จะรับอาร์กิวเมนต์ได้ทั้งแบบส่งพร้อมกันตามปกติและแบบทยอยส่ง
 
 ```js run
 function sum(a, b) {
   return a + b;
 }
 
-let curriedSum = _.curry(sum); // using _.curry from lodash library
+let curriedSum = _.curry(sum); // ใช้ _.curry จาก Lodash
 
-alert( curriedSum(1, 2) ); // 3, still callable normally
-alert( curriedSum(1)(2) ); // 3, called partially
+alert( curriedSum(1, 2) ); // 3 ส่งพร้อมกันได้เหมือนเดิม
+alert( curriedSum(1)(2) ); // 3 ทยอยส่งก็ได้
 ```
 
-## Currying? What for?
+## ใช้ currying ทำอะไรได้บ้าง
 
-To understand the benefits we need a worthy real-life example.
+ลองดูตัวอย่างที่นำไปใช้จริงได้
 
-For instance, we have the logging function `log(date, importance, message)` that formats and outputs the information. In real projects such functions have many useful features like sending logs over the network, here we'll just use `alert`:
+สมมติว่าเรามีฟังก์ชัน `log(date, importance, message)` สำหรับจัดรูปแบบและแสดงบันทึกการทำงาน (log) ในงานจริง ฟังก์ชันแบบนี้อาจทำอย่างอื่นได้อีก เช่น ส่งบันทึกผ่านเครือข่าย แต่ในตัวอย่างนี้เราจะแสดงเวลา ระดับความสำคัญ และข้อความด้วย `alert` เท่านั้น
 
 ```js
 function log(date, importance, message) {
@@ -67,53 +67,53 @@ function log(date, importance, message) {
 }
 ```
 
-Let's curry it!
+ลองใช้ `_.curry` แปลง `log` ดู
 
 ```js
 log = _.curry(log);
 ```
 
-After that `log` works normally:
+เราเรียก `log` โดยส่งค่าทั้งสามพร้อมกันได้เหมือนเดิม
 
 ```js
 log(new Date(), "DEBUG", "some debug"); // log(a, b, c)
 ```
 
-...But also works in the curried form:
+หรือจะทยอยส่งทีละค่าก็ได้
 
 ```js
 log(new Date())("DEBUG")("some debug"); // log(a)(b)(c)
 ```
 
-Now we can easily make a convenience function for current logs:
+ทีนี้ถ้าอยากบันทึกหลายข้อความโดยใช้เวลาเดียวกัน เราก็สร้างฟังก์ชันไว้ใช้ได้เลย
 
 ```js
-// logNow will be the partial of log with fixed first argument
+// กำหนดอาร์กิวเมนต์ตัวแรกของ log ไว้ล่วงหน้า
 let logNow = log(new Date());
 
-// use it
-logNow("INFO", "message"); // [HH:mm] INFO message
+// เรียกใช้
+logNow("INFO", "message"); // [ชั่วโมง:นาที] [INFO] message
 ```
 
-Now `logNow` is `log` with fixed first argument, in other words "partially applied function" or "partial" for short.
+`logNow` ก็คือ `log` ที่เรากำหนดอาร์กิวเมนต์ตัวแรกไว้แล้ว โดยใช้เวลาตอนที่สร้าง `logNow` ทุกครั้งที่เรียก เราจึงส่งแค่ระดับความสำคัญกับข้อความ ฟังก์ชันที่กำหนดอาร์กิวเมนต์ไว้ล่วงหน้าบางส่วนแบบนี้เรียกว่า *partially applied function* หรือเรียกสั้น ๆ ว่า *partial*
 
-We can go further and make a convenience function for current debug logs:
+ถ้าต้องการบันทึกเฉพาะข้อความระดับ `DEBUG` ที่เวลาเดียวกันนี้ ก็กำหนดระดับความสำคัญล่วงหน้าไปอีกตัว ทีนี้ตอนเรียก `debugNow` เราส่งแค่ข้อความก็พอ
 
 ```js
 let debugNow = logNow("DEBUG");
 
-debugNow("message"); // [HH:mm] DEBUG message
+debugNow("message"); // [ชั่วโมง:นาที] [DEBUG] message
 ```
 
-So:
-1. We didn't lose anything after currying: `log` is still callable normally.
-2. We can easily generate partial functions such as for today's logs.
+จากตัวอย่างนี้ เราได้ประโยชน์สองอย่าง
+1. หลังจากใช้ currying แล้ว เรายังเรียก `log` แบบเดิมได้
+2. เราสร้าง partial ได้สะดวก เช่น `logNow` ที่ใช้เวลาเดียวกันกับทุกข้อความที่เราบันทึก
 
-## Advanced curry implementation
+## เขียน curry ให้รับอาร์กิวเมนต์ได้หลายตัว
 
-In case you'd like to get in to the details, here's the "advanced" curry implementation for multi-argument functions that we could use above.
+ถ้าอยากรู้ว่าเราจะเขียน `curry` ให้ใช้กับฟังก์ชันที่รับอาร์กิวเมนต์หลายตัวอย่าง `log` ได้อย่างไร ลองดูวิธีต่อไปนี้
 
-It's pretty short:
+โค้ด (code) ทั้งหมดมีเพียงเท่านี้
 
 ```js
 function curry(func) {
@@ -131,7 +131,7 @@ function curry(func) {
 }
 ```
 
-Usage examples:
+ลองใช้กับ `sum` ที่รับค่าสามตัว
 
 ```js
 function sum(a, b, c) {
@@ -140,17 +140,17 @@ function sum(a, b, c) {
 
 let curriedSum = curry(sum);
 
-alert( curriedSum(1, 2, 3) ); // 6, still callable normally
-alert( curriedSum(1)(2,3) ); // 6, currying of 1st arg
-alert( curriedSum(1)(2)(3) ); // 6, full currying
+alert( curriedSum(1, 2, 3) ); // 6 ส่งพร้อมกันทั้งสามตัว
+alert( curriedSum(1)(2,3) ); // 6 ส่งตัวแรกก่อน แล้วส่งอีกสองตัวพร้อมกัน
+alert( curriedSum(1)(2)(3) ); // 6 ส่งทีละตัวจนครบ
 ```
 
-The new `curry` may look complicated, but it's actually easy to understand.
+จุดสำคัญของ `curry` เวอร์ชันนี้คือการนับว่าเราส่งอาร์กิวเมนต์มาครบหรือยัง
 
-The result of `curry(func)` call is the wrapper `curried` that looks like this:
+ลองดูเฉพาะฟังก์ชัน `curried` ที่ `curry(func)` คืนมา
 
 ```js
-// func is the function to transform
+// func คือฟังก์ชันที่เราต้องการแปลง
 function curried(...args) {
   if (args.length >= func.length) { // (1)
     return func.apply(this, args);
@@ -162,27 +162,27 @@ function curried(...args) {
 };
 ```
 
-When we run it, there are two `if` execution branches:
+ทุกครั้งที่เรียก `curried` เงื่อนไขใน `if` จะแยกการทำงานออกเป็นสองกรณี
 
-1. If passed `args` count is the same or more than the original function has in its definition (`func.length`) , then just pass the call to it using `func.apply`. 
-2. Otherwise, get a partial: we don't call `func` just yet. Instead, another wrapper is returned, that will re-apply `curried` providing previous arguments together with the new ones. 
+1. ถ้าจำนวนอาร์กิวเมนต์ที่ส่งมา (`args.length`) มากกว่าหรือเท่ากับจำนวนพารามิเตอร์ (parameter) ที่ `func.length` นับได้ ก็ใช้ `func.apply` เรียก `func` ด้วยอาร์กิวเมนต์ทั้งหมด แล้วคืนผลที่ได้
+2. ถ้าส่งมาไม่ครบ ก็ยังไม่เรียก `func` แต่จะคืน partial ให้เรา เมื่อเรียก partial นี้ ฟังก์ชันจะใช้ `args.concat(args2)` นำอาร์กิวเมนต์ชุดใหม่ไปต่อท้ายชุดเดิม แล้วส่งทั้งหมดให้ `curried` อีกครั้ง
 
-Then, if we call it, again, we'll get either a new partial (if not enough arguments) or, finally, the result.
+ทุกครั้งที่เราส่งค่าเพิ่ม ถ้ายังไม่ครบก็จะได้ partial ตัวใหม่ พอครบแล้วจึงได้ผลจาก `func`
 
-```smart header="Fixed-length functions only"
-The currying requires the function to have a fixed number of arguments.
+```smart header="ใช้ได้เมื่อรู้จำนวนอาร์กิวเมนต์ที่ต้องส่งแน่นอน"
+วิธีนี้อาศัย `func.length` เป็นเกณฑ์ว่ารับอาร์กิวเมนต์ครบหรือยัง จึงเหมาะกับฟังก์ชันที่รับอาร์กิวเมนต์จำนวนตายตัว
 
-A function that uses rest parameters, such as `f(...args)`, can't be curried this way.
+`func.length` นับเฉพาะพารามิเตอร์ที่อยู่ก่อนตัวแรกที่มีค่าเริ่มต้น และไม่นับพารามิเตอร์แบบ rest ฟังก์ชันอย่าง `f(...args)` จึงมี `length` เป็น `0` เราจะใช้วิธีนี้รอรับอาร์กิวเมนต์ให้ครบไม่ได้
 ```
 
-```smart header="A little more than currying"
-By definition, currying should convert `sum(a, b, c)` into `sum(a)(b)(c)`.
+```smart header="ทำได้มากกว่า currying ตามนิยาม"
+ตามนิยามแล้ว currying คือการแปลง `sum(a, b, c)` ให้เรียกแบบ `sum(a)(b)(c)` ได้
 
-But most implementations of currying in JavaScript are advanced, as described: they also keep the function callable in the multi-argument variant.
+ใน JavaScript เครื่องมือส่วนใหญ่ที่ทำ currying มักช่วยให้เราส่งอาร์กิวเมนต์หลายตัวในการเรียกครั้งเดียวได้ด้วย อย่างที่เห็นในตัวอย่างข้างต้น
 ```
 
-## Summary
+## สรุปเรื่อง currying
 
-*Currying* is a transform that makes `f(a,b,c)` callable as `f(a)(b)(c)`. JavaScript implementations usually both keep the function callable normally and return the partial if the arguments count is not enough.
+*Currying* แปลงฟังก์ชันที่เรียกแบบ `f(a,b,c)` ให้เรียกแบบ `f(a)(b)(c)` ได้ ใน JavaScript เรามักจะยังเรียกแบบเดิมได้ด้วย ถ้าส่งอาร์กิวเมนต์มาไม่ครบ ก็จะได้ partial กลับมาไว้รับค่าที่เหลือ
 
-Currying allows us to easily get partials. As we've seen in the logging example, after currying the three argument universal function `log(date, importance, message)` gives us partials when called with one argument (like `log(date)`) or two arguments (like `log(date, importance)`).  
+วิธีนี้จึงช่วยให้เราสร้าง partial ได้สะดวก อย่าง `log(date, importance, message)` ที่รับอาร์กิวเมนต์สามตัว พอแปลงด้วย currying แล้ว เราจะส่งตัวเดียวแบบ `log(date)` หรือส่งสองตัวแบบ `log(date, importance)` ก็ได้ ทั้งสองแบบให้ partial ที่พร้อมรับค่าที่เหลือ

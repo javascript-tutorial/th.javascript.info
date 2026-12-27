@@ -2,21 +2,21 @@
 
 [recent caniuse="bigint"]
 
-`BigInt` is a special numeric type that provides support for integers of arbitrary length.
+`BigInt` เป็นชนิดข้อมูลสำหรับเก็บจำนวนเต็ม (integer) ที่มีขนาดใหญ่เกินช่วงที่ชนิดตัวเลข (number) ทั่วไปจะเก็บได้อย่างแม่นยำ จำนวนเต็มชนิดนี้จะมีกี่หลักก็ได้ตามที่ระบบรองรับ
 
-A bigint is created by appending `n` to the end of an integer literal or by calling the function `BigInt` that creates bigints from strings, numbers etc.
+เราสร้างค่า `bigint` ได้โดยเติม `n` ต่อท้ายจำนวนเต็มที่เขียนลงในโค้ด (code) โดยตรง หรือเรียกฟังก์ชัน (function) `BigInt` เพื่อแปลงค่าชนิดอื่น เช่น สตริง (string) ที่เขียนแทนจำนวนเต็ม หรือตัวเลขที่เป็นจำนวนเต็ม
 
 ```js
 const bigint = 1234567890123456789012345678901234567890n;
 
 const sameBigint = BigInt("1234567890123456789012345678901234567890");
 
-const bigintFromNumber = BigInt(10); // same as 10n
+const bigintFromNumber = BigInt(10); // ได้ค่าเดียวกับ 10n
 ```
 
-## Math operators
+## ตัวดำเนินการทางคณิตศาสตร์ (arithmetic operator)
 
-`BigInt` can mostly be used like a regular number, for example:
+เราใช้ตัวดำเนินการทางคณิตศาสตร์ส่วนใหญ่กับ `bigint` ได้เหมือนกับ `number` ลองดูการบวกกับการหาร
 
 ```js run
 alert(1n + 2n); // 3
@@ -24,44 +24,44 @@ alert(1n + 2n); // 3
 alert(5n / 2n); // 2
 ```
 
-Please note: the division `5/2` returns the result rounded towards zero, without the decimal part. All operations on bigints return bigints.
+สังเกตว่า `5n / 2n` ได้ `2n` เพราะการหารจำนวนเต็มชนิด `bigint` จะตัดส่วนทศนิยมทิ้ง หรือก็คือปัดเข้าหาศูนย์ ตัวดำเนินการทางคณิตศาสตร์อย่าง `+` หรือ `/` จะคืนค่า (return) เป็น `bigint` เมื่อค่าทั้งสองข้างเป็น `bigint` แม้ `alert` จะแสดงแค่ตัวเลขโดยไม่มี `n` ต่อท้าย
 
-We can't mix bigints and regular numbers:
+เราใช้ `bigint` กับ `number` คำนวณร่วมกันโดยตรงไม่ได้ ลองบวกค่าต่างชนิดกันดู จะเห็นว่าเกิดข้อผิดพลาด (error)
 
 ```js run
-alert(1n + 2); // Error: Cannot mix BigInt and other types
+alert(1n + 2); // เกิด TypeError เพราะบวก BigInt กับ number โดยตรง
 ```
 
-We should explicitly convert them if needed: using either `BigInt()` or `Number()`, like this:
+เราต้องเลือกก่อนว่าจะคำนวณด้วยชนิดไหน แล้วใช้ `BigInt()` หรือ `Number()` แปลงค่าให้เป็นชนิดเดียวกัน
 
 ```js run
 let bigint = 1n;
 let number = 2;
 
-// number to bigint
+// แปลง number เป็น bigint
 alert(bigint + BigInt(number)); // 3
 
-// bigint to number
+// แปลง bigint เป็น number
 alert(Number(bigint) + number); // 3
 ```
 
-The conversion operations are always silent, never give errors, but if the bigint is too huge and won't fit the number type, then extra bits will be cut off, so we should be careful doing such conversion.
+ในตัวอย่างนี้แปลงได้ทั้งสองทาง แต่ต้องระวังเวลาใช้ `Number()` แปลง `bigint` ขนาดใหญ่ เพราะถ้า `number` เก็บค่าได้ไม่ครบ ผลอาจคลาดเคลื่อนโดยไม่มีข้อความเตือน ส่วนการแปลงจาก `number` ด้วย `BigInt()` จะทำได้ก็ต่อเมื่อตัวเลขนั้นเป็นจำนวนเต็ม
 
-````smart header="The unary plus is not supported on bigints"
-The unary plus operator `+value` is a well-known way to convert `value` to a number.
+````smart header="ใช้เครื่องหมายบวกหน้า `bigint` เพื่อแปลงเป็น `number` ไม่ได้"
+เรามักใช้เครื่องหมายบวกที่วางหน้าค่าเดียว (unary plus) เช่น `+value` เพื่อแปลง `value` เป็น `number`
 
-In order to avoid confusion, it's not supported on bigints:
+แต่ถ้าใช้กับ `bigint` จะเกิดข้อผิดพลาด
 ```js run
 let bigint = 1n;
 
-alert( +bigint ); // error
+alert( +bigint ); // เกิด TypeError
 ```
-So we should use `Number()` to convert a bigint to a number.
+เพื่อให้ชัดเจนว่าต้องการแปลง `bigint` เป็น `number` ให้ใช้ `Number()` โดยตรง
 ````
 
-## Comparisons
+## เปรียบเทียบค่า bigint กับ number
 
-Comparisons, such as `<`, `>` work with bigints and numbers just fine:
+เราใช้ `<` และ `>` เปรียบเทียบค่า `bigint` ด้วยกันเองหรือเปรียบเทียบกับ `number` ก็ได้
 
 ```js run
 alert( 2n > 1n ); // true
@@ -69,7 +69,7 @@ alert( 2n > 1n ); // true
 alert( 2n > 1 ); // true
 ```
 
-Please note though, as numbers and bigints belong to different types, they can be equal `==`, but not strictly equal `===`:
+ส่วนการเปรียบเทียบว่าเท่ากันหรือไม่นั้น `1` กับ `1n` มีค่าเท่ากันเมื่อใช้ `==` แต่ถ้าเปรียบเทียบแบบเคร่งครัด (strict equality) ด้วย `===` จะได้ `false` เพราะทั้งสองค่ามีชนิดต่างกัน
 
 ```js run
 alert( 1 == 1n ); // true
@@ -77,54 +77,54 @@ alert( 1 == 1n ); // true
 alert( 1 === 1n ); // false
 ```
 
-## Boolean operations
+## การใช้ bigint ในเงื่อนไขบูลีน (boolean)
 
-When inside `if` or other boolean operations, bigints behave like numbers.
+เมื่อใช้ใน `if` หรือในบริบทอื่นที่ต้องตีความค่าเป็นบูลีน `bigint` ทำงานเหมือน `number`
 
-For instance, in `if`, bigint `0n` is falsy, other values are truthy:
+เช่น ในเงื่อนไขของ `if` ค่า `0n` เพียงค่าเดียวถือเป็นเท็จ (falsy) ส่วนค่า `bigint` อื่น ๆ ถือเป็นจริง (truthy)
 
 ```js run
 if (0n) {
-  // never executes
+  // ไม่มีทางมาถึงบรรทัดนี้
 }
 ```
 
-Boolean operators, such as `||`, `&&` and others also work with bigints similar to numbers:
+ตัวดำเนินการทางตรรกะ (logical operator) เช่น `||` และ `&&` ก็ทำงานกับ `bigint` แบบเดียวกับที่ทำกับ `number`
 
 ```js run
-alert( 1n || 2 ); // 1 (1n is considered truthy)
+alert( 1n || 2 ); // 1 เพราะ 1n ถือเป็นจริง
 
-alert( 0n || 2 ); // 2 (0n is considered falsy)
+alert( 0n || 2 ); // 2 เพราะ 0n ถือเป็นเท็จ
 ```
 
-## Polyfills
+## การรองรับ BigInt ในระบบเก่าด้วย polyfill
 
-Polyfilling bigints is tricky. The reason is that many JavaScript operators, such as `+`, `-` and so on behave differently with bigints compared to regular numbers.
+ถ้าต้องการให้ระบบที่ยังไม่รองรับ `BigInt` ใช้งานได้ การเขียนโค้ดเสริมที่เรียกว่า *polyfill* ทำได้ยาก เพราะตัวดำเนินการหลายตัวใน JavaScript เช่น `+` และ `-` มีวิธีจัดการกับ `bigint` ต่างจาก `number`
 
-For example, division of bigints always returns a bigint (rounded if necessary).
+ตัวอย่างเช่น ผลหารของ `bigint` สองค่าก็เป็น `bigint` โดยตัดส่วนทศนิยมทิ้งถ้ามี
 
-To emulate such behavior, a polyfill would need to analyze the code and replace all such operators with its functions. But doing so is cumbersome and would cost a lot of performance.
+ถ้าจะเลียนแบบพฤติกรรมนี้ polyfill ต้องวิเคราะห์โค้ดแล้วเปลี่ยนทุกจุดที่ใช้ตัวดำเนินการเหล่านี้ให้ไปเรียกฟังก์ชันแทน วิธีนี้ยุ่งยากและอาจทำให้โค้ดทำงานช้าลงมาก
 
-So, there's no well-known good polyfill.
+เราจึงหา polyfill ที่ทำงานแบบนี้ได้ดีและเป็นที่รู้จักแพร่หลายได้ยาก
 
-Although, the other way around is proposed by the developers of [JSBI](https://github.com/GoogleChromeLabs/jsbi) library.
+ผู้พัฒนาไลบรารี (library) [JSBI](https://github.com/GoogleChromeLabs/jsbi) เสนอให้ทำในทิศทางกลับกัน
 
-This library implements big numbers using its own methods. We can use them instead of native bigints:
+JSBI มีเมธอด (method) สำหรับคำนวณกับจำนวนเต็มขนาดใหญ่ เราเขียนโค้ดเรียกเมธอดเหล่านี้แทนการใช้ `BigInt` ที่มากับ JavaScript ได้
 
-| Operation | native `BigInt` | JSBI |
+| สิ่งที่ต้องการทำ | ใช้ `BigInt` ของ JavaScript | ใช้ JSBI |
 |-----------|-----------------|------|
-| Creation from Number | `a = BigInt(789)` | `a = JSBI.BigInt(789)` |
-| Addition | `c = a + b` | `c = JSBI.add(a, b)` |
-| Subtraction	| `c = a - b` | `c = JSBI.subtract(a, b)` |
+| สร้างจาก `number` | `a = BigInt(789)` | `a = JSBI.BigInt(789)` |
+| บวก | `c = a + b` | `c = JSBI.add(a, b)` |
+| ลบ | `c = a - b` | `c = JSBI.subtract(a, b)` |
 | ... | ... | ... |
 
-...And then use the polyfill (Babel plugin) to convert JSBI calls to native bigints for those browsers that support them.
+สำหรับเบราว์เซอร์ (browser) ที่รองรับ `BigInt` อยู่แล้ว เราใช้ปลั๊กอิน (plugin) ของ Babel แปลงส่วนที่เรียก JSBI ให้ไปใช้ `BigInt` ของ JavaScript ได้
 
-In other words, this approach suggests that we write code in JSBI instead of native bigints. But JSBI works with numbers as with bigints internally, emulates them closely following the specification, so the code will be "bigint-ready".
+แนวคิดก็คือเริ่มจากเขียนโค้ดด้วย JSBI ซึ่งออกแบบมาให้คำนวณกับจำนวนเต็มได้ใกล้เคียงกับที่ข้อกำหนดของภาษาเขียนไว้สำหรับ `bigint` โค้ดของเราจึงพร้อมจะแปลงไปใช้ `BigInt` ได้
 
-We can use such JSBI code "as is" for engines that don't support bigints and for those that do support - the polyfill will convert the calls to native bigints.
+ถ้าเอนจิน (engine) ที่จะรันโค้ดยังไม่รองรับ `BigInt` ก็ใช้โค้ด JSBI ได้เลย ส่วนเอนจินที่รองรับแล้วก็ใช้โค้ดที่ผ่านการแปลงด้วยปลั๊กอิน
 
-## References
+## แหล่งอ้างอิงเรื่อง BigInt
 
-- [MDN docs on BigInt](mdn:/JavaScript/Reference/Global_Objects/BigInt).
-- [Specification](https://tc39.es/ecma262/#sec-bigint-objects).
+- [คู่มือ BigInt บน MDN](mdn:/JavaScript/Reference/Global_Objects/BigInt)
+- [ข้อกำหนด ECMAScript ว่าด้วย BigInt](https://tc39.es/ecma262/#sec-bigint-objects)

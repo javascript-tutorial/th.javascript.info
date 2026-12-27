@@ -1,4 +1,4 @@
-Let's use `eval` to calculate the maths expression:
+ใช้ `eval` คำนวณค่าของนิพจน์ (expression) ทางคณิตศาสตร์ แล้วใช้ `alert` แสดงผล
 
 ```js demo run
 let expr = prompt("Type an arithmetic expression?", '2*3+2');
@@ -6,6 +6,6 @@ let expr = prompt("Type an arithmetic expression?", '2*3+2');
 alert( eval(expr) );
 ```
 
-The user can input any text or code though.
+ข้อควรระวังคือ ผู้ใช้พิมพ์อะไรก็ได้ลงในช่องนี้ ถ้าพิมพ์โค้ด (code) JavaScript ลงไป `eval` ก็จะรันโค้ดนั้นด้วย
 
-To make things safe, and limit it to arithmetics only, we can check the `expr` using a [regular expression](info:regular-expressions), so that it only may contain digits and operators.
+ถ้าต้องการรับเฉพาะนิพจน์ทางคณิตศาสตร์ เราอาจใช้[นิพจน์ปกติ (regular expression)](info:regular-expressions) ช่วยตรวจว่า `expr` มีเฉพาะตัวเลขกับตัวดำเนินการ (operator) ที่อนุญาต แต่การตรวจแค่ตัวอักษรที่ใช้ยังไม่รับประกันว่าข้อความนั้นเป็นนิพจน์ทางคณิตศาสตร์ที่ปลอดภัย จึงไม่ควรส่งข้อความจากผู้ใช้ให้ `eval` รันโดยตรง

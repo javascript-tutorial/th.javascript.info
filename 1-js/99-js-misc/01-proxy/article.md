@@ -1,66 +1,66 @@
-# Proxy and Reflect
+# Proxy และ Reflect
 
-A `Proxy` object wraps another object and intercepts operations, like reading/writing properties and others, optionally handling them on its own, or transparently allowing the object to handle them.
+เราใช้ `Proxy` ห่อออบเจ็กต์ (object) อีกตัวไว้เพื่อดักการทำงานต่าง ๆ เช่น การอ่านหรือเขียนพร็อพเพอร์ตี้ (property) พร็อกซี (proxy) จะจัดการเองก็ได้ หรือจะส่งต่อให้ออบเจ็กต์เดิมจัดการเหมือนที่เคยทำก็ได้
 
-Proxies are used in many libraries and some browser frameworks. We'll see many practical applications in this article.
+ไลบรารี (library) หลายตัวและเฟรมเวิร์ก (framework) บางตัวที่ทำงานในเบราว์เซอร์ (browser) ใช้พร็อกซี ในบทนี้เราจะลองใช้พร็อกซีแก้ปัญหาที่พบได้จริงหลายแบบ
 
 ## Proxy
 
-The syntax:
+เราสร้างพร็อกซีได้แบบนี้
 
 ```js
 let proxy = new Proxy(target, handler)
 ```
 
-- `target` -- is an object to wrap, can be anything, including functions.
-- `handler` -- proxy configuration: an object with "traps", methods that intercept operations. - e.g. `get` trap for reading a property of `target`, `set` trap for writing a property into `target`, and so on.
+- `target` คือออบเจ็กต์ที่เราต้องการห่อ จะเป็นออบเจ็กต์ชนิดไหนก็ได้ รวมถึงฟังก์ชัน (function) ด้วย
+- `handler` คือออบเจ็กต์ที่กำหนดว่าพร็อกซีจะดักการทำงานอะไรบ้าง เราเขียนเมธอด (method) สำหรับดักการทำงานแต่ละอย่างไว้ในนี้ เรียกเมธอดแบบนี้ว่า *trap* เช่น `get` ดักการอ่านพร็อพเพอร์ตี้ของ `target` ส่วน `set` ดักการเขียนค่าให้พร็อพเพอร์ตี้ของ `target`
 
-For operations on `proxy`, if there's a corresponding trap in `handler`, then it runs, and the proxy has a chance to handle it, otherwise the operation is performed on `target`.
+เมื่อเราทำอะไรกับ `proxy` ถ้า `handler` มี trap ที่ตรงกับสิ่งที่เราทำ JavaScript จะเรียก trap นั้นให้จัดการ ถ้าไม่มีก็จะส่งต่อไปให้ `target` ทำงานตามปกติ
 
-As a starting example, let's create a proxy without any traps:
+ลองเริ่มจากสร้างพร็อกซีที่ไม่มี trap เลย
 
 ```js run
 let target = {};
-let proxy = new Proxy(target, {}); // empty handler
+let proxy = new Proxy(target, {}); // ใช้ handler ว่าง
 
-proxy.test = 5; // writing to proxy (1)
-alert(target.test); // 5, the property appeared in target!
+proxy.test = 5; // เขียนค่าผ่าน proxy (1)
+alert(target.test); // 5 มีพร็อพเพอร์ตี้ test เพิ่มขึ้นมาใน target แล้ว!
 
-alert(proxy.test); // 5, we can read it from proxy too (2)
+alert(proxy.test); // 5 อ่านค่าผ่าน proxy ก็ได้เช่นกัน (2)
 
-for(let key in proxy) alert(key); // test, iteration works (3)
+for(let key in proxy) alert(key); // test วนดูชื่อพร็อพเพอร์ตี้ได้ด้วย (3)
 ```
 
-As there are no traps, all operations on `proxy` are forwarded to `target`.
+เมื่อไม่มี trap เลย `proxy` ก็ส่งต่อทุกอย่างไปให้ `target`
 
-1. A writing operation `proxy.test=` sets the value on `target`.
-2. A reading operation `proxy.test` returns the value from `target`.
-3. Iteration over `proxy` returns values from `target`.
+1. เมื่อเราเขียน `proxy.test = 5` ค่าที่เขียนจะไปอยู่ที่ `target.test`
+2. เมื่อเราอ่าน `proxy.test` เราจะได้ค่าจาก `target.test`
+3. เมื่อเราใช้ `for..in` วนดูชื่อพร็อพเพอร์ตี้ของ `proxy` เราจะได้ชื่อพร็อพเพอร์ตี้ของ `target`
 
-As we can see, without any traps, `proxy` is a transparent wrapper around `target`.
+จะเห็นว่าเมื่อไม่มี trap แม้ `proxy` จะห่อ `target` ไว้ เราก็อ่าน เขียน และวนดูพร็อพเพอร์ตี้ได้เหมือนทำกับ `target` โดยตรง
 
-![](proxy.svg)
+![|alt="เมื่ออ่าน proxy.test พร็อกซีจะอ่านค่า test จาก target แล้วส่งค่า 5 กลับมา"](proxy.svg)
 
-`Proxy` is a special "exotic object". It doesn't have own properties. With an empty `handler` it transparently forwards operations to `target`.
+`Proxy` เป็นออบเจ็กต์ชนิดพิเศษที่เรียกว่า *exotic object* ตัวพร็อกซีไม่ได้เก็บพร็อพเพอร์ตี้แยกไว้เอง ถ้า `handler` ว่าง พร็อกซีก็ส่งต่อทุกอย่างไปให้ `target` โดยไม่เข้าไปเปลี่ยนการทำงาน
 
-To activate more capabilities, let's add traps.
+ถ้าอยากให้พร็อกซีทำอะไรได้มากกว่านี้ เราต้องเพิ่ม trap
 
-What can we intercept with them?
+แล้วเราดักการทำงานอะไรได้บ้าง?
 
-For most operations on objects, there's a so-called "internal method" in the JavaScript specification that describes how it works at the lowest level. For instance `[[Get]]`, the internal method to read a property, `[[Set]]`, the internal method to write a property, and so on. These methods are only used in the specification, we can't call them directly by name.
+สำหรับการทำงานส่วนใหญ่ที่เกี่ยวข้องกับออบเจ็กต์ ข้อกำหนดของ JavaScript จะอธิบายขั้นตอนระดับพื้นฐานไว้ในรูปของ *เมธอดภายใน* (internal method) เช่น `[[Get]]` ใช้อ่านพร็อพเพอร์ตี้ ส่วน `[[Set]]` ใช้เขียนพร็อพเพอร์ตี้ ชื่อเหล่านี้ใช้ในข้อกำหนดภาษาเท่านั้น เราเขียนโค้ด (code) เรียกเมธอดภายในด้วยชื่อเหล่านี้โดยตรงไม่ได้
 
-Proxy traps intercept invocations of these methods. They are listed in the [Proxy specification](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots) and in the table below.
+trap ของพร็อกซีดักการเรียกเมธอดภายในเหล่านี้ได้ ดูรายชื่อได้ใน[ข้อกำหนดของ Proxy](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots) หรือในตารางด้านล่าง
 
-For every internal method, there's a trap in this table: the name of the method that we can add to the `handler` parameter of `new Proxy` to intercept the operation:
+ตารางนี้จับคู่เมธอดภายในแต่ละตัวกับชื่อ trap ถ้าอยากดักการทำงานในคอลัมน์ขวา ให้เพิ่มเมธอดชื่อเดียวกับในคอลัมน์กลางลงในออบเจ็กต์ที่ส่งให้พารามิเตอร์ (parameter) `handler` ของ `new Proxy`
 
-| Internal Method | Handler Method | Triggers when... |
+| เมธอดภายใน | เมธอดของ `handler` | ทำงานเมื่อ |
 |-----------------|----------------|-------------|
-| `[[Get]]` | `get` | reading a property |
-| `[[Set]]` | `set` | writing to a property |
-| `[[HasProperty]]` | `has` | `in` operator |
-| `[[Delete]]` | `deleteProperty` | `delete` operator |
-| `[[Call]]` | `apply` | function call |
-| `[[Construct]]` | `construct` | `new` operator |
+| `[[Get]]` | `get` | อ่านพร็อพเพอร์ตี้ |
+| `[[Set]]` | `set` | เขียนค่าให้พร็อพเพอร์ตี้ |
+| `[[HasProperty]]` | `has` | ใช้ตัวดำเนินการ (operator) `in` |
+| `[[Delete]]` | `deleteProperty` | ใช้ตัวดำเนินการ `delete` |
+| `[[Call]]` | `apply` | เรียกฟังก์ชัน |
+| `[[Construct]]` | `construct` | ใช้ตัวดำเนินการ `new` |
 | `[[GetPrototypeOf]]` | `getPrototypeOf` | [Object.getPrototypeOf](mdn:/JavaScript/Reference/Global_Objects/Object/getPrototypeOf) |
 | `[[SetPrototypeOf]]` | `setPrototypeOf` | [Object.setPrototypeOf](mdn:/JavaScript/Reference/Global_Objects/Object/setPrototypeOf) |
 | `[[IsExtensible]]` | `isExtensible` | [Object.isExtensible](mdn:/JavaScript/Reference/Global_Objects/Object/isExtensible) |
@@ -69,41 +69,41 @@ For every internal method, there's a trap in this table: the name of the method 
 | `[[GetOwnProperty]]` | `getOwnPropertyDescriptor` | [Object.getOwnPropertyDescriptor](mdn:/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptor), `for..in`, `Object.keys/values/entries` |
 | `[[OwnPropertyKeys]]` | `ownKeys` | [Object.getOwnPropertyNames](mdn:/JavaScript/Reference/Global_Objects/Object/getOwnPropertyNames), [Object.getOwnPropertySymbols](mdn:/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols), `for..in`, `Object.keys/values/entries` |
 
-```warn header="Invariants"
-JavaScript enforces some invariants -- conditions that must be fulfilled by internal methods and traps.
+```warn header="เงื่อนไขที่ต้องเป็นจริงเสมอ (invariants)"
+JavaScript มีกฎบางข้อที่ทั้งเมธอดภายในและ trap ต้องทำตามเสมอ
 
-Most of them are for return values:
-- `[[Set]]` must return `true` if the value was written successfully, otherwise `false`.
-- `[[Delete]]` must return `true` if the value was deleted successfully, otherwise `false`.
-- ...and so on, we'll see more in examples below.
+กฎส่วนใหญ่กำหนดว่าเมธอดภายในต้องคืนค่า (return) อะไร เช่น
+- `[[Set]]` ต้องคืนค่า `true` ถ้าเขียนค่าสำเร็จ และ `false` ถ้าเขียนไม่สำเร็จ
+- `[[Delete]]` ต้องคืนค่า `true` ถ้าลบพร็อพเพอร์ตี้สำเร็จ และ `false` ถ้าลบไม่สำเร็จ
+- ยังมีกฎข้ออื่น ๆ อีก เราจะได้เห็นในตัวอย่างถัด ๆ ไป
 
-There are some other invariants, like:
-- `[[GetPrototypeOf]]`, applied to the proxy object must return the same value as `[[GetPrototypeOf]]` applied to the proxy object's target object. In other words, reading prototype of a proxy must always return the prototype of the target object.
+กฎบางข้อขึ้นอยู่กับสถานะของออบเจ็กต์ด้วย เช่น
+- ถ้า `target` ไม่อนุญาตให้เพิ่มพร็อพเพอร์ตี้อีกแล้ว การเรียก `[[GetPrototypeOf]]` กับพร็อกซีต้องคืนค่าเดียวกับที่เรียกกับ `target` โดยตรง กล่าวคือ ในกรณีนี้เมื่ออ่านโปรโตไทป์ (prototype) ผ่านพร็อกซี เราต้องได้โปรโตไทป์ของ `target` เสมอ
 
-Traps can intercept these operations, but they must follow these rules.
+เราเขียน trap เพื่อดักการทำงานเหล่านี้ได้ แต่ก็ต้องทำตามกฎด้วย
 
-Invariants ensure correct and consistent behavior of language features. The full invariants list is in [the specification](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots). You probably won't violate them if you're not doing something weird.
+กฎเหล่านี้ช่วยให้ส่วนต่าง ๆ ของภาษาทำงานได้ถูกต้องและสอดคล้องกัน ดูกฎทั้งหมดได้ใน[ข้อกำหนดของภาษา](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots) ถ้าใช้งานทั่วไป เราก็แทบไม่มีโอกาสทำผิดกฎเหล่านี้
 ```
 
-Let's see how that works in practical examples.
+ลองมาดูว่าเราจะใช้ trap ทำอะไรได้บ้าง
 
-## Default value with "get" trap
+## กำหนดค่าเริ่มต้น (default value) ด้วย trap `get`
 
-The most common traps are for reading/writing properties.
+trap ที่เราใช้กันบ่อยที่สุดคือ trap ที่ดักการอ่านและเขียนพร็อพเพอร์ตี้
 
-To intercept reading, the `handler` should have a method `get(target, property, receiver)`.
+ถ้าต้องการดักการอ่าน ให้เพิ่มเมธอด `get(target, property, receiver)` ไว้ใน `handler`
 
-It triggers when a property is read, with following arguments:
+เมื่อมีการอ่านพร็อพเพอร์ตี้ JavaScript จะเรียกเมธอดนี้พร้อมอาร์กิวเมนต์ (argument) ต่อไปนี้
 
-- `target` -- is the target object, the one passed as the first argument to `new Proxy`,
-- `property` -- property name,
-- `receiver` -- if the target property is a getter, then `receiver` is the object that's going to be used as `this` in its call. Usually that's the `proxy` object itself (or an object that inherits from it, if we inherit from proxy). Right now we don't need this argument, so it will be explained in more detail later.
+- `target` คือออบเจ็กต์ที่เราส่งเป็นอาร์กิวเมนต์ตัวแรกให้ `new Proxy`
+- `property` คือชื่อพร็อพเพอร์ตี้ที่กำลังอ่าน
+- `receiver` คือออบเจ็กต์ที่จะเป็น `this` ถ้าพร็อพเพอร์ตี้ที่อ่านมี getter โดยปกติจะเป็นตัว `proxy` เอง หรืออาจเป็นออบเจ็กต์ที่สืบทอด (inherit) จาก `proxy` ถ้าเราอ่านพร็อพเพอร์ตี้ผ่านออบเจ็กต์นั้น ตอนนี้เรายังไม่ต้องใช้ `receiver` แล้วเราจะกลับมาดูรายละเอียดกันอีกที
 
-Let's use `get` to implement default values for an object.
+ลองใช้ `get` กำหนดค่าเริ่มต้นเมื่ออ่านพร็อพเพอร์ตี้ที่ไม่มีอยู่ในออบเจ็กต์
 
-We'll make a numeric array that returns `0` for nonexistent values.
+เราจะสร้างอาร์เรย์ (array) ที่เก็บตัวเลข (number) และคืนค่า `0` เมื่ออ่านสมาชิกในตำแหน่งที่ไม่มีอยู่
 
-Usually when one tries to get a non-existing array item, they get `undefined`, but we'll wrap a regular array into the proxy that traps reading and returns `0` if there's no such property:
+ปกติถ้าเราอ่านสมาชิกที่ไม่มีอยู่ในอาร์เรย์ เราจะได้ `undefined` ลองใช้พร็อกซีห่ออาร์เรย์ธรรมดาไว้ แล้วดักการอ่านเพื่อคืนค่า `0` เมื่อหาพร็อพเพอร์ตี้นั้นไม่เจอ
 
 ```js run
 let numbers = [0, 1, 2];
@@ -113,22 +113,22 @@ numbers = new Proxy(numbers, {
     if (prop in target) {
       return target[prop];
     } else {
-      return 0; // default value
+      return 0; // ค่าเริ่มต้น
     }
   }
 });
 
 *!*
 alert( numbers[1] ); // 1
-alert( numbers[123] ); // 0 (no such item)
+alert( numbers[123] ); // 0 (ไม่มีสมาชิกที่ตำแหน่งนี้)
 */!*
 ```
 
-As we can see, it's quite easy to do with a `get` trap.
+พอมี trap `get` เราก็ได้ `0` เมื่ออ่าน `numbers[123]` ส่วน `numbers[1]` ยังให้ค่า `1` ตามเดิม
 
-We can use `Proxy` to implement any logic for "default" values.
+เราจะให้ `Proxy` เลือกค่าเริ่มต้นตามเงื่อนไขอื่นก็ได้
 
-Imagine we have a dictionary, with phrases and their translations:
+สมมติว่าเรามีพจนานุกรมที่เก็บข้อความพร้อมคำแปลไว้เป็นคู่ ๆ
 
 ```js run
 let dictionary = {
@@ -140,9 +140,9 @@ alert( dictionary['Hello'] ); // Hola
 alert( dictionary['Welcome'] ); // undefined
 ```
 
-Right now, if there's no phrase, reading from `dictionary` returns `undefined`. But in practice, leaving a phrase untranslated is usually better than `undefined`. So let's make it return an untranslated phrase in that case instead of `undefined`.
+ตอนนี้ถ้าเราค้นข้อความที่ไม่มีใน `dictionary` เราจะได้ `undefined` เวลาใช้งานจริง การแสดงข้อความเดิมที่ยังไม่ได้แปลมักจะดีกว่าการแสดง `undefined` งั้นเราลองให้พจนานุกรมคืนข้อความเดิมเมื่อหาคำแปลไม่เจอกัน
 
-To achieve that, we'll wrap `dictionary` in a proxy that intercepts reading operations:
+เราจะใช้พร็อกซีห่อ `dictionary` ไว้แล้วดักการอ่านแบบนี้
 
 ```js run
 let dictionary = {
@@ -152,58 +152,58 @@ let dictionary = {
 
 dictionary = new Proxy(dictionary, {
 *!*
-  get(target, phrase) { // intercept reading a property from dictionary
+  get(target, phrase) { // ดักการอ่านพร็อพเพอร์ตี้ของ dictionary
 */!*
-    if (phrase in target) { // if we have it in the dictionary
-      return target[phrase]; // return the translation
+    if (phrase in target) { // ถ้ามีข้อความนี้อยู่ในพจนานุกรม
+      return target[phrase]; // ให้คืนคำแปล
     } else {
-      // otherwise, return the non-translated phrase
+      // ถ้าไม่มี ให้คืนข้อความเดิม
       return phrase;
     }
   }
 });
 
-// Look up arbitrary phrases in the dictionary!
-// At worst, they're not translated.
+// ลองค้นข้อความอะไรก็ได้ในพจนานุกรม
+// ถ้าไม่มีคำแปล อย่างน้อยเราก็ยังได้ข้อความเดิม
 alert( dictionary['Hello'] ); // Hola
 *!*
-alert( dictionary['Welcome to Proxy']); // Welcome to Proxy (no translation)
+alert( dictionary['Welcome to Proxy']); // Welcome to Proxy (ไม่มีคำแปล)
 */!*
 ```
 
 ````smart
-Please note how the proxy overwrites the variable:
+สังเกตว่าเรานำพร็อกซีไปเก็บทับค่าเดิมของตัวแปร (variable) `dictionary`
 
 ```js
 dictionary = new Proxy(dictionary, ...);
 ```
 
-The proxy should totally replace the target object everywhere. No one should ever reference the target object after it got proxied. Otherwise it's easy to mess up.
+เมื่อห่อออบเจ็กต์แล้ว เราควรใช้พร็อกซีแทนออบเจ็กต์เดิมทุกที่ ถ้ายังมีโค้ดส่วนไหนอ้างถึงออบเจ็กต์เดิมโดยตรง ส่วนนั้นก็จะอ่านค่าโดยไม่ผ่าน trap จึงอาจได้ผลต่างกันจนสับสนได้
 ````
 
-## Validation with "set" trap
+## ตรวจสอบค่าก่อนเขียนด้วย trap `set`
 
-Let's say we want an array exclusively for numbers. If a value of another type is added, there should be an error.
+สมมติว่าเราต้องการอาร์เรย์ที่เก็บได้เฉพาะตัวเลข ถ้าใครพยายามเพิ่มค่าชนิดอื่น ให้เกิดข้อผิดพลาด (error)
 
-The `set` trap triggers when a property is written.
+เมื่อมีการเขียนค่าให้พร็อพเพอร์ตี้ JavaScript จะเรียก trap `set`
 
-`set(target, property, value, receiver)`:
+`set(target, property, value, receiver)` รับอาร์กิวเมนต์ดังนี้
 
-- `target` -- is the target object, the one passed as the first argument to `new Proxy`,
-- `property` -- property name,
-- `value` -- property value,
-- `receiver` -- similar to `get` trap, matters only for setter properties.
+- `target` คือออบเจ็กต์ที่เราส่งเป็นอาร์กิวเมนต์ตัวแรกให้ `new Proxy`
+- `property` คือชื่อพร็อพเพอร์ตี้ที่จะเขียน
+- `value` คือค่าที่จะเขียนให้พร็อพเพอร์ตี้นั้น
+- `receiver` ทำหน้าที่คล้ายกับใน trap `get` ถ้าพร็อพเพอร์ตี้มี setter เมื่อเรียก setter จะใช้ `receiver` เป็น `this`
 
-The `set` trap should return `true` if setting is successful, and `false` otherwise (triggers `TypeError`).
+trap `set` ควรคืนค่า `true` ถ้าเขียนสำเร็จ และ `false` ถ้าเขียนไม่สำเร็จ ในตัวอย่างต่อไปนี้ ถ้า `set` คืนค่า `false` จะเกิด `TypeError`
 
-Let's use it to validate new values:
+ลองใช้ `set` ตรวจค่าที่จะเพิ่มลงในอาร์เรย์กัน
 
 ```js run
 let numbers = [];
 
 numbers = new Proxy(numbers, { // (*)
 *!*
-  set(target, prop, val) { // to intercept property writing
+  set(target, prop, val) { // ดักการเขียนค่าให้พร็อพเพอร์ตี้
 */!*
     if (typeof val == 'number') {
       target[prop] = val;
@@ -214,8 +214,8 @@ numbers = new Proxy(numbers, { // (*)
   }
 });
 
-numbers.push(1); // added successfully
-numbers.push(2); // added successfully
+numbers.push(1); // เพิ่มสำเร็จ
+numbers.push(2); // เพิ่มสำเร็จ
 alert("Length is: " + numbers.length); // 2
 
 *!*
@@ -225,33 +225,33 @@ numbers.push("test"); // TypeError ('set' on proxy returned false)
 alert("This line is never reached (error in the line above)");
 ```
 
-Please note: the built-in functionality of arrays is still working! Values are added by `push`. The `length` property auto-increases when values are added. Our proxy doesn't break anything.
+สังเกตว่าอาร์เรย์ยังทำงานได้ตามปกติ `push` ยังเพิ่มสมาชิกได้ และ `length` ก็เพิ่มขึ้นเองเมื่อเราเพิ่มสมาชิก พร็อกซีที่เราเขียนไม่ขัดขวางการทำงานเหล่านี้
 
-We don't have to override value-adding array methods like `push` and `unshift`, and so on, to add checks in there, because internally they use the `[[Set]]` operation that's intercepted by the proxy.
+เราไม่จำเป็นต้องเขียนเมธอดที่เพิ่มสมาชิกอย่าง `push` หรือ `unshift` ขึ้นมาใหม่ทีละตัวเพื่อแทรกขั้นตอนตรวจค่า เพราะภายในเมธอดเหล่านี้มีการเรียก `[[Set]]` ซึ่งพร็อกซีของเราดักไว้แล้ว
 
-So the code is clean and concise.
+เราจึงเขียนโค้ดตรวจค่าไว้ที่เดียวได้กระชับและอ่านง่าย
 
-```warn header="Don't forget to return `true`"
-As said above, there are invariants to be held.
+```warn header="อย่าลืมคืนค่า `true`"
+ยังจำกฎเรื่องค่าที่เมธอดภายในต้องคืนได้ไหม?
 
-For `set`, it must return `true` for a successful write.
+เมื่อเขียนค่าสำเร็จ ให้ trap `set` คืนค่า `true`
 
-If we forget to do it or return any falsy value, the operation triggers `TypeError`.
+ถ้าเราลืมคืนค่า หรือคืนค่าที่เมื่อแปลงเป็นบูลีน (boolean) แล้วได้ `false` การเขียนด้วย `push` อย่างในตัวอย่างจะทำให้เกิด `TypeError` เช่นเดียวกับการกำหนดค่าโดยตรงใน strict mode
 ```
 
-## Iteration with "ownKeys" and "getOwnPropertyDescriptor"
+## วนดูพร็อพเพอร์ตี้ด้วย `ownKeys` และ `getOwnPropertyDescriptor`
 
-`Object.keys`, `for..in` loop and most other methods that iterate over object properties use `[[OwnPropertyKeys]]` internal method (intercepted by `ownKeys` trap) to get a list of properties.
+ทั้ง `Object.keys` ลูป (loop) `for..in` และเมธอดส่วนใหญ่ที่ใช้วนดูพร็อพเพอร์ตี้ของออบเจ็กต์ ต่างก็เรียกเมธอดภายใน `[[OwnPropertyKeys]]` เพื่อขอรายชื่อพร็อพเพอร์ตี้ เราดักขั้นตอนนี้ได้ด้วย trap `ownKeys`
 
-Such methods differ in details:
-- `Object.getOwnPropertyNames(obj)` returns non-symbol keys.
-- `Object.getOwnPropertySymbols(obj)` returns symbol keys.
-- `Object.keys/values()` returns non-symbol keys/values with `enumerable` flag (property flags were explained in the article <info:property-descriptors>).
-- `for..in` loops over non-symbol keys with `enumerable` flag, and also prototype keys.
+แต่ละวิธีเลือกรายการที่จะใช้ต่างกัน
+- `Object.getOwnPropertyNames(obj)` คืนรายการคีย์ (key) ที่เป็นสตริง (string) จึงไม่รวมคีย์ที่เป็น symbol
+- `Object.getOwnPropertySymbols(obj)` คืนเฉพาะคีย์ที่เป็น symbol
+- `Object.keys/values()` เลือกเฉพาะพร็อพเพอร์ตี้ที่มีคีย์เป็นสตริงและตั้งแฟล็ก (flag) `enumerable` เป็น `true` โดย `Object.keys` คืนรายการคีย์ ส่วน `Object.values` คืนรายการค่า (เราเคยพูดถึงแฟล็กของพร็อพเพอร์ตี้ไว้ในบท <info:property-descriptors>)
+- `for..in` วนดูคีย์ที่เป็นสตริงและมี `enumerable: true` เช่นกัน รวมถึงคีย์ที่สืบทอดมาจากโปรโตไทป์ด้วย
 
-...But all of them start with that list.
+แม้จะเลือกต่างกัน แต่ทุกวิธีก็เริ่มจากรายชื่อที่ได้จาก `[[OwnPropertyKeys]]`
 
-In the example below we use `ownKeys` trap to make `for..in` loop over `user`, and also `Object.keys` and `Object.values`, to skip properties starting with an underscore `_`:
+ตัวอย่างนี้ใช้ trap `ownKeys` กรองชื่อที่ขึ้นต้นด้วยขีดล่าง `_` ออก เมื่อเราใช้ `for..in` วนดูพร็อพเพอร์ตี้ของ `user` หรือเรียก `Object.keys` และ `Object.values` ก็จะข้ามพร็อพเพอร์ตี้เหล่านั้นไป
 
 ```js run
 let user = {
@@ -268,17 +268,17 @@ user = new Proxy(user, {
   }
 });
 
-// "ownKeys" filters out _password
-for(let key in user) alert(key); // name, then: age
+// ownKeys กรอง _password ออก
+for(let key in user) alert(key); // name แล้วตามด้วย age
 
-// same effect on these methods:
+// ทั้งสองเมธอดนี้ก็ข้าม _password เช่นกัน
 alert( Object.keys(user) ); // name,age
 alert( Object.values(user) ); // John,30
 ```
 
-So far, it works.
+ถึงตรงนี้ทุกอย่างทำงานได้ตามที่เราต้องการ
 
-Although, if we return a key that doesn't exist in the object, `Object.keys` won't list it:
+แต่ถ้า `ownKeys` คืนคีย์ที่ไม่มีอยู่ในออบเจ็กต์ล่ะ? ปรากฏว่า `Object.keys` จะไม่แสดงคีย์เหล่านั้น
 
 ```js run
 let user = { };
@@ -294,25 +294,25 @@ user = new Proxy(user, {
 alert( Object.keys(user) ); // <empty>
 ```
 
-Why? The reason is simple: `Object.keys` returns only properties with the `enumerable` flag. To check for it, it calls the internal method `[[GetOwnProperty]]` for every property to get [its descriptor](info:property-descriptors). And here, as there's no property, its descriptor is empty, no `enumerable` flag, so it's skipped.
+ทำไมถึงเป็นอย่างนั้น? เพราะ `Object.keys` ต้องการเฉพาะคีย์ของพร็อพเพอร์ตี้ที่มี `enumerable: true` จึงเรียกเมธอดภายใน `[[GetOwnProperty]]` ทีละคีย์เพื่อขอ[ข้อมูลกำกับพร็อพเพอร์ตี้ (descriptor)](info:property-descriptors) มาตรวจ ในตัวอย่างนี้ออบเจ็กต์ไม่มีพร็อพเพอร์ตี้ตามคีย์ที่ส่งมา จึงหา descriptor ไม่เจอ `Object.keys` เลยข้ามคีย์เหล่านี้ไปทั้งหมด
 
-For `Object.keys` to return a property, we need it to either exist in the object, with the `enumerable` flag, or we can intercept calls to `[[GetOwnProperty]]` (the trap `getOwnPropertyDescriptor` does it), and return a descriptor with `enumerable: true`.
+ถ้าอยากให้ `Object.keys` คืนคีย์ใด ออบเจ็กต์ต้องมีพร็อพเพอร์ตี้ตามคีย์นั้นและตั้ง `enumerable` เป็น `true` หรือเราจะใช้ trap `getOwnPropertyDescriptor` ดักการเรียก `[[GetOwnProperty]]` แล้วคืน descriptor ที่มี `enumerable: true` ก็ได้
 
-Here's an example of that:
+ลองดูวิธีที่สองกัน
 
 ```js run
 let user = { };
 
 user = new Proxy(user, {
-  ownKeys(target) { // called once to get a list of properties
+  ownKeys(target) { // เรียกครั้งเดียวเพื่อขอรายชื่อพร็อพเพอร์ตี้
     return ['a', 'b', 'c'];
   },
 
-  getOwnPropertyDescriptor(target, prop) { // called for every property
+  getOwnPropertyDescriptor(target, prop) { // เรียกทีละครั้งสำหรับแต่ละคีย์
     return {
       enumerable: true,
       configurable: true
-      /* ...other flags, probable "value:..." */
+      /* ...อาจมีแฟล็กอื่น ๆ และ "value:..." ด้วย */
     };
   }
 
@@ -321,13 +321,13 @@ user = new Proxy(user, {
 alert( Object.keys(user) ); // a, b, c
 ```
 
-Let's note once again: we only need to intercept `[[GetOwnProperty]]` if the property is absent in the object.
+ในตัวอย่างนี้ที่เราต้องดัก `[[GetOwnProperty]]` ด้วย ก็เพราะออบเจ็กต์ไม่มีพร็อพเพอร์ตี้ตามคีย์ที่เราต้องการให้แสดง
 
-## Protected properties with "deleteProperty" and other traps
+## ป้องกันการเข้าถึงพร็อพเพอร์ตี้ด้วย `deleteProperty` และ trap อื่น ๆ
 
-There's a widespread convention that properties and methods prefixed by an underscore `_` are internal. They shouldn't be accessed from outside the object.
+หลายคนใช้ขีดล่าง `_` นำหน้าชื่อพร็อพเพอร์ตี้และเมธอดเพื่อบอกว่าเอาไว้ใช้ภายในออบเจ็กต์เท่านั้น โค้ดภายนอกไม่ควรเข้าถึง
 
-Technically that's possible though:
+แต่ถ้าลองอ่านจากภายนอก เราก็ยังอ่านได้
 
 ```js run
 let user = {
@@ -338,15 +338,15 @@ let user = {
 alert(user._password); // secret
 ```
 
-Let's use proxies to prevent any access to properties starting with `_`.
+เราลองใช้พร็อกซีป้องกันไม่ให้โค้ดภายนอกเข้าถึงพร็อพเพอร์ตี้ที่ขึ้นต้นด้วย `_` ผ่านวิธีต่อไปนี้กัน
 
-We'll need the traps:
-- `get` to throw an error when reading such property,
-- `set` to throw an error when writing,
-- `deleteProperty` to throw an error when deleting,
-- `ownKeys` to exclude properties starting with `_` from `for..in` and methods like `Object.keys`.
+เราจะใช้ trap สี่ตัว
+- `get` โยนข้อผิดพลาดเมื่อมีใครพยายามอ่านพร็อพเพอร์ตี้เหล่านี้
+- `set` โยนข้อผิดพลาดเมื่อพยายามเขียนค่า
+- `deleteProperty` โยนข้อผิดพลาดเมื่อพยายามลบ
+- `ownKeys` กรองชื่อที่ขึ้นต้นด้วย `_` ออก เพื่อให้ `for..in` และเมธอดอย่าง `Object.keys` ข้ามพร็อพเพอร์ตี้เหล่านี้ไป
 
-Here's the code:
+เมื่อนำมารวมกันก็จะได้โค้ดแบบนี้
 
 ```js run
 let user = {
@@ -365,7 +365,7 @@ user = new Proxy(user, {
     return (typeof value === 'function') ? value.bind(target) : value; // (*)
   },
 *!*
-  set(target, prop, val) { // to intercept property writing
+  set(target, prop, val) { // ดักการเขียนค่าให้พร็อพเพอร์ตี้
 */!*
     if (prop.startsWith('_')) {
       throw new Error("Access denied");
@@ -375,7 +375,7 @@ user = new Proxy(user, {
     }
   },
 *!*
-  deleteProperty(target, prop) { // to intercept property deletion
+  deleteProperty(target, prop) { // ดักการลบพร็อพเพอร์ตี้
 */!*
     if (prop.startsWith('_')) {
       throw new Error("Access denied");
@@ -385,32 +385,32 @@ user = new Proxy(user, {
     }
   },
 *!*
-  ownKeys(target) { // to intercept property list
+  ownKeys(target) { // ดักการขอรายชื่อพร็อพเพอร์ตี้
 */!*
     return Object.keys(target).filter(key => !key.startsWith('_'));
   }
 });
 
-// "get" doesn't allow to read _password
+// get ไม่อนุญาตให้อ่าน _password
 try {
   alert(user._password); // Error: Access denied
 } catch(e) { alert(e.message); }
 
-// "set" doesn't allow to write _password
+// set ไม่อนุญาตให้เขียนค่าให้ _password
 try {
   user._password = "test"; // Error: Access denied
 } catch(e) { alert(e.message); }
 
-// "deleteProperty" doesn't allow to delete _password
+// deleteProperty ไม่อนุญาตให้ลบ _password
 try {
   delete user._password; // Error: Access denied
 } catch(e) { alert(e.message); }
 
-// "ownKeys" filters out _password
+// ownKeys กรอง _password ออก
 for(let key in user) alert(key); // name
 ```
 
-Please note the important detail in the `get` trap, in the line `(*)`:
+มีจุดสำคัญอยู่ที่บรรทัด `(*)` ใน trap `get`
 
 ```js
 get(target, prop) {
@@ -422,42 +422,42 @@ get(target, prop) {
 }
 ```
 
-Why do we need a function to call `value.bind(target)`?
+ทำไมเมื่อ `value` เป็นฟังก์ชัน เราจึงต้องเรียก `value.bind(target)` ด้วย?
 
-The reason is that object methods, such as `user.checkPassword()`, must be able to access `_password`:
+เพราะเมธอดของออบเจ็กต์เอง เช่น `user.checkPassword()` ยังต้องเข้าถึง `_password` ได้
 
 ```js
 user = {
   // ...
   checkPassword(value) {
-    // object method must be able to read _password
+    // เมธอดของออบเจ็กต์ต้องอ่าน _password ได้
     return value === this._password;
   }
 }
 ```
 
 
-A call to `user.checkPassword()` gets proxied `user` as `this` (the object before dot becomes `this`), so when it tries to access `this._password`, the `get` trap activates (it triggers on any property read) and throws an error.
+ถ้าเราไม่ได้ผูก `this` ไว้ ตอนเรียก `user.checkPassword()` ออบเจ็กต์หน้าจุดจะเป็น `this` ซึ่งตอนนี้ `user` เป็นพร็อกซี ดังนั้นพอเมธอดอ่าน `this._password` ก็จะไปเรียก trap `get` ที่ดักการอ่านทุกครั้ง และ trap นี้จะโยนข้อผิดพลาด
 
-So we bind the context of object methods to the original object, `target`, in the line `(*)`. Then their future calls will use `target` as `this`, without any traps.
+นี่คือเหตุผลที่บรรทัด `(*)` ใช้ `bind` ผูก `this` ของเมธอดไว้กับออบเจ็กต์เดิมคือ `target` เมื่อเรียกเมธอดในภายหลัง `this` จะเป็น `target` เมธอดจึงอ่านพร็อพเพอร์ตี้ได้โดยไม่ผ่าน trap
 
-That solution usually works, but isn't ideal, as a method may pass the unproxied object somewhere else, and then we'll get messed up: where's the original object, and where's the proxied one?
+วิธีนี้มักใช้ได้ผล แต่ก็มีข้อเสีย ถ้าเมธอดส่งออบเจ็กต์เดิมไปให้โค้ดส่วนอื่น เราอาจสับสนว่าส่วนไหนกำลังใช้ออบเจ็กต์เดิม ส่วนไหนกำลังใช้พร็อกซี
 
-Besides, an object may be proxied multiple times (multiple proxies may add different "tweaks" to the object), and if we pass an unwrapped object to a method, there may be unexpected consequences.
+ยิ่งไปกว่านั้น เราอาจใช้พร็อกซีห่อออบเจ็กต์เดียวกันหลายชั้น โดยแต่ละชั้นปรับการทำงานคนละอย่าง ถ้าเมธอดได้รับออบเจ็กต์ที่ไม่มีพร็อกซีห่ออยู่เลย ผลที่ได้ก็อาจผิดไปจากที่คาดไว้
 
-So, such a proxy shouldn't be used everywhere.
+เราจึงควรเลือกใช้พร็อกซีแบบนี้เฉพาะเมื่อเหมาะกับงาน
 
-```smart header="Private properties of a class"
-Modern JavaScript engines natively support private properties in classes, prefixed with `#`. They are described in the article <info:private-protected-properties-methods>. No proxies required.
+```smart header="พร็อพเพอร์ตี้ส่วนตัว (private property) ของคลาส (class)"
+JavaScript สมัยใหม่รองรับพร็อพเพอร์ตี้ส่วนตัวในคลาสอยู่แล้ว เพียงใช้ `#` นำหน้าชื่อก็กำหนดให้เป็นส่วนตัวได้โดยไม่ต้องใช้พร็อกซี ดูรายละเอียดได้ในบท <info:private-protected-properties-methods>
 
-Such properties have their own issues though. In particular, they are not inherited.
+แต่พร็อพเพอร์ตี้แบบนี้ก็มีข้อจำกัดของตัวเอง โดยเฉพาะเรื่องการสืบทอด คลาสลูกใช้ชื่อส่วนตัวที่ประกาศไว้ในคลาสแม่โดยตรงไม่ได้
 ```
 
-## "In range" with "has" trap
+## ตรวจว่าตัวเลขอยู่ในช่วงที่กำหนดหรือไม่ด้วย trap `has`
 
-Let's see more examples.
+ลองดูอีกตัวอย่างหนึ่ง
 
-We have a range object:
+สมมติว่าเรามีออบเจ็กต์ `range` ที่กำหนดจุดเริ่มต้นและจุดสิ้นสุดของช่วงตัวเลขไว้
 
 ```js
 let range = {
@@ -466,16 +466,16 @@ let range = {
 };
 ```
 
-We'd like to use the `in` operator to check that a number is in `range`.
+เราอยากใช้ตัวดำเนินการ `in` ตรวจว่าตัวเลขอยู่ในช่วง `range` หรือไม่
 
-The `has` trap intercepts `in` calls.
+เราดักการทำงานของ `in` ได้ด้วย trap `has`
 
 `has(target, property)`
 
-- `target` -- is the target object, passed as the first argument to `new Proxy`,
-- `property` -- property name
+- `target` คือออบเจ็กต์ที่เราส่งเป็นอาร์กิวเมนต์ตัวแรกให้ `new Proxy`
+- `property` คือชื่อพร็อพเพอร์ตี้ที่ต้องการตรวจ
 
-Here's the demo:
+ลองดูโค้ดนี้
 
 ```js run
 let range = {
@@ -497,27 +497,27 @@ alert(50 in range); // false
 */!*
 ```
 
-Nice syntactic sugar, isn't it? And very simple to implement.
+ด้วยโค้ดสั้น ๆ เราก็เขียน `5 in range` ได้ตรงกับความหมายที่ต้องการ โดยนับทั้ง `start` และ `end` ว่าอยู่ในช่วงด้วย
 
-## Wrapping functions: "apply" [#proxy-apply]
+## ห่อฟังก์ชันแล้วดักการเรียกด้วย apply [#proxy-apply]
 
-We can wrap a proxy around a function as well.
+เราใช้พร็อกซีห่อฟังก์ชันได้เช่นกัน
 
-The `apply(target, thisArg, args)` trap handles calling a proxy as function:
+เมื่อเราเรียกพร็อกซีเหมือนเรียกฟังก์ชัน JavaScript จะเรียก trap `apply(target, thisArg, args)`
 
-- `target` is the target object (function is an object in JavaScript),
-- `thisArg` is the value of `this`.
-- `args` is a list of arguments.
+- `target` คือฟังก์ชันที่เราห่อไว้ (ใน JavaScript ฟังก์ชันก็เป็นออบเจ็กต์)
+- `thisArg` คือค่าของ `this`
+- `args` คือรายการอาร์กิวเมนต์ที่ส่งมาตอนเรียกฟังก์ชัน
 
-For example, let's recall `delay(f, ms)` decorator, that we did in the article <info:call-apply-decorators>.
+ลองนึกถึง decorator ชื่อ `delay(f, ms)` ที่เราเคยเขียนไว้ในบท <info:call-apply-decorators>
 
-In that article we did it without proxies. A call to `delay(f, ms)` returned a function that forwards all calls to `f` after `ms` milliseconds.
+ตอนนั้นเรายังไม่ได้ใช้พร็อกซี เมื่อเรียก `delay(f, ms)` เราจะได้ฟังก์ชันใหม่กลับมา ทุกครั้งที่เรียกฟังก์ชันใหม่นี้ ฟังก์ชันจะรอ `ms` มิลลิวินาที (millisecond) แล้วจึงเรียก `f` ให้
 
-Here's the previous, function-based implementation:
+นี่คือโค้ดเดิมที่ใช้ฟังก์ชันห่อฟังก์ชันอีกที
 
 ```js run
 function delay(f, ms) {
-  // return a wrapper that passes the call to f after the timeout
+  // คืนฟังก์ชันที่รอให้ครบเวลาแล้วจึงเรียก f
   return function() { // (*)
     setTimeout(() => f.apply(this, arguments), ms);
   };
@@ -527,15 +527,15 @@ function sayHi(user) {
   alert(`Hello, ${user}!`);
 }
 
-// after this wrapping, calls to sayHi will be delayed for 3 seconds
+// พอห่อแล้ว ทุกครั้งที่เรียก sayHi จะต้องรอ 3 วินาที
 sayHi = delay(sayHi, 3000);
 
-sayHi("John"); // Hello, John! (after 3 seconds)
+sayHi("John"); // Hello, John! (หลังจาก 3 วินาที)
 ```
 
-As we've seen already, that mostly works. The wrapper function `(*)` performs the call after the timeout.
+อย่างที่เราเคยเห็น วิธีนี้ใช้ได้ในกรณีทั่วไป ฟังก์ชันที่ใช้ห่อในบรรทัด `(*)` จะเรียกฟังก์ชันเดิมเมื่อครบเวลา
 
-But a wrapper function does not forward property read/write operations or anything else. After the wrapping, the access is lost to properties of the original functions, such as `name`, `length` and others:
+แต่ฟังก์ชันที่ใช้ห่อนี้ส่งต่อเฉพาะการเรียกฟังก์ชัน การอ่านหรือเขียนพร็อพเพอร์ตี้และการทำงานอื่น ๆ จะไม่ถูกส่งต่อไปด้วย หลังจากห่อแล้ว เราจึงเข้าถึงพร็อพเพอร์ตี้ของฟังก์ชันเดิมอย่าง `name` หรือ `length` ผ่านชื่อเดิมไม่ได้
 
 ```js run
 function delay(f, ms) {
@@ -549,19 +549,19 @@ function sayHi(user) {
 }
 
 *!*
-alert(sayHi.length); // 1 (function length is the arguments count in its declaration)
+alert(sayHi.length); // 1 (ฟังก์ชันนี้ประกาศพารามิเตอร์ไว้หนึ่งตัว)
 */!*
 
 sayHi = delay(sayHi, 3000);
 
 *!*
-alert(sayHi.length); // 0 (in the wrapper declaration, there are zero arguments)
+alert(sayHi.length); // 0 (ฟังก์ชันที่ใช้ห่อไม่ได้ประกาศพารามิเตอร์ไว้เลย)
 */!*
 ```
 
-`Proxy` is much more powerful, as it forwards everything to the target object.
+`Proxy` ทำได้มากกว่านั้น เพราะส่งต่อการทำงานทุกอย่างไปยังออบเจ็กต์เดิมได้
 
-Let's use `Proxy` instead of a wrapping function:
+ลองเปลี่ยนมาใช้ `Proxy` ห่อฟังก์ชันกัน
 
 ```js run
 function delay(f, ms) {
@@ -579,29 +579,29 @@ function sayHi(user) {
 sayHi = delay(sayHi, 3000);
 
 *!*
-alert(sayHi.length); // 1 (*) proxy forwards "get length" operation to the target
+alert(sayHi.length); // 1 (*) พร็อกซีส่งต่อการอ่าน length ไปยังฟังก์ชันเดิม
 */!*
 
-sayHi("John"); // Hello, John! (after 3 seconds)
+sayHi("John"); // Hello, John! (หลังจาก 3 วินาที)
 ```
 
-The result is the same, but now not only calls, but all operations on the proxy are forwarded to the original function. So `sayHi.length` is returned correctly after the wrapping in the line `(*)`.
+เราเห็นคำทักทายหลังจาก 3 วินาทีเหมือนเดิม คราวนี้ trap `apply` จัดการเรื่องหน่วงเวลาเรียกฟังก์ชัน ส่วนการทำงานอื่น ๆ พร็อกซีส่งต่อไปยังฟังก์ชันเดิมทั้งหมด เมื่ออ่าน `sayHi.length` ในบรรทัด `(*)` เราจึงยังได้ค่า `1` แม้จะห่อฟังก์ชันไปแล้ว
 
-We've got a "richer" wrapper.
+เท่านี้เราก็หน่วงเวลาเรียกฟังก์ชันได้โดยยังใช้พร็อพเพอร์ตี้เดิมได้ด้วย
 
-Other traps exist: the full list is in the beginning of this article. Their usage pattern is similar to the above.
+ยังมี trap อื่น ๆ อีก ดูรายชื่อทั้งหมดได้จากตารางต้นบท แต่ละตัวมีวิธีใช้คล้ายกับที่เราเห็นในตัวอย่าง
 
 ## Reflect
 
-`Reflect` is a built-in object that simplifies creation of `Proxy`.
+`Reflect` เป็นออบเจ็กต์ที่ JavaScript มีให้ในตัว ช่วยให้เราเขียน `Proxy` ได้สะดวกขึ้น
 
-It was said previously that internal methods, such as `[[Get]]`, `[[Set]]` and others are specification-only, they can't be called directly.
+เราเพิ่งเห็นไปว่าเมธอดภายในอย่าง `[[Get]]` และ `[[Set]]` มีชื่อไว้ใช้อธิบายในข้อกำหนดภาษาเท่านั้น เราเรียกเมธอดเหล่านี้โดยตรงไม่ได้
 
-The `Reflect` object makes that somewhat possible. Its methods are minimal wrappers around the internal methods.
+แต่เราพอจะเรียกใช้ผ่าน `Reflect` ได้ เพราะแต่ละเมธอดของ `Reflect` ทำหน้าที่ห่อเมธอดภายในไว้อีกทีโดยเพิ่มขั้นตอนเพียงเล็กน้อย
 
-Here are examples of operations and `Reflect` calls that do the same:
+ตารางนี้แสดงตัวอย่างการทำงาน เมธอดของ `Reflect` ที่สอดคล้องกัน และเมธอดภายในที่ทั้งสองวิธีเรียกใช้
 
-| Operation |  `Reflect` call | Internal method |
+| การทำงาน | วิธีเรียก `Reflect` | เมธอดภายใน |
 |-----------------|----------------|-------------|
 | `obj[prop]` | `Reflect.get(obj, prop)` | `[[Get]]` |
 | `obj[prop] = value` | `Reflect.set(obj, prop, value)` | `[[Set]]` |
@@ -609,7 +609,7 @@ Here are examples of operations and `Reflect` calls that do the same:
 | `new F(value)` | `Reflect.construct(F, value)` | `[[Construct]]` |
 | ... | ... | ... |
 
-For example:
+สังเกตแถว `new` ว่า `value` ทางซ้ายคืออาร์กิวเมนต์หนึ่งตัว ส่วน `value` ที่ส่งให้ `Reflect.construct` ทางขวาต้องเป็นรายการอาร์กิวเมนต์ ถ้าต้องการส่งค่าเดียวเหมือนทางซ้าย ให้ใส่ค่านั้นไว้ในอาร์เรย์ก่อน ส่วนโค้ดต่อไปนี้แสดงวิธีเขียนค่าด้วย `Reflect.set`
 
 ```js run
 let user = {};
@@ -619,13 +619,13 @@ Reflect.set(user, 'name', 'John');
 alert(user.name); // John
 ```
 
-In particular, `Reflect` allows us to call operators (`new`, `delete`...) as functions (`Reflect.construct`, `Reflect.deleteProperty`, ...). That's an interesting capability, but here another thing is important.
+อย่างในตัวอย่าง `Reflect.set` กำหนดค่าให้ `user.name` ได้ และเรายังใช้ `Reflect` เรียกการทำงานของตัวดำเนินการอย่าง `new` และ `delete` ในรูปฟังก์ชันได้ด้วย เช่น `Reflect.construct` และ `Reflect.deleteProperty` แต่สิ่งที่เราจะใช้ประโยชน์ในที่นี้คือความสัมพันธ์ระหว่าง `Reflect` กับ `Proxy`
 
-**For every internal method, trappable by `Proxy`, there's a corresponding method in `Reflect`, with the same name and arguments as the `Proxy` trap.**
+**เมธอดภายในทุกตัวที่ `Proxy` ดักได้จะมีเมธอดของ `Reflect` ที่ชื่อตรงกับ trap นั้นและรับอาร์กิวเมนต์เหมือนกัน**
 
-So we can use `Reflect` to forward an operation to the original object.
+เราจึงใช้ `Reflect` ส่งต่อการทำงานไปยังออบเจ็กต์เดิมได้
 
-In this example, both traps `get` and `set` transparently (as if they didn't exist) forward reading/writing operations to the object, showing a message:
+ในตัวอย่างนี้ trap `get` และ `set` จะแสดงข้อความให้เรารู้ว่ากำลังอ่านหรือเขียนอะไร แล้วส่งต่อการอ่านหรือเขียนไปให้ออบเจ็กต์ทำงานตามปกติเหมือนไม่มี trap
 
 ```js run
 let user = {
@@ -647,26 +647,26 @@ user = new Proxy(user, {
   }
 });
 
-let name = user.name; // shows "GET name"
-user.name = "Pete"; // shows "SET name=Pete"
+let name = user.name; // แสดง "GET name"
+user.name = "Pete"; // แสดง "SET name=Pete"
 ```
 
-Here:
+ลองดูว่าทั้งสองบรรทัดทำอะไร
 
-- `Reflect.get` reads an object property.
-- `Reflect.set` writes an object property and returns `true` if successful, `false` otherwise.
+- ที่ `(1)` เมธอด `Reflect.get` อ่านค่าพร็อพเพอร์ตี้ของออบเจ็กต์
+- ที่ `(2)` เมธอด `Reflect.set` เขียนค่าให้พร็อพเพอร์ตี้ของออบเจ็กต์ ถ้าเขียนสำเร็จจะคืนค่า `true` ถ้าไม่สำเร็จจะคืนค่า `false`
 
-That is, everything's simple: if a trap wants to forward the call to the object, it's enough to call `Reflect.<method>` with the same arguments.
+ดังนั้นถ้าอยากให้ trap ส่งต่อการทำงานไปยังออบเจ็กต์ เราก็แค่เรียก `Reflect.<method>` โดยส่งอาร์กิวเมนต์ชุดเดียวกับที่ trap ได้รับ
 
-In most cases we can do the same without `Reflect`, for instance, reading a property `Reflect.get(target, prop, receiver)` can be replaced by `target[prop]`. There are important nuances though.
+หลายครั้งเราเขียนให้ได้ผลเหมือนกันโดยไม่ต้องใช้ `Reflect` เช่น เราอาจอ่านพร็อพเพอร์ตี้ด้วย `target[prop]` แทน `Reflect.get(target, prop, receiver)` ได้ แต่สองวิธีนี้มีจุดต่างสำคัญอยู่
 
-### Proxying a getter
+### อ่านค่าจาก getter ผ่านพร็อกซี
 
-Let's see an example that demonstrates why `Reflect.get` is better. And we'll also see why `get/set` have the third argument `receiver`, that we didn't use before.
+ตัวอย่างต่อไปนี้จะแสดงให้เห็นว่า `Reflect.get` มีข้อดีอย่างไร และทำไม trap `get` กับ `set` ถึงรับ `receiver` เป็นอาร์กิวเมนต์ตัวสุดท้าย ทั้งที่เรายังไม่ได้ใช้เลยในตัวอย่างช่วงต้นบท
 
-We have an object `user` with `_name` property and a getter for it.
+เรามีออบเจ็กต์ `user` ที่เก็บชื่อไว้ในพร็อพเพอร์ตี้ `_name` และมี getter ชื่อ `name` ไว้อ่านค่านั้น
 
-Here's a proxy around it:
+ลองใช้พร็อกซีห่อ `user` ไว้
 
 ```js run
 let user = {
@@ -687,11 +687,11 @@ let userProxy = new Proxy(user, {
 alert(userProxy.name); // Guest
 ```
 
-The `get` trap is "transparent" here, it returns the original property, and doesn't do anything else. That's enough for our example.
+ในตัวอย่างนี้ trap `get` แค่คืนค่าพร็อพเพอร์ตี้ที่อ่านจากออบเจ็กต์เดิม เท่านี้ก็เพียงพอแล้ว
 
-Everything seems to be all right. But let's make the example a little bit more complex.
+ทุกอย่างดูเหมือนจะเรียบร้อย ทีนี้ลองเพิ่มความซับซ้อนขึ้นอีกนิด
 
-After inheriting another object `admin` from `user`, we can observe the incorrect behavior:
+ถ้าเราสร้างออบเจ็กต์ `admin` ให้สืบทอดจาก `user` ผ่าน `userProxy` เราจะเริ่มเห็นปัญหา
 
 ```js run
 let user = {
@@ -713,32 +713,32 @@ let admin = {
   _name: "Admin"
 };
 
-// Expected: Admin
-alert(admin.name); // outputs: Guest (?!?)
+// ค่าที่คาดไว้คือ Admin
+alert(admin.name); // ที่แสดงกลับเป็น Guest (?!?)
 */!*
 ```
 
-Reading `admin.name` should return `"Admin"`, not `"Guest"`!
+เมื่ออ่าน `admin.name` เราควรได้ `"Admin"` แต่ทำไมถึงได้ `"Guest"`?
 
-What's the matter? Maybe we did something wrong with the inheritance?
+หรือเรากำหนดการสืบทอดผิดตรงไหน?
 
-But if we remove the proxy, then everything will work as expected.
+ถ้าเอาพร็อกซีออกแล้วให้ `admin` สืบทอดจาก `user` โดยตรง ทุกอย่างกลับทำงานได้อย่างที่คาดไว้
 
-The problem is actually in the proxy, in the line `(*)`.
+ต้นเหตุอยู่ที่บรรทัด `(*)` ในพร็อกซี ลองไล่ดูทีละขั้น
 
-1. When we read `admin.name`, as `admin` object doesn't have such own property, the search goes to its prototype.
-2. The prototype is `userProxy`.
-3. When reading `name` property from the proxy, its `get` trap triggers and returns it from the original object as `target[prop]` in the line `(*)`.
+1. เมื่อเราอ่าน `admin.name` ออบเจ็กต์ `admin` ไม่มีพร็อพเพอร์ตี้ `name` เป็นของตัวเอง JavaScript จึงไปค้นต่อที่โปรโตไทป์
+2. โปรโตไทป์ของ `admin` คือ `userProxy`
+3. เมื่ออ่าน `name` จากพร็อกซี trap `get` จะทำงานและคืนค่าที่อ่านจากออบเจ็กต์เดิมด้วย `target[prop]` ในบรรทัด `(*)`
 
-    A call to `target[prop]`, when `prop` is a getter, runs its code in the context `this=target`. So the result is `this._name` from the original object `target`, that is: from `user`.
+    เมื่อพร็อพเพอร์ตี้ที่อ่านมี getter การเขียน `target[prop]` จะทำให้ getter ทำงานโดยใช้ `target` เป็น `this` ดังนั้น `this._name` จึงเป็นชื่อที่เก็บอยู่ใน `target` ซึ่งก็คือ `user` เราจึงได้ `"Guest"`
 
-To fix such situations, we need `receiver`, the third argument of `get` trap. It keeps the correct `this` to be passed to a getter. In our case that's `admin`.
+วิธีแก้คือต้องใช้ `receiver` ซึ่งเป็นอาร์กิวเมนต์ตัวที่สามของ trap `get` เพราะ `receiver` เก็บออบเจ็กต์ที่ควรเป็น `this` ของ getter เอาไว้ ในกรณีนี้ก็คือ `admin`
 
-How to pass the context for a getter? For a regular function we could use `call/apply`, but that's a getter, it's not "called", just accessed.
+แล้วเราจะกำหนด `this` ให้ getter ได้อย่างไร? ถ้าเป็นฟังก์ชันทั่วไปเราคงใช้ `call/apply` ได้ แต่เวลาใช้ getter เราแค่อ่านพร็อพเพอร์ตี้ ไม่ได้เรียกฟังก์ชันเอง
 
-`Reflect.get` can do that. Everything will work right if we use it.
+`Reflect.get` ช่วยส่ง `receiver` ไปเป็น `this` ให้ getter ได้พอดี
 
-Here's the corrected variant:
+โค้ดที่แก้แล้วเป็นแบบนี้
 
 ```js run
 let user = {
@@ -767,9 +767,9 @@ alert(admin.name); // Admin
 */!*
 ```
 
-Now `receiver` that keeps a reference to the correct `this` (that is `admin`), is passed to the getter using `Reflect.get` in the line `(*)`.
+ตอนนี้ `receiver` อ้างถึง `admin` เมื่อเราเรียก `Reflect.get` ที่บรรทัด `(*)` โดยส่ง `receiver` ไปด้วย getter จึงใช้ `admin` เป็น `this` และคืนค่า `"Admin"` ได้ถูกต้อง
 
-We can rewrite the trap even shorter:
+เรายังเขียน trap นี้ให้สั้นลงได้อีก
 
 ```js
 get(target, prop, receiver) {
@@ -778,25 +778,25 @@ get(target, prop, receiver) {
 ```
 
 
-`Reflect` calls are named exactly the same way as traps and accept the same arguments. They were specifically designed this way.
+ที่เขียนแบบนี้ได้ก็เพราะ `Reflect` ออกแบบมาให้แต่ละเมธอดมีชื่อและรับอาร์กิวเมนต์ตรงกับ trap ที่คู่กัน
 
-So, `return Reflect...` provides a safe no-brainer to forward the operation and make sure we don't forget anything related to that.
+ดังนั้นถ้าจะส่งต่อการทำงาน เราเขียน `return Reflect...` แล้วส่งอาร์กิวเมนต์ทั้งหมดไปด้วย `...arguments` ได้เลย จะได้ไม่เผลอลืมตัวไหนไป
 
-## Proxy limitations
+## ข้อจำกัดของ Proxy
 
-Proxies provide a unique way to alter or tweak the behavior of the existing objects at the lowest level. Still, it's not perfect. There are limitations.
+พร็อกซีเปิดโอกาสให้เราปรับการทำงานของออบเจ็กต์ที่มีอยู่แล้วได้ถึงระดับเมธอดภายใน แต่ก็ยังมีข้อจำกัดบางอย่าง
 
-### Built-in objects: Internal slots
+### ช่องเก็บข้อมูลภายใน (internal slot) ของออบเจ็กต์ที่มีมาในภาษา
 
-Many built-in objects, for example `Map`, `Set`, `Date`, `Promise` and others make use of so-called "internal slots".
+ออบเจ็กต์หลายชนิดที่ JavaScript มีให้ในตัว เช่น `Map`, `Set`, `Date` และ `Promise` ใช้สิ่งที่เรียกว่า "ช่องเก็บข้อมูลภายใน"
 
-These are like properties, but reserved for internal, specification-only purposes. For instance, `Map` stores items in the internal slot `[[MapData]]`. Built-in methods access them directly, not via `[[Get]]/[[Set]]` internal methods. So `Proxy` can't intercept that.
+ช่องเหล่านี้คล้ายพร็อพเพอร์ตี้ แต่ข้อกำหนดภาษาสงวนไว้ให้กลไกภายในใช้เท่านั้น เช่น `Map` เก็บข้อมูลไว้ในช่อง `[[MapData]]` เมธอดที่มากับ `Map` เข้าถึงช่องนี้โดยตรงโดยไม่ผ่านเมธอดภายใน `[[Get]]/[[Set]]` ดังนั้น `Proxy` จึงดักการเข้าถึงนี้ไม่ได้
 
-Why care? They're internal anyway!
+ในเมื่อเป็นเรื่องภายใน แล้วเกี่ยวอะไรกับโค้ดที่เราเขียน?
 
-Well, here's the issue. After a built-in object like that gets proxied, the proxy doesn't have these internal slots, so built-in methods will fail.
+ปัญหาคือเมื่อเราใช้พร็อกซีห่อออบเจ็กต์แบบนี้ ตัวพร็อกซีเองไม่มีช่องเก็บข้อมูลที่เมธอดเหล่านั้นต้องใช้ ถ้าเราเรียกเมธอดผ่านพร็อกซีจึงอาจเกิดข้อผิดพลาด
 
-For example:
+ลองดูตัวอย่าง `Map`
 
 ```js run
 let map = new Map();
@@ -808,9 +808,9 @@ proxy.set('test', 1); // Error
 */!*
 ```
 
-Internally, a `Map` stores all data in its `[[MapData]]` internal slot. The proxy doesn't have such a slot. The [built-in method `Map.prototype.set`](https://tc39.es/ecma262/#sec-map.prototype.set) method tries to access the internal property `this.[[MapData]]`, but because `this=proxy`, can't find it in `proxy` and just fails.
+`Map` เก็บข้อมูลทั้งหมดไว้ในช่อง `[[MapData]]` ซึ่งพร็อกซีไม่มี เมื่อเราเรียก `proxy.set('test', 1)` [เมธอด `Map.prototype.set`](https://tc39.es/ecma262/#sec-map.prototype.set) จะพยายามเข้าถึง `this.[[MapData]]` แต่ตอนนี้ `this` คือ `proxy` จึงหาช่องนั้นไม่เจอและเกิดข้อผิดพลาด
 
-Fortunately, there's a way to fix it:
+เราแก้ปัญหานี้ได้ด้วยวิธีที่เคยใช้มาแล้ว
 
 ```js run
 let map = new Map();
@@ -825,24 +825,24 @@ let proxy = new Proxy(map, {
 });
 
 proxy.set('test', 1);
-alert(proxy.get('test')); // 1 (works!)
+alert(proxy.get('test')); // 1 (ใช้ได้แล้ว!)
 ```
 
-Now it works fine, because `get` trap binds function properties, such as `map.set`, to the target object (`map`) itself.
+คราวนี้ trap `get` ตรวจดูว่าค่าที่อ่านได้เป็นฟังก์ชันหรือไม่ ถ้าใช่ เช่น `map.set` ก็ใช้ `bind` ผูกฟังก์ชันนั้นไว้กับออบเจ็กต์เดิมคือ `map`
 
-Unlike the previous example, the value of `this` inside `proxy.set(...)` will be not `proxy`, but the original `map`. So when the internal implementation of `set` tries to access `this.[[MapData]]` internal slot, it succeeds.
+พอเรียก `proxy.set(...)` ค่า `this` ภายในเมธอดจึงเป็น `map` ตัวเดิม คราวนี้ `set` เลยเข้าถึงช่อง `this.[[MapData]]` ได้สำเร็จ
 
-```smart header="`Array` has no internal slots"
-A notable exception: built-in `Array` doesn't use internal slots. That's for historical reasons, as it appeared so long ago.
+```smart header="`Array` ไม่ต้องใช้ช่องเก็บข้อมูลภายในเฉพาะสำหรับสมาชิก"
+`Array` ที่มีมาในภาษาเป็นข้อยกเว้นที่น่าสนใจ อาร์เรย์มีอยู่ใน JavaScript มานานแล้วและใช้พร็อพเพอร์ตี้เก็บสมาชิก จึงไม่ต้องใช้ช่องเก็บข้อมูลเฉพาะแบบ `[[MapData]]`
 
-So there's no such problem when proxying an array.
+เมื่อใช้พร็อกซีห่ออาร์เรย์ เราจึงไม่เจอปัญหาแบบเดียวกับ `Map`
 ```
 
-### Private fields
+### ฟิลด์ส่วนตัว (private field)
 
-A similar thing happens with private class fields.
+ปัญหาคล้ายกันนี้เกิดขึ้นกับฟิลด์ส่วนตัวของคลาสได้ด้วย
 
-For example, `getName()` method accesses the private `#name` property and breaks after proxying:
+ตัวอย่างเช่น เมธอด `getName()` ต้องอ่านฟิลด์ส่วนตัว `#name` พอใช้พร็อกซีห่อออบเจ็กต์แล้ว การเรียกเมธอดนี้ก็ทำให้เกิดข้อผิดพลาด
 
 ```js run
 class User {
@@ -862,11 +862,11 @@ alert(user.getName()); // Error
 */!*
 ```
 
-The reason is that private fields are implemented using internal slots. JavaScript does not use `[[Get]]/[[Set]]` when accessing them.
+เหตุผลคือ JavaScript ใช้ช่องเก็บข้อมูลภายในสำหรับฟิลด์ส่วนตัว จึงเข้าถึงฟิลด์เหล่านี้โดยไม่ผ่าน `[[Get]]/[[Set]]`
 
-In the call `getName()` the value of `this` is the proxied `user`, and it doesn't have the slot with private fields.
+ตอนเรียก `user.getName()` ค่า `this` คือพร็อกซีที่ตอนนี้เก็บอยู่ใน `user` แต่ฟิลด์ส่วนตัว `#name` อยู่ในออบเจ็กต์เดิม พร็อกซีจึงไม่มีฟิลด์นี้ให้อ่าน
 
-Once again, the solution with binding the method makes it work:
+เราใช้ `bind` ผูกเมธอดไว้กับออบเจ็กต์เดิมเพื่อแก้ปัญหาได้อีกเช่นกัน
 
 ```js run
 class User {
@@ -889,13 +889,13 @@ user = new Proxy(user, {
 alert(user.getName()); // Guest
 ```
 
-That said, the solution has drawbacks, as explained previously: it exposes the original object to the method, potentially allowing it to be passed further and breaking other proxied functionality.
+อย่างไรก็ตาม วิธีนี้ยังมีข้อเสียอย่างที่กล่าวไว้ก่อนหน้านี้ เมธอดเข้าถึงออบเจ็กต์เดิมได้โดยตรง จึงอาจส่งออบเจ็กต์นั้นต่อไปที่อื่น ทำให้โค้ดส่วนอื่นข้ามการทำงานที่เรากำหนดไว้ในพร็อกซีได้
 
-### Proxy != target
+### พร็อกซีกับ `target` เป็นคนละออบเจ็กต์กัน
 
-The proxy and the original object are different objects. That's natural, right?
+ถึงพร็อกซีจะทำงานแทนออบเจ็กต์เดิมได้หลายอย่าง ทั้งคู่ก็ยังเป็นคนละออบเจ็กต์กัน
 
-So if we use the original object as a key, and then proxy it, then the proxy can't be found:
+ดังนั้นถ้าเราใช้ออบเจ็กต์เดิมเป็นคีย์ แล้วใช้พร็อกซีไปค้นหาแทน ก็จะหาไม่เจอ ลองดูตัวอย่างที่เก็บออบเจ็กต์ไว้ใน `Set`
 
 ```js run
 let allUsers = new Set();
@@ -918,33 +918,33 @@ alert(allUsers.has(user)); // false
 */!*
 ```
 
-As we can see, after proxying we can't find `user` in the set `allUsers`, because the proxy is a different object.
+หลังจากห่อออบเจ็กต์แล้ว `user` ก็อ้างถึงพร็อกซี ส่วน `allUsers` ยังเก็บออบเจ็กต์เดิมไว้ พอเรียก `allUsers.has(user)` อีกครั้ง เราจึงได้ `false`
 
-```warn header="Proxies can't intercept a strict equality test `===`"
-Proxies can intercept many operators, such as `new` (with `construct`), `in` (with `has`), `delete` (with `deleteProperty`) and so on.
+```warn header="พร็อกซีดักการเปรียบเทียบแบบเคร่งครัด (strict equality) ด้วย `===` ไม่ได้"
+พร็อกซีดักการทำงานของตัวดำเนินการได้หลายตัว เช่น ใช้ `construct` ดัก `new` ใช้ `has` ดัก `in` และใช้ `deleteProperty` ดัก `delete`
 
-But there's no way to intercept a strict equality test for objects. An object is strictly equal to itself only, and no other value.
+แต่เราไม่มีทางดักการเปรียบเทียบออบเจ็กต์ด้วย `===` ได้ ออบเจ็กต์จะเท่ากับตัวเองเท่านั้นเมื่อเปรียบเทียบด้วยวิธีนี้
 
-So all operations and built-in classes that compare objects for equality will differentiate between the object and the proxy. No transparent replacement here.
+ดังนั้นการทำงานและคลาสที่มีมาในภาษาซึ่งต้องตรวจว่าออบเจ็กต์สองตัวเป็นตัวเดียวกันหรือไม่ ย่อมแยกพร็อกซีออกจากออบเจ็กต์เดิมได้เสมอ เราจึงใช้พร็อกซีแทนกันในกรณีนี้ไม่ได้
 ```
 
-## Revocable proxies
+## พร็อกซีที่เพิกถอนสิทธิ์ได้ (revocable proxy)
 
-A *revocable* proxy is a proxy that can be disabled.
+เราสามารถ*ปิดการใช้งาน*พร็อกซีชนิดนี้ได้
 
-Let's say we have a resource, and would like to close access to it any moment.
+สมมติว่าเรามีทรัพยากรที่อยากให้โค้ดส่วนอื่นเข้าถึงได้ แต่เราต้องปิดทางเข้าถึงนั้นได้ทุกเมื่อ
 
-What we can do is to wrap it into a revocable proxy, without any traps. Such a proxy will forward operations to object, and we can disable it at any moment.
+เราใช้พร็อกซีที่เพิกถอนสิทธิ์ได้ห่อทรัพยากรนั้นไว้โดยไม่ต้องกำหนด trap พร็อกซีจะส่งต่อการทำงานทั้งหมดไปยังออบเจ็กต์ และเราจะปิดการใช้งานพร็อกซีเมื่อไรก็ได้
 
-The syntax is:
+วิธีสร้างพร็อกซีแบบนี้เขียนได้ดังนี้
 
 ```js
 let {proxy, revoke} = Proxy.revocable(target, handler)
 ```
 
-The call returns an object with the `proxy` and `revoke` function to disable it.
+เมื่อเรียก `Proxy.revocable` เราจะได้ออบเจ็กต์ที่มีทั้ง `proxy` กับฟังก์ชัน `revoke` สำหรับปิดการใช้งานพร็อกซีนั้น
 
-Here's an example:
+ลองดูตัวอย่าง
 
 ```js run
 let object = {
@@ -953,23 +953,23 @@ let object = {
 
 let {proxy, revoke} = Proxy.revocable(object, {});
 
-// pass the proxy somewhere instead of object...
+// ส่ง proxy ไปให้โค้ดส่วนอื่นใช้แทน object
 alert(proxy.data); // Valuable data
 
-// later in our code
+// เมื่อถึงเวลาที่ต้องการปิดการเข้าถึง
 revoke();
 
-// the proxy isn't working any more (revoked)
+// ตอนนี้เราเพิกถอนสิทธิ์แล้ว พร็อกซีจึงใช้งานไม่ได้อีก
 alert(proxy.data); // Error
 ```
 
-A call to `revoke()` removes all internal references to the target object from the proxy, so they are no longer connected. 
+เมื่อเราเรียก `revoke()` พร็อกซีจะล้างการอ้างอิงทั้งหมดที่มีไปยังออบเจ็กต์เดิม ทั้งสองจึงไม่มีส่วนเชื่อมถึงกันอีก
 
-Initially, `revoke` is separate from `proxy`, so that we can pass `proxy` around while leaving `revoke` in the current scope.
+ที่ `revoke` แยกออกจาก `proxy` ตั้งแต่แรกก็เพื่อให้เราส่ง `proxy` ไปให้โค้ดส่วนอื่นใช้ได้ โดยเก็บ `revoke` ไว้ในสโคป (scope) ปัจจุบัน
 
-We can also bind `revoke` method to proxy by setting `proxy.revoke = revoke`.
+ถ้าอยากให้พร็อกซีมีเมธอด `revoke` ด้วย เราก็กำหนด `proxy.revoke = revoke` ได้
 
-Another option is to create a `WeakMap` that has `proxy` as the key and the corresponding `revoke` as the value, that allows to easily find `revoke` for a proxy:
+อีกวิธีคือสร้าง `WeakMap` แล้วใช้ `proxy` เป็นคีย์และใช้ฟังก์ชัน `revoke` ของพร็อกซีตัวนั้นเป็นค่า พอต้องการปิดการใช้งานพร็อกซีตัวไหน เราก็หาฟังก์ชัน `revoke` ที่คู่กันได้ทันที
 
 ```js run
 *!*
@@ -984,51 +984,51 @@ let {proxy, revoke} = Proxy.revocable(object, {});
 
 revokes.set(proxy, revoke);
 
-// ..somewhere else in our code..
+// ในโค้ดอีกส่วนหนึ่ง
 revoke = revokes.get(proxy);
 revoke();
 
-alert(proxy.data); // Error (revoked)
+alert(proxy.data); // Error (เพิกถอนสิทธิ์แล้ว)
 ```
 
-We use `WeakMap` instead of `Map` here because it won't block garbage collection. If a proxy object becomes "unreachable" (e.g. no variable references it any more), `WeakMap` allows it to be wiped from memory together with its `revoke` that we won't need any more.
+ในตัวอย่างนี้เราเลือกใช้ `WeakMap` แทน `Map` เพราะ `WeakMap` ไม่ขัดขวางการเก็บกวาดหน่วยความจำ (garbage collection) เมื่อโค้ดเข้าถึงพร็อกซีไม่ได้อีกแล้ว เช่น ไม่มีตัวแปรใดอ้างถึงพร็อกซีอีก ระบบก็คืนหน่วยความจำที่พร็อกซีใช้ได้ พร้อมกับลบฟังก์ชัน `revoke` ที่คู่กันเมื่อไม่มีใครใช้อีก
 
-## References
+## แหล่งอ้างอิงเรื่อง Proxy และ Reflect
 
-- Specification: [Proxy](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots).
-- MDN: [Proxy](mdn:/JavaScript/Reference/Global_Objects/Proxy).
+- [ข้อกำหนดของ Proxy](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots)
+- [เอกสารเรื่อง Proxy บน MDN](mdn:/JavaScript/Reference/Global_Objects/Proxy)
 
-## Summary
+## สรุปเรื่อง Proxy และ Reflect
 
-`Proxy` is a wrapper around an object, that forwards operations on it to the object, optionally trapping some of them.
+เราใช้ `Proxy` ห่อออบเจ็กต์เพื่อส่งต่อการทำงานไปยังออบเจ็กต์นั้น โดยเลือกดักการทำงานบางอย่างได้
 
-It can wrap any kind of object, including classes and functions.
+เราห่อออบเจ็กต์ชนิดไหนก็ได้ รวมถึงคลาสและฟังก์ชัน
 
-The syntax is:
+รูปแบบการเขียนเป็นดังนี้
 
 ```js
 let proxy = new Proxy(target, {
-  /* traps */
+  /* เขียน trap ที่นี่ */
 });
 ```
 
-...Then we should use `proxy` everywhere instead of `target`. A proxy doesn't have its own properties or methods. It traps an operation if the trap is provided, otherwise forwards it to `target` object.
+จากนั้นเราควรใช้ `proxy` แทน `target` ทุกที่ พร็อกซีไม่ได้เก็บพร็อพเพอร์ตี้หรือเมธอดแยกไว้เอง ถ้าเรากำหนด trap สำหรับการทำงานใดไว้ พร็อกซีจะเรียก trap นั้น ส่วนการทำงานที่ไม่มี trap พร็อกซีจะส่งต่อไปให้ `target`
 
-We can trap:
-- Reading (`get`), writing (`set`), deleting (`deleteProperty`) a property (even a non-existing one).
-- Calling a function (`apply` trap).
-- The `new` operator (`construct` trap).
-- Many other operations (the full list is at the beginning of the article and in the [docs](mdn:/JavaScript/Reference/Global_Objects/Proxy)).
+ตัวอย่างการทำงานที่เราดักได้
+- การอ่าน (`get`) เขียน (`set`) และลบ (`deleteProperty`) พร็อพเพอร์ตี้ แม้แต่พร็อพเพอร์ตี้ที่ไม่มีอยู่
+- การเรียกฟังก์ชัน (trap `apply`)
+- การใช้ตัวดำเนินการ `new` (trap `construct`)
+- การทำงานอื่น ๆ อีกมาก ดูรายชื่อทั้งหมดได้ที่ต้นบทและใน[เอกสารเรื่อง Proxy บน MDN](mdn:/JavaScript/Reference/Global_Objects/Proxy)
 
-That allows us to create "virtual" properties and methods, implement default values, observable objects, function decorators and so much more.
+เราจึงสร้างพร็อพเพอร์ตี้และเมธอดเสมือน (virtual) กำหนดค่าเริ่มต้น สร้างออบเจ็กต์ที่แจ้งเมื่อมีการเปลี่ยนแปลง เขียน decorator สำหรับฟังก์ชัน และทำอย่างอื่นได้อีกมาก
 
-We can also wrap an object multiple times in different proxies, decorating it with various aspects of functionality.
+เรายังใช้พร็อกซีหลายตัวห่อออบเจ็กต์เดียวกันซ้อนกันได้ โดยให้แต่ละชั้นเสริมการทำงานคนละอย่าง
 
-The [Reflect](mdn:/JavaScript/Reference/Global_Objects/Reflect) API is designed to complement [Proxy](mdn:/JavaScript/Reference/Global_Objects/Proxy). For any `Proxy` trap, there's a `Reflect` call with same arguments. We should use those to forward calls to target objects.
+API ของ [Reflect](mdn:/JavaScript/Reference/Global_Objects/Reflect) ออกแบบมาให้ใช้คู่กับ [Proxy](mdn:/JavaScript/Reference/Global_Objects/Proxy) ทุก trap ของ `Proxy` มีเมธอดของ `Reflect` ที่รับอาร์กิวเมนต์ตรงกัน เราจึงควรใช้เมธอดเหล่านี้เมื่อต้องการส่งต่อการทำงานไปยังออบเจ็กต์เดิม
 
-Proxies have some limitations:
+พร็อกซีมีข้อจำกัดที่ควรจำไว้
 
-- Built-in objects have "internal slots", access to those can't be proxied. See the workaround above.
-- The same holds true for private class fields, as they are internally implemented using slots. So proxied method calls must have the target object as `this` to access them.
-- Object equality tests `===` can't be intercepted.
-- Performance: benchmarks depend on an engine, but generally accessing a property using a simplest proxy takes a few times longer. In practice that only matters for some "bottleneck" objects though.
+- ออบเจ็กต์บางชนิดที่มีมาในภาษาใช้ช่องเก็บข้อมูลภายใน พร็อกซีดักการเข้าถึงช่องเหล่านี้ไม่ได้ ดูวิธีแก้ได้จากตัวอย่าง `Map` ด้านบน
+- ฟิลด์ส่วนตัวของคลาสก็ใช้ช่องเก็บข้อมูลภายในเช่นกัน ถ้าเราเรียกเมธอดผ่านพร็อกซีแล้วต้องการให้เมธอดเข้าถึงฟิลด์ส่วนตัวของออบเจ็กต์เดิมได้ เราต้องให้ `this` เป็นออบเจ็กต์เดิม
+- เราดักการเปรียบเทียบออบเจ็กต์ด้วย `===` ไม่ได้
+- ผลทดสอบประสิทธิภาพ (performance) ขึ้นอยู่กับเอนจิน (engine) ที่ใช้ แม้จะเป็นพร็อกซีแบบพื้นฐาน การอ่านพร็อพเพอร์ตี้ผ่านพร็อกซีก็อาจใช้เวลานานกว่าการอ่านโดยตรงหลายเท่า ในทางปฏิบัติมักมีผลเฉพาะกับออบเจ็กต์ที่การเข้าถึงเป็นคอขวด (bottleneck) ของโปรแกรม

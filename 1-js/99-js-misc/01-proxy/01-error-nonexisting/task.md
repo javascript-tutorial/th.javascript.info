@@ -1,14 +1,14 @@
-# Error on reading non-existent property
+# ให้เกิดข้อผิดพลาด (error) เมื่ออ่านพร็อพเพอร์ตี้ (property) ที่ไม่มีอยู่
 
-Usually, an attempt to read a non-existent property returns `undefined`.
+ปกติถ้าเราอ่านพร็อพเพอร์ตี้ที่ไม่มีอยู่ เราจะได้ค่า `undefined`
 
-Create a proxy that throws an error for an attempt to read of a non-existent property instead.
+ลองสร้างพร็อกซี (proxy) ที่โยนข้อผิดพลาดเมื่อพยายามอ่านพร็อพเพอร์ตี้ที่ไม่มีอยู่
 
-That can help to detect programming mistakes early.
+วิธีนี้ช่วยให้เรารู้ตัวได้เร็วขึ้นเมื่อเขียนโค้ด (code) ผิด
 
-Write a function `wrap(target)` that takes an object `target` and return a proxy that adds this functionality aspect.
+ให้เขียนฟังก์ชัน (function) `wrap(target)` ที่รับออบเจ็กต์ (object) `target` แล้วคืนค่า (return) เป็นพร็อกซีที่ทำงานตามเงื่อนไขนี้
 
-That's how it should work:
+เมื่อเขียนเสร็จแล้ว โค้ดควรทำงานได้ดังตัวอย่าง
 
 ```js
 let user = {
@@ -18,7 +18,7 @@ let user = {
 function wrap(target) {
   return new Proxy(target, {
 *!*
-      /* your code */
+      /* เขียนโค้ดตรงนี้ */
 */!*
   });
 }

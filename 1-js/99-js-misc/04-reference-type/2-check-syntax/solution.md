@@ -1,6 +1,6 @@
-**Error**!
+**เกิดข้อผิดพลาด (error)**
 
-Try it:
+ลองรันโค้ด (code) นี้ดู
 
 ```js run
 let user = {
@@ -8,22 +8,22 @@ let user = {
   go: function() { alert(this.name) }
 }
 
-(user.go)() // error!
+(user.go)() // เกิดข้อผิดพลาด!
 ```
 
-The error message in most browsers does not give us much of a clue about what went wrong.
+ข้อความที่เบราว์เซอร์ (browser) แสดงเมื่อเกิดข้อผิดพลาดอาจไม่ได้บอกชัดเจนว่าเราพลาดตรงไหน
 
-**The error appears because a semicolon is missing after `user = {...}`.**
+**สาเหตุคือหลัง `user = {...}` ขาดเครื่องหมายอัฒภาค (semicolon) `;`**
 
-JavaScript does not auto-insert a semicolon before a bracket `(user.go)()`, so it reads the code like:
+JavaScript ไม่ได้เติม `;` ให้อัตโนมัติก่อนวงเล็บเปิดของ `(user.go)()` เพราะยังอ่านบรรทัดนี้ต่อจากบรรทัดก่อนหน้าได้ จึงตีความโค้ดเหมือนเราเขียนติดกันแบบนี้
 
 ```js no-beautify
 let user = { go:... }(user.go)()
 ```
 
-Then we can also see that such a joint expression is syntactically a call of the object `{ go: ... }` as a function with the argument `(user.go)`. And that also happens on the same line with `let user`, so the `user` object has not yet even been defined, hence the error.
+เมื่ออ่านเป็นนิพจน์ (expression) เดียวกัน วงเล็บชุดแรกกลายเป็นการเรียกออบเจ็กต์ (object) `{ go: ... }` อย่างฟังก์ชัน (function) โดยส่ง `user.go` เป็นอาร์กิวเมนต์ (argument) แต่ก่อนจะเรียกได้ JavaScript ต้องอ่าน `user.go` ก่อน ตอนนั้นยังอยู่ระหว่างกำหนดค่าเริ่มต้นให้ตัวแปร (variable) `user` จึงอ่าน `user` ไม่ได้และเกิด `ReferenceError`
 
-If we insert the semicolon, all is fine:
+พอเติม `;` คำสั่ง (statement) ที่ประกาศตัวแปรก็จบลงตรงนั้น บรรทัดถัดไปจึงเรียก `user.go` ได้ตามที่ตั้งใจ
 
 ```js run
 let user = {
@@ -34,4 +34,4 @@ let user = {
 (user.go)() // John
 ```
 
-Please note that parentheses around `(user.go)` do nothing here. Usually they setup the order of operations, but here the dot `.` works first anyway, so there's no effect. Only the semicolon thing matters.
+วงเล็บที่ครอบ `user.go` ไว้ไม่มีผลกับการเรียกครั้งนี้ ปกติเราใช้วงเล็บจัดลำดับการทำงาน แต่ในที่นี้จุด `.` ทำงานก่อนอยู่แล้ว เมื่อมี `;` คั่นแล้ว `(user.go)()` จึงทำงานเหมือน `user.go()`

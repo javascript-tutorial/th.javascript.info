@@ -1,13 +1,13 @@
 
-# Observable
+# ออบเจ็กต์ (object) ที่แจ้งเมื่อมีการเปลี่ยนแปลง (observable)
 
-Create a function `makeObservable(target)` that "makes the object observable" by returning a proxy.
+ให้เขียนฟังก์ชัน (function) `makeObservable(target)` ที่คืนค่า (return) เป็นพร็อกซี (proxy) เพื่อให้เราติดตามการเปลี่ยนแปลงในออบเจ็กต์ได้
 
-Here's how it should work:
+เมื่อเขียนเสร็จแล้ว โค้ด (code) ควรทำงานได้ดังตัวอย่าง
 
 ```js run
 function makeObservable(target) {
-  /* your code */
+  /* เขียนโค้ดตรงนี้ */
 }
 
 let user = {};
@@ -17,11 +17,11 @@ user.observe((key, value) => {
   alert(`SET ${key}=${value}`);
 });
 
-user.name = "John"; // alerts: SET name=John
+user.name = "John"; // แสดง SET name=John
 ```
 
-In other words, an object returned by `makeObservable` is just like the original one, but also has the method `observe(handler)` that sets `handler` function to be called on any property change.
+ออบเจ็กต์ที่ `makeObservable` คืนค่ามาควรใช้งานได้เหมือนออบเจ็กต์เดิม โดยมีเมธอด (method) `observe(handler)` เพิ่มขึ้นมาให้เราระบุฟังก์ชัน `handler` ที่ต้องการให้เรียกเมื่อมีการเขียนค่าให้พร็อพเพอร์ตี้ (property) ใดก็ตาม
 
-Whenever a property changes, `handler(key, value)` is called with the name and value of the property.
+ทุกครั้งที่มีการเขียนค่าให้พร็อพเพอร์ตี้ ให้เรียก `handler(key, value)` โดยส่งชื่อพร็อพเพอร์ตี้และค่าที่เขียนไปให้
 
-P.S. In this task, please only take care about writing to a property. Other operations can be implemented in a similar way.
+ในโจทย์นี้ให้ดูแลเฉพาะการเขียนค่าให้พร็อพเพอร์ตี้ ส่วนการทำงานอื่น ๆ ก็ใช้วิธีคล้ายกันได้

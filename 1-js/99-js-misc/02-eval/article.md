@@ -1,25 +1,25 @@
-# Eval: run a code string
+# รันโค้ด (code) ในสตริง (string) ด้วย eval
 
-The built-in `eval` function allows to execute a string of code.
+JavaScript มีฟังก์ชัน (function) ชื่อ `eval` ที่รับสตริงแล้วนำข้อความในนั้นมารันเป็นโค้ด
 
-The syntax is:
+เรียกใช้ได้แบบนี้
 
 ```js
 let result = eval(code);
 ```
 
-For example:
+ลองเก็บคำสั่ง (statement) `alert("Hello")` ไว้ในสตริง แล้วส่งให้ `eval` รัน
 
 ```js run
 let code = 'alert("Hello")';
 eval(code); // Hello
 ```
 
-A string of code may be long, contain line breaks, function declarations, variables and so on.
+สตริงที่ส่งให้ `eval` จะยาวหลายบรรทัดก็ได้ เราจะประกาศฟังก์ชันหรือตัวแปร (variable) ไว้ในนั้นก็ได้เช่นกัน
 
-The result of `eval` is the result of the last statement.
+ในสองตัวอย่างต่อไปนี้ `eval` จะคืนค่า (return) ที่ได้จากคำสั่งสุดท้าย
 
-For example:
+ตัวอย่างแรกได้ `2` จาก `1+1` ส่วนตัวอย่างที่สองเริ่มจาก `i` เท่ากับ `0` แล้ว `++i` เพิ่มค่า `i` เป็น `1` จึงได้ `1`
 ```js run
 let value = eval('1+1');
 alert(value); // 2
@@ -30,7 +30,7 @@ let value = eval('let i = 0; ++i');
 alert(value); // 1
 ```
 
-The eval'ed code is executed in the current lexical environment, so it can see outer variables:
+เมื่อเรียก `eval(...)` โดยตรง โค้ดในสตริงจะค้นหาตัวแปรได้จากสภาพแวดล้อม ณ จุดที่เรียก (lexical environment) ในตัวอย่างนี้เราเรียก `eval` ใน `f` จึงเจอ `a` ที่มีค่า `2` ใน `f` ก่อน และไม่ต้องค้นหา `a` ข้างนอกต่อ
 
 ```js run no-beautify
 let a = 1;
@@ -46,56 +46,56 @@ function f() {
 f();
 ```
 
-It can change outer variables as well:
+โค้ดในสตริงยังเปลี่ยนค่าตัวแปรที่อยู่ข้างนอกได้ด้วย
 
 ```js untrusted refresh run
 let x = 5;
 eval("x = 10");
-alert(x); // 10, value modified
+alert(x); // 10 เพราะค่า x เปลี่ยนไปแล้ว
 ```
 
-In strict mode, `eval` has its own lexical environment. So functions and variables, declared inside eval, are not visible outside:
+เมื่อใช้โหมดเข้มงวด (strict mode) `eval` จะมีสโคป (scope) ของตัวเอง เราจึงมองไม่เห็นฟังก์ชันและตัวแปรที่ประกาศใน `eval` จากข้างนอก
 
 ```js untrusted refresh run
-// reminder: 'use strict' is enabled in runnable examples by default
+// ตัวอย่างที่กดรันได้จะเปิดใช้ 'use strict' ไว้ตามค่าเริ่มต้น
 
 eval("let x = 5; function f() {}");
 
-alert(typeof x); // undefined (no such variable)
-// function f is also not visible
+alert(typeof x); // undefined (ข้างนอกไม่มีตัวแปรชื่อนี้)
+// ข้างนอกก็มองไม่เห็นฟังก์ชัน f เช่นกัน
 ```
 
-Without `use strict`, `eval` doesn't have its own lexical environment, so we would see `x` and `f` outside.
+ถ้าเราเรียก `eval` โดยตรงแบบนี้ และทั้งโค้ดที่เรียกกับโค้ดในสตริงทำงานนอกโหมดเข้มงวด เราจะเรียก `f` จากข้างนอกได้ ส่วน `x` ยังใช้ได้เฉพาะใน `eval` เพราะประกาศด้วย `let`
 
-## Using "eval"
+## เมื่อไรจึงควรใช้ eval
 
-In modern programming `eval` is used very sparingly. It's often said that "eval is evil".
+ทุกวันนี้เราแทบไม่ต้องใช้ `eval` กันแล้ว คุณอาจเคยได้ยินคนพูดเล่น ๆ ว่า “eval is evil” หรือ “`eval` ตัวร้าย”
 
-The reason is simple: long, long time ago JavaScript was a much weaker language, many things could only be done with `eval`. But that time passed a decade ago.
+สมัยที่ JavaScript ยังทำอะไรได้ไม่มาก มีหลายอย่างที่ต้องพึ่ง `eval` แต่ข้อจำกัดเหล่านั้นหมดไปนานแล้ว
 
-Right now, there's almost no reason to use `eval`. If someone is using it, there's a good chance they can replace it with a modern language construct or a [JavaScript Module](info:modules).
+ถ้าเจอโค้ดที่ใช้ `eval` ลองดูว่าใช้ความสามารถที่ JavaScript มีในปัจจุบันหรือใช้[โมดูล (module) ของ JavaScript](info:modules) แทนได้ไหม ส่วนใหญ่แล้วทำได้
 
-Please note that its ability to access outer variables has side-effects.
+การที่ `eval` มองเห็นตัวแปรข้างนอกยังส่งผลต่อการย่อขนาดโค้ดด้วย
 
-Code minifiers (tools used before JS gets to production, to compress it) rename local variables into shorter ones (like `a`, `b` etc) to make the code smaller. That's usually safe, but not if `eval` is used, as local variables may be accessed from eval'ed code string. So minifiers don't do that renaming for all variables potentially visible from `eval`. That negatively affects code compression ratio.
+ก่อนนำโค้ดไปใช้งานจริง เรามักใช้เครื่องมือย่อขนาดโค้ด (minifier) เปลี่ยนชื่อตัวแปรภายใน (local variable) ให้สั้นลง เช่น `a` หรือ `b` ปกติทำแบบนี้ได้โดยไม่กระทบการทำงาน แต่ถ้าสตริงที่ส่งให้ `eval` ยังอ้างถึงชื่อเดิมอยู่ โค้ดก็อาจทำงานผิดไป เครื่องมือจึงมักเลี่ยงการเปลี่ยนชื่อตัวแปรที่ `eval` อาจมองเห็น ทำให้ย่อโค้ดได้น้อยลง
 
-Using outer local variables inside `eval` is also considered a bad programming practice, as it makes maintaining the code more difficult.
+เราจึงควรเลี่ยงการเขียนโค้ดในสตริงให้พึ่งพาตัวแปรภายในของผู้เรียก เพราะจะตามได้ยากว่าโค้ดใช้ตัวแปรไหนบ้าง ทำให้แก้ไขและดูแลโค้ดยากขึ้น
 
-There are two ways how to be totally safe from such problems.
+ถ้าจำเป็นต้องรันโค้ดจากสตริงที่เราเชื่อถือได้ มีสองวิธีที่จะเลี่ยงการพึ่งพาตัวแปรภายในของผู้เรียก
 
-**If eval'ed code doesn't use outer variables, please call `eval` as `window.eval(...)`:**
+**ถ้าโค้ดในสตริงไม่ต้องใช้ตัวแปรภายในของผู้เรียก ให้เรียก `window.eval(...)`**
 
-This way the code is executed in the global scope:
+ในเบราว์เซอร์ (browser) การเรียกแบบนี้จะรันโค้ดในสโคปส่วนกลาง (global scope) ดังนั้น `alert` จะแสดงค่า `x` จากข้างนอกวงเล็บปีกกา
 
 ```js untrusted refresh run
 let x = 1;
 {
   let x = 5;
-  window.eval('alert(x)'); // 1 (global variable)
+  window.eval('alert(x)'); // 1 (ค่าของตัวแปรส่วนกลาง)
 }
 ```
 
-**If eval'ed code needs local variables, change `eval` to `new Function` and pass them as arguments:**
+**ถ้าโค้ดต้องใช้ค่าของตัวแปรภายใน ให้ใช้ `new Function` แล้วส่งค่านั้นเป็นอาร์กิวเมนต์ (argument)**
 
 ```js run
 let f = new Function('a', 'alert(a)');
@@ -103,12 +103,12 @@ let f = new Function('a', 'alert(a)');
 f(5); // 5
 ```
 
-The `new Function` construct is explained in the chapter <info:new-function>. It creates a function from a string, also in the global scope. So it can't see local variables. But it's so much clearer to pass them explicitly as arguments, like in the example above.
+อย่างที่อธิบายไว้ในบท <info:new-function> ฟังก์ชันที่สร้างจากสตริงด้วย `new Function` อยู่ในสโคปส่วนกลางเช่นกัน จึงมองไม่เห็นตัวแปรภายในของผู้เรียก พอเราส่งค่าให้โดยตรงอย่าง `f(5)` ก็เห็นชัดว่า `a` ได้ค่ามาจากไหน
 
-## Summary
+## สรุปเรื่อง eval
 
-A call to `eval(code)` runs the string of code and returns the result of the last statement.
-- Rarely used in modern JavaScript, as there's usually no need.
-- Can access outer local variables. That's considered bad practice.
-- Instead, to `eval` the code in the global scope, use `window.eval(code)`.
-- Or, if your code needs some data from the outer scope, use `new Function` and pass it as arguments.
+เมื่อเรียก `eval(code)` JavaScript จะรันโค้ดในสตริงแล้วคืนผลที่ได้ ในตัวอย่างคำนวณข้างต้น ผลนั้นก็คือค่าจากคำสั่งสุดท้าย
+- ทุกวันนี้เราแทบไม่มีเหตุให้ต้องใช้ `eval`
+- ถ้าเรียก `eval` โดยตรง โค้ดในสตริงจะเข้าถึงตัวแปรภายในของผู้เรียกได้ ซึ่งทำให้ดูแลโค้ดยากขึ้น
+- ถ้าต้องการรันโค้ดในสโคปส่วนกลางของหน้าเว็บ ให้ใช้ `window.eval(code)`
+- ถ้าต้องใช้ข้อมูลจากสโคปภายนอก ให้ใช้ `new Function` แล้วส่งข้อมูลเข้าไปเป็นอาร์กิวเมนต์
