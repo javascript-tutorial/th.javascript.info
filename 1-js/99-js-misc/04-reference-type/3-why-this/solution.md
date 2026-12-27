@@ -1,22 +1,22 @@
 
-Here's the explanations.
+ลองไล่ดูทีละบรรทัดว่า `this` ได้ค่ามาจากไหน
 
-1. That's a regular object method call.
+1. `obj.go()` เรียกเมธอด (method) ของออบเจ็กต์ (object) `obj` โดยตรง `this` จึงเป็น `obj` และ `alert` แสดง `[object Object]`
 
-2. The same, parentheses do not change the order of operations here, the dot is first anyway.
+2. `(obj.go)()` ให้ผลเหมือนข้อแรก วงเล็บที่ครอบ `obj.go` ไม่ได้เปลี่ยนลำดับการทำงาน เพราะจุด `.` ทำงานก่อนอยู่แล้ว
 
-3. Here we have a more complex call `(expression)()`. The call works as if it were split into two lines:
+3. `(method = obj.go)()` เรียกค่าที่ได้จากนิพจน์ (expression) กำหนดค่า สมมติว่าเราประกาศตัวแปร (variable) `f` ไว้แทน `method` แล้วแยกขั้นตอนออกเป็นสองบรรทัด
 
     ```js no-beautify
-    f = obj.go; // calculate the expression
-    f();        // call what we have
+    f = obj.go; // หาค่าของนิพจน์
+    f();        // เรียกฟังก์ชันที่ได้
     ```
 
-    Here `f()` is executed as a function, without `this`.
+    `f()` เรียกฟังก์ชัน (function) โดยไม่ได้เรียกผ่าน `obj` ในโหมดเข้มงวด (strict mode) ที่โจทย์นี้ใช้ `this` จึงเป็น `undefined`
 
-4. The similar thing as `(3)`, to the left of the parentheses `()` we have an expression.
+4. เช่นเดียวกับ `(3)` ทางซ้ายของ `()` เป็นนิพจน์ คราวนี้ `obj.go || obj.stop` ได้ค่าเป็นฟังก์ชัน `obj.go` เพราะฟังก์ชันถือเป็นจริงเมื่อใช้เป็นเงื่อนไข พอเรียกฟังก์ชันที่ได้ `this` จึงเป็น `undefined` เช่นกัน
 
-To explain the behavior of `(3)` and `(4)` we need to recall that property accessors (dot or square brackets) return a value of the Reference Type.  
+เหตุผลที่ `(3)` และ `(4)` ต่างจากสองข้อแรกอยู่ที่การเข้าถึงพร็อพเพอร์ตี้ (property) ผ่านจุดหรือวงเล็บเหลี่ยม ขั้นนี้ให้ค่าชนิด Reference Type ซึ่งยังบอกได้ว่าเรากำลังอ่านพร็อพเพอร์ตี้จากออบเจ็กต์ไหน
 
-Any operation on it except a method call (like assignment `=` or `||`) turns it into an ordinary value, which does not carry the information allowing to set `this`.
+ถ้าเรียกเมธอดต่อทันที JavaScript จะใช้ข้อมูลนั้นกำหนดค่า `this` ได้ แต่ตัวดำเนินการ (operator) อย่าง `=` และ `||` ในสองข้อนี้ให้เพียงค่าของพร็อพเพอร์ตี้ ข้อมูลที่บอกว่าต้องใช้ `obj` เป็น `this` จึงหายไป
 

@@ -1,15 +1,15 @@
 
-# Reference Type
+# Reference Type กับค่า this
 
-```warn header="In-depth language feature"
-This article covers an advanced topic, to understand certain edge-cases better.
+```warn header="เจาะลึกกลไกของภาษา"
+บทนี้พาไปดูว่า JavaScript ทำงานอย่างไรในบางกรณีที่ผลลัพธ์อาจดูแปลกไปจากที่เราคาด
 
-It's not important. Many experienced developers live fine without knowing it. Read on if you want to know how things work under the hood.
+คุณข้ามบทนี้ได้ แม้แต่นักพัฒนาที่มีประสบการณ์หลายคนก็เขียน JavaScript ได้โดยไม่ต้องรู้รายละเอียดเหล่านี้ แต่ถ้าอยากรู้ว่าเบื้องหลังเกิดอะไรขึ้น ลองอ่านต่อดู
 ```
 
-A dynamically evaluated method call can lose `this`.
+ถ้าเราใช้นิพจน์ (expression) เลือกเมธอด (method) ที่จะเรียก ค่า `this` อาจหายไป
 
-For instance:
+ลองเปรียบเทียบการเรียก `hi` สองครั้งนี้
 
 ```js run
 let user = {
@@ -18,42 +18,42 @@ let user = {
   bye() { alert("Bye"); }
 };
 
-user.hi(); // works
+user.hi(); // แสดง John
 
-// now let's call user.hi or user.bye depending on the name
+// คราวนี้ให้เลือกว่าจะเรียก user.hi หรือ user.bye ตามชื่อ
 *!*
-(user.name == "John" ? user.hi : user.bye)(); // Error!
+(user.name == "John" ? user.hi : user.bye)(); // เกิดข้อผิดพลาด!
 */!*
 ```
 
-On the last line there is a conditional operator that chooses either `user.hi` or `user.bye`. In this case the result is `user.hi`.
+บรรทัดสุดท้ายใช้ตัวดำเนินการแบบมีเงื่อนไข (conditional operator) `? :` เลือกระหว่าง `user.hi` กับ `user.bye` ในที่นี้ `user.name` เป็น `"John"` จึงเลือก `user.hi`
 
-Then the method is immediately called with parentheses `()`. But it doesn't work correctly!
+เราใส่วงเล็บ `()` ต่อท้ายเพื่อเรียกเมธอดที่เลือกทันที แต่คราวนี้กลับเกิดข้อผิดพลาด (error)
 
-As you can see, the call results in an error, because the value of `"this"` inside the call becomes `undefined`.
+สาเหตุคือในโหมดเข้มงวด (strict mode) ที่ตัวอย่างนี้ใช้ `this` ในการเรียกครั้งหลังมีค่าเป็น `undefined` เราจึงอ่าน `this.name` ไม่ได้
 
-This works (object dot method):
+ถ้าเรียกเมธอดผ่านจุดที่ต่อท้ายออบเจ็กต์ (object) โดยตรง แบบนี้ใช้ได้
 ```js
 user.hi();
 ```
 
-This doesn't (evaluated method):
+แต่ถ้าเรียกผลที่ได้จากการเลือกเมธอดแบบนี้ จะเกิดข้อผิดพลาด
 ```js
-(user.name == "John" ? user.hi : user.bye)(); // Error!
+(user.name == "John" ? user.hi : user.bye)(); // เกิดข้อผิดพลาด!
 ```
 
-Why? If we want to understand why it happens, let's get under the hood of how `obj.method()` call works.
+ทั้งสองแบบเลือก `hi` เหมือนกัน แล้วทำไม `this` ถึงต่างกัน? มาดูกันว่า JavaScript ทำอะไรบ้างเมื่อเราเขียน `obj.method()`
 
-## Reference type explained
+## Reference Type ทำงานอย่างไร
 
-Looking closely, we may notice two operations in `obj.method()` statement:
+ถ้าลองแยกคำสั่ง (statement) `obj.method()` ออกเป็นขั้น ๆ จะเห็นการทำงานสองอย่าง
 
-1. First, the dot `'.'` retrieves the property `obj.method`.
-2. Then parentheses `()` execute it.
+1. จุด `.` ใช้เข้าถึงพร็อพเพอร์ตี้ (property) ชื่อ `method` ของ `obj`
+2. วงเล็บ `()` ใช้เรียกเมธอดนั้น
 
-So, how does the information about `this` get passed from the first part to the second one?
+แล้วขั้นที่สองรู้ได้อย่างไรว่าต้องใช้ `obj` เป็น `this`?
 
-If we put these operations on separate lines, then `this` will be lost for sure:
+ลองแยกสองขั้นนี้ออกจากกัน โดยเก็บเมธอดไว้ในตัวแปร (variable) ก่อนแล้วค่อยเรียก เราจะเห็นว่า `this` หายไปอีกแล้ว
 
 ```js run
 let user = {
@@ -62,47 +62,47 @@ let user = {
 };
 
 *!*
-// split getting and calling the method in two lines
+// แยกบรรทัดที่อ่านเมธอดออกจากบรรทัดที่เรียก
 let hi = user.hi;
-hi(); // Error, because this is undefined
+hi(); // เกิดข้อผิดพลาดเพราะ this เป็น undefined
 */!*
 ```
 
-Here `hi = user.hi` puts the function into the variable, and then on the last line it is completely standalone, and so there's no `this`.
+ในบรรทัด `let hi = user.hi` ตัวแปร `hi` เก็บไว้แค่ฟังก์ชัน (function) พอเรียก `hi()` ในบรรทัดสุดท้าย เราจึงเรียกฟังก์ชันเดี่ยว ๆ โดยไม่มี `user` เป็น `this`
 
-**To make `user.hi()` calls work, JavaScript uses a trick -- the dot `'.'` returns not a function, but a value of the special [Reference Type](https://tc39.github.io/ecma262/#sec-reference-specification-type).**
+**ที่ `user.hi()` ใช้ `user` เป็น `this` ได้ ก็เพราะเมื่อเราเข้าถึงพร็อพเพอร์ตี้ด้วยจุด `.` JavaScript จะเก็บข้อมูลการอ้างอิงไว้ในรูปของค่าชนิดพิเศษที่เรียกว่า [Reference Type](https://tc39.github.io/ecma262/#sec-reference-specification-type)**
 
-The Reference Type is a "specification type". We can't explicitly use it, but it is used internally by the language.
+Reference Type เป็นชนิดข้อมูลที่ข้อกำหนดของภาษาใช้บรรยายการทำงานภายใน เราใช้ค่าชนิดนี้โดยตรงในโค้ด (code) JavaScript ไม่ได้
 
-The value of Reference Type is a three-value combination `(base, name, strict)`, where:
+สำหรับตัวอย่างนี้ เราเขียนข้อมูลสำคัญสามอย่างในค่าชนิด Reference Type แบบย่อได้เป็น `(base, name, strict)`
 
-- `base` is the object.
-- `name` is the property name.
-- `strict` is true if `use strict` is in effect.
+- `base` คือออบเจ็กต์ที่เราเข้าถึง
+- `name` คือชื่อพร็อพเพอร์ตี้
+- `strict` มีค่าเป็น `true` เมื่อโค้ดทำงานในโหมดเข้มงวด เช่น เมื่อใช้ `use strict`
 
-The result of a property access `user.hi` is not a function, but a value of Reference Type. For `user.hi` in strict mode it is:
+ดังนั้น เมื่อเข้าถึง `user.hi` ในโหมดเข้มงวด ขั้นแรก JavaScript จะได้ข้อมูลการอ้างอิงที่เขียนย่อได้แบบนี้
 
 ```js
-// Reference Type value
+// ค่าชนิด Reference Type
 (user, "hi", true)
 ```
 
-When parentheses `()` are called on the Reference Type, they receive the full information about the object and its method, and can set the right `this` (`user` in this case).
+เมื่อมี `()` เรียกเมธอดต่อทันที JavaScript จึงรู้ทั้งว่าจะเรียกเมธอดไหนและต้องใช้ออบเจ็กต์ไหนเป็น `this` ในที่นี้ก็คือ `user`
 
-Reference type is a special "intermediary" internal type, with the purpose to pass information from dot `.` to calling parentheses `()`.
+พูดอีกอย่างก็คือ Reference Type ทำหน้าที่ส่งต่อข้อมูลจากจุด `.` ไปยังวงเล็บ `()` ที่ใช้เรียกเมธอด
 
-Any other operation like assignment `hi = user.hi` discards the reference type as a whole, takes the value of `user.hi` (a function) and passes it on. So any further operation "loses" `this`.
+แต่เมื่อเรากำหนดค่าแบบ `hi = user.hi` JavaScript จะอ่านค่าของพร็อพเพอร์ตี้แล้วเก็บเฉพาะค่านั้นไว้ใน `hi` ซึ่งในที่นี้คือฟังก์ชัน ส่วนข้อมูลที่บอกว่าฟังก์ชันมาจาก `user` จะหายไป การเลือกด้วย `? :` ในตัวอย่างแรกก็ให้เพียงค่าของฟังก์ชันเช่นกัน
 
-So, as the result, the value of `this` is only passed the right way if the function is called directly using a dot `obj.method()` or square brackets `obj['method']()` syntax (they do the same here). There are various ways to solve this problem such as [func.bind()](/bind#-2-bind).
+ถ้าต้องการให้ `this` เป็น `obj` ในตัวอย่างนี้ เราเรียกเมธอดได้โดยตรงทั้งแบบใช้จุด `obj.method()` และแบบใช้วงเล็บเหลี่ยม `obj['method']()` ถ้าต้องแยกฟังก์ชันออกมาเรียกทีหลัง ก็มีวิธีรักษาค่า `this` ไว้หลายวิธี เช่น ใช้ [func.bind()](/bind#-2-bind)
 
-## Summary
+## สรุปเรื่อง Reference Type
 
-Reference Type is an internal type of the language.
+Reference Type เป็นชนิดข้อมูลที่ JavaScript ใช้ภายใน
 
-Reading a property, such as with dot `.` in `obj.method()` returns not exactly the property value, but a special "reference type" value that stores both the property value and the object it was taken from.
+เมื่อเข้าถึงพร็อพเพอร์ตี้ เช่น ใช้จุด `.` ใน `obj.method()` JavaScript จะได้ข้อมูลการอ้างอิงที่บอกว่าเรากำลังอ่านพร็อพเพอร์ตี้ใดจากออบเจ็กต์ไหน
 
-That's for the subsequent method call `()` to get the object and set `this` to it.
+ถ้าเรียกเมธอดต่อด้วย `()` ทันที JavaScript ก็จะใช้ออบเจ็กต์นั้นเป็น `this` ได้
 
-For all other operations, the reference type automatically becomes the property value (a function in our case).
+แต่ถ้านำค่าของพร็อพเพอร์ตี้ไปเก็บในตัวแปรหรือเลือกด้วย `? :` เราจะได้แค่ค่าของพร็อพเพอร์ตี้ ซึ่งในที่นี้คือฟังก์ชัน
 
-The whole mechanics is hidden from our eyes. It only matters in subtle cases, such as when a method is obtained dynamically from the object, using an expression.
+ปกติเรามองไม่เห็นกลไกนี้ จะสังเกตได้ก็ในบางกรณี เช่น เมื่อใช้นิพจน์เลือกเมธอดจากออบเจ็กต์แล้วเรียกผลที่ได้อย่างในตัวอย่างแรก

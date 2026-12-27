@@ -2,11 +2,11 @@ importance: 3
 
 ---
 
-# Explain the value of "this"
+# อธิบายค่าของ this
 
-In the code below we intend to call `obj.go()` method 4 times in a row.
+โค้ด (code) ต่อไปนี้ตั้งใจจะเรียกเมธอด (method) `obj.go()` สี่ครั้งติดกัน
 
-But calls `(1)` and `(2)` works differently from `(3)` and `(4)`. Why?
+ทำไมการเรียกแบบ `(1)` และ `(2)` จึงแสดงค่า `this` ต่างจากแบบ `(3)` และ `(4)`?
 
 ```js run no-beautify
 let obj, method;

@@ -1,158 +1,158 @@
 
-# WeakRef and FinalizationRegistry
+# WeakRef และ FinalizationRegistry
 
-```warn header="\"Hidden\" features of the language"
-This article covers a very narrowly focused topic, that most developers extremely rarely encounter in practice (and may not even be aware of its existence).  
+```warn header="ความสามารถที่ \"ซ่อนอยู่\" ใน JavaScript"
+หัวข้อนี้ค่อนข้างเฉพาะทาง นักพัฒนาส่วนใหญ่แทบไม่มีโอกาสได้ใช้ และบางคนอาจไม่เคยรู้ด้วยซ้ำว่า JavaScript ทำแบบนี้ได้
 
-We recommend skipping this chapter if you have just started learning JavaScript.
+ถ้าเพิ่งเริ่มเรียน JavaScript แนะนำให้ข้ามบทนี้ไปก่อน
 ```
 
-Recalling the basic concept of the *reachability principle* from the <info:garbage-collection> chapter,
-we can note that the JavaScript engine is guaranteed to keep values in memory that are accessible or in use.
+ลองนึกถึงหลัก *การเข้าถึงได้ (reachability)* จากบท <info:garbage-collection>
+ตราบใดที่โปรแกรมยังเข้าถึงค่าหนึ่งได้หรือยังใช้ค่านั้นอยู่ JavaScript engine จะเก็บค่านั้นไว้ในหน่วยความจำ (memory) เสมอ
 
-For example:
+ลองดูตัวอย่างที่ตัวแปร (variable) `user` อ้างอิงออบเจ็กต์ (object) ด้วยวิธีปกติ เราเรียกการอ้างอิงแบบนี้ว่า *การอ้างอิงแบบแข็ง (strong reference)*
 
 
 ```js
-//  the user variable holds a strong reference to the object
+// user อ้างอิงออบเจ็กต์นี้แบบแข็ง
 let user = { name: "John" };
 
-// let's overwrite the value of the user variable
+// เขียนค่าใหม่ทับ user
 user = null;
 
-// the reference is lost and the object will be deleted from memory
+// ตอนนี้ไม่มีการอ้างอิงไปยังออบเจ็กต์เดิมแล้ว ระบบจึงลบออบเจ็กต์นั้นออกจากหน่วยความจำได้
 
 ```
 
-Or a similar, but slightly more complicated code with two strong references:
+แล้วถ้ามีตัวแปรสองตัวอ้างอิงออบเจ็กต์เดียวกันแบบแข็งล่ะ?
 
 ```js
-//  the user variable holds a strong reference to the object
+// user อ้างอิงออบเจ็กต์นี้แบบแข็ง
 let user = { name: "John" };
 
-// copied the strong reference to the object into the admin variable
+// คัดลอกการอ้างอิงแบบแข็งจาก user ไปเก็บไว้ใน admin
 *!*
 let admin = user;
 */!*
 
-// let's overwrite the value of the user variable
+// เขียนค่าใหม่ทับ user
 user = null;
 
-// the object is still reachable through the admin variable
+// เรายังเข้าถึงออบเจ็กต์เดิมผ่าน admin ได้
 ```
-The object `{ name: "John" }` would only be deleted from memory if there were no strong references to it (if we also overwrote the value of the `admin` variable).  
+ระบบจะลบออบเจ็กต์ `{ name: "John" }` ออกจากหน่วยความจำได้ก็ต่อเมื่อไม่มีการอ้างอิงแบบแข็งเหลืออยู่ ในตัวอย่างนี้เราต้องเขียนค่าใหม่ทับ `admin` ด้วย
 
-In JavaScript, there is a concept called `WeakRef`, which behaves slightly differently in this case.
+JavaScript ยังมี `WeakRef` ซึ่งทำให้ผลลัพธ์ในกรณีนี้ต่างออกไป
 
 
-````smart header="Terms: \"Strong reference\", \"Weak reference\""
-**Strong reference** - is a reference to an object or value, that prevents them from being deleted by the garbage collector. Thereby, keeping the object or value in memory, to which it points.  
+````smart header="การอ้างอิงแบบแข็งกับการอ้างอิงแบบอ่อน (weak reference)"
+**การอ้างอิงแบบแข็ง** ทำให้ระบบเก็บกวาดหน่วยความจำ (garbage collector) ลบออบเจ็กต์หรือค่าที่เราอ้างอิงอยู่ไม่ได้
 
-This means, that the object or value remains in memory and is not collected by the garbage collector as long, as there are active strong references to it.  
+ตราบใดที่โปรแกรมยังเข้าถึงออบเจ็กต์หรือค่านั้นผ่านการอ้างอิงแบบแข็งได้แม้เพียงทางเดียว ระบบก็ต้องเก็บออบเจ็กต์หรือค่านั้นไว้ในหน่วยความจำ
 
-In JavaScript, ordinary references to objects are strong references. For example:
+ปกติแล้วการอ้างอิงออบเจ็กต์ใน JavaScript เป็นการอ้างอิงแบบแข็ง อย่างเช่นในตัวอย่างนี้
 
 ```js
-// the user variable holds a strong reference to this object
+// user อ้างอิงออบเจ็กต์นี้แบบแข็ง
 let user = { name: "John" };
 ```
-**Weak reference** - is a reference to an object or value, that does *not* prevent them from being deleted by the garbage collector.
-An object or value can be deleted by the garbage collector if, the only remaining references to them are weak references.
+**การอ้างอิงแบบอ่อน** *ไม่บังคับ* ให้ระบบเก็บกวาดหน่วยความจำเก็บออบเจ็กต์หรือค่านั้นไว้
+ถ้าเหลือแต่การอ้างอิงแบบอ่อน ระบบก็ลบออบเจ็กต์หรือค่านั้นได้
 ````
 
 ## WeakRef
 
 
-````warn header="Note of caution"
-Before we dive into it, it is worth noting that the correct use of the structures discussed in this article requires very careful thought, and they are best avoided if possible. 
+````warn header="ข้อควรระวัง"
+ก่อนใช้ `WeakRef` และ `FinalizationRegistry` เราต้องคิดให้รอบคอบว่าจะใช้อย่างไรจึงจะถูกต้อง ถ้าเลี่ยงได้ก็ควรเลี่ยง
 ````
 
-`WeakRef` - is an object, that contains a weak reference to another object, called `target` or `referent`. 
+`WeakRef` เป็นออบเจ็กต์ที่เก็บการอ้างอิงแบบอ่อนไปยังอีกออบเจ็กต์หนึ่ง เราเรียกออบเจ็กต์ที่ถูกอ้างอิงว่าออบเจ็กต์เป้าหมาย (`target` หรือ `referent`)
 
-The peculiarity of `WeakRef` is that it does not prevent the garbage collector from deleting its referent-object. In other words, a `WeakRef` object does not keep the `referent` object alive.  
+จุดสำคัญคือ แม้เราจะยังเก็บ `WeakRef` ไว้ ระบบเก็บกวาดหน่วยความจำก็ลบออบเจ็กต์เป้าหมายได้ การมี `WeakRef` อยู่เพียงอย่างเดียวจึงไม่ทำให้เป้าหมายต้องอยู่ในหน่วยความจำต่อไป
 
-Now let's take the `user` variable as the "referent" and create a weak reference from it to the `admin` variable.
-To create a weak reference, you need to use the `WeakRef` constructor, passing in the target object (the object you want a weak reference to).
+คราวนี้ลองให้ `admin` อ้างอิงแบบอ่อนไปยังออบเจ็กต์เดียวกับที่ `user` อ้างอิงอยู่
+วิธีสร้างการอ้างอิงแบบอ่อนคือเรียกคอนสตรักเตอร์ (constructor) `WeakRef` แล้วส่งออบเจ็กต์เป้าหมายเข้าไป
 
-In our case — this is the `user` variable:
+ในที่นี้เราจึงส่ง `user` ให้ `new WeakRef` แล้วเก็บผลลัพธ์ไว้ใน `admin`
 
 
 ```js
-//  the user variable holds a strong reference to the object
+// user อ้างอิงออบเจ็กต์นี้แบบแข็ง
 let user = { name: "John" };
 
-//  the admin variable holds a weak reference to the object
+// admin เก็บ WeakRef ที่อ้างอิงออบเจ็กต์เดียวกันแบบอ่อน
 *!*
 let admin = new WeakRef(user);
 */!*
 
 ```
 
-The diagram below depicts two types of references: a strong reference using the `user` variable and a weak reference using the `admin` variable:
+ในภาพ เส้นทึบแทนการอ้างอิงแบบแข็งจาก `user` ส่วนเส้นประแทนการอ้างอิงแบบอ่อนผ่าน `WeakRef` ใน `admin`
 
-![](weakref-finalizationregistry-01.svg)  
+![|alt="ทั้งเส้นทึบจาก user และเส้นประจาก admin ชี้ไปยังออบเจ็กต์ John ตัวเดียวกัน"](weakref-finalizationregistry-01.svg)
 
-Then, at some point, we stop using the `user` variable - it gets overwritten, goes out of scope, etc., while keeping the `WeakRef` instance in the `admin` variable:
+สมมติว่าต่อมาเราเลิกใช้ `user` เช่น ตัวแปรนี้อยู่นอกสโคป (scope) ไปแล้ว หรือเราเขียนค่าใหม่ทับตามตัวอย่างด้านล่าง แต่ `admin` ยังเก็บอินสแตนซ์ (instance) ของ `WeakRef` ไว้
 
 ```js
-// let's overwrite the value of the user variable
+// เขียนค่าใหม่ทับ user
 user = null;
 ```
 
-A weak reference to an object is not enough to keep it "alive". When the only remaining references to a referent-object are weak references, the garbage collector is free to destroy this object and use its memory for something else.
+เมื่อเหลือแต่การอ้างอิงแบบอ่อน ระบบเก็บกวาดหน่วยความจำจะลบออบเจ็กต์เป้าหมายแล้วนำพื้นที่นั้นไปใช้ทำอย่างอื่นได้
 
-However, until the object is actually destroyed, the weak reference may return it, even if there are no more strong references to this object.
-That is, our object becomes a kind of "[Schrödinger's cat](https://en.wikipedia.org/wiki/Schr%C3%B6dinger%27s_cat)" – we cannot know for sure whether it's "alive" or "dead":
+ถึงจะไม่มีการอ้างอิงแบบแข็งเหลืออยู่ เราก็ยังอาจได้ออบเจ็กต์กลับมาผ่านการอ้างอิงแบบอ่อน ตราบใดที่ระบบยังไม่ได้ลบออบเจ็กต์นั้น
+ออบเจ็กต์นี้จึงคล้ายกับ[แมวของชเรอดิงเงอร์](https://en.wikipedia.org/wiki/Schr%C3%B6dinger%27s_cat) ตรงที่เรายังบอกไม่ได้แน่ชัดว่า “อยู่” หรือ “หายไปแล้ว”
 
-![](weakref-finalizationregistry-02.svg)
+![|alt="เหลือเพียงเส้นประจาก admin ส่วนเครื่องหมายคำถามเหนือออบเจ็กต์ John บอกว่าเราไม่รู้ว่าออบเจ็กต์ยังอยู่หรือไม่"](weakref-finalizationregistry-02.svg)
 
-At this point, to get the object from the `WeakRef` instance, we will use its `deref()` method.  
+ถ้าอยากได้ออบเจ็กต์เป้าหมายกลับมา ให้เรียกเมธอด (method) `deref()` ของ `WeakRef`
 
-The `deref()` method returns the referent-object that the `WeakRef` points to, if the object is still in memory. If the object has been deleted by the garbage collector, then the `deref()` method will return `undefined`:
+ถ้าออบเจ็กต์ยังอยู่ในหน่วยความจำ `deref()` จะคืนค่า (return) เป็นออบเจ็กต์นั้น แต่ถ้าระบบลบไปแล้ว `deref()` จะคืนค่า `undefined`
 
 
 ```js
 let ref = admin.deref();
 
 if (ref) {
-  // the object is still accessible: we can perform any manipulations with it
+  // ยังเข้าถึงออบเจ็กต์ได้ เราจึงนำไปใช้งานต่อได้ตามต้องการ
 } else {
-  // the object has been collected by the garbage collector
+  // ระบบเก็บกวาดหน่วยความจำลบออบเจ็กต์ไปแล้ว
 }
 ```
 
-## WeakRef use cases
+## เราใช้ WeakRef ทำอะไรได้บ้าง?
 
-`WeakRef` is typically used to create caches or [associative arrays](https://en.wikipedia.org/wiki/Associative_array) that store resource-intensive objects.
-This allows one to avoid preventing these objects from being collected by the garbage collector solely based on their presence in the cache or associative array.  
+เรามักใช้ `WeakRef` เมื่อสร้างแคช (cache) หรือ[อาร์เรย์แบบจับคู่ (associative array)](https://en.wikipedia.org/wiki/Associative_array) สำหรับเก็บออบเจ็กต์ที่ใช้ทรัพยากรมาก
+วิธีนี้ช่วยให้ระบบเก็บกวาดหน่วยความจำลบออบเจ็กต์ที่เลิกใช้แล้วได้ แม้จะยังมีรายการของออบเจ็กต์นั้นอยู่ในแคชหรืออาร์เรย์
 
-One of the primary examples - is a situation when we have numerous binary image objects (for instance, represented as `ArrayBuffer` or `Blob`), and we want to associate a name or path with each image.
-Existing data structures are not quite suitable for these purposes:
+ลองนึกว่าเรามีรูปภาพจำนวนมาก แต่ละภาพเก็บเป็นข้อมูลไบนารี (binary data) ในออบเจ็กต์อย่าง `ArrayBuffer` หรือ `Blob` เราอยากจับคู่แต่ละภาพกับชื่อหรือพาธ (path) ของไฟล์ (file) เพื่อให้ค้นหาภาพจากชื่อได้
+ถ้าใช้โครงสร้างข้อมูล (data structure) ที่เรารู้จักมาแล้วโดยตรง จะมีข้อจำกัดดังนี้
 
-- Using `Map` to create associations between names and images, or vice versa, will keep the image objects in memory since they are present in the `Map` as keys or values.
-- `WeakMap` is ineligible for this goal either: because the objects represented as `WeakMap` keys use weak references, and are not protected from deletion by the garbage collector.
+- ถ้าใช้ `Map` จับคู่ชื่อกับออบเจ็กต์รูปภาพ ไม่ว่าจะใช้รูปภาพเป็นคีย์ (key) หรือเป็นค่า (value) ตราบใดที่ยังเก็บรูปภาพไว้ใน `Map` ที่เราใช้อยู่ รูปภาพก็จะอยู่ในหน่วยความจำด้วย
+- `WeakMap` อ้างอิงแบบอ่อนเฉพาะฝั่งคีย์ ถ้าใช้ออบเจ็กต์รูปภาพเป็นคีย์ ระบบก็ลบรูปภาพนั้นได้ แต่เราจะใช้ชื่อภาพเป็นคีย์เพื่อค้นหารูปภาพไม่ได้
 
-But, in this situation, we need a data structure that would use weak references in its values.
+สิ่งที่เราต้องการคือโครงสร้างข้อมูลที่อ้างอิงแบบอ่อนทางฝั่ง *ค่า*
 
-For this purpose, we can use a `Map` collection, whose values are `WeakRef` instances referring to the large objects we need.
-Consequently, we will not keep these large and unnecessary objects in memory longer than they should be.  
+เราจึงใช้ `Map` แล้วเก็บ `WeakRef` ที่อ้างอิงไปยังออบเจ็กต์รูปภาพขนาดใหญ่ไว้เป็นค่าของแต่ละคีย์
+เมื่อไม่มีใครใช้ภาพนั้นแล้ว ระบบก็คืนพื้นที่หน่วยความจำที่ออบเจ็กต์รูปภาพใช้อยู่ได้
 
-Otherwise, this is a way to get the image object from the cache if it is still reachable.
-If it has been garbage collected, we will re-generate or re-download it again.  
+เมื่อต้องการรูปภาพอีกครั้ง ถ้ายังเข้าถึงออบเจ็กต์รูปภาพได้ เราก็ดึงมาใช้จากแคช
+ถ้าระบบเก็บกวาดหน่วยความจำลบไปแล้ว เราก็สร้างภาพนั้นขึ้นใหม่หรือดาวน์โหลด (download) มาอีกครั้ง
 
-This way, less memory is used in some situations.  
+ในบางกรณีวิธีนี้จึงช่วยลดการใช้หน่วยความจำได้
 
-## Example №1: using WeakRef for caching
+## ตัวอย่างที่ 1 สร้างแคชด้วย WeakRef
 
-Below is a code snippet that demonstrates the technique of using `WeakRef`.  
+ลองดูวิธีเขียนฟังก์ชัน (function) ที่ใช้ `WeakRef` เก็บภาพไว้ในแคชกัน
 
-In short, we use a `Map` with string keys and `WeakRef` objects as their values.
-If the `WeakRef` object has not been collected by the garbage collector, we get it from the cache.
-Otherwise, we re-download it again and put it in the cache for further possible reuse:  
+เราใช้ `Map` โดยมีชื่อภาพที่เป็นสตริง (string) เป็นคีย์ และมี `WeakRef` เป็นค่า
+ถ้าออบเจ็กต์รูปภาพที่ `WeakRef` อ้างอิงอยู่ยังไม่ถูกลบ เราก็ดึงภาพนั้นจากแคชมาใช้ได้เลย
+ถ้าหาภาพในแคชไม่ได้ เราก็ดาวน์โหลดภาพแล้วเก็บไว้ในแคชเผื่อใช้ครั้งต่อไป
 
 ```js
 function fetchImg() {
-    // abstract function for downloading images...
+    // สมมติว่าฟังก์ชันนี้ดาวน์โหลดภาพแล้วคืนออบเจ็กต์รูปภาพ
 }
 
 function weakRefCache(fetchImg) { // (1)
@@ -175,114 +175,114 @@ function weakRefCache(fetchImg) { // (1)
 const getCachedImg = weakRefCache(fetchImg);
 ```  
 
-Let's delve into the details of what happened here:
-1. `weakRefCache` - is a higher-order function that takes another function, `fetchImg`, as an argument. In this example, we can neglect a detailed description of the `fetchImg` function, since it can be any logic for downloading images.
-2. `imgCache` - is a cache of images, that stores cached results of the `fetchImg` function, in the form of string keys (image name) and `WeakRef` objects as their values.
-3. Return an anonymous function that takes the image name as an argument. This argument will be used as a key for the cached image.
-4. Trying to get the cached result from the cache, using the provided key (image name).
-5. If the cache contains a value for the specified key, and the `WeakRef` object has not been deleted by the garbage collector, return the cached result.
-6. If there is no entry in the cache with the requested key, or `deref()` method returns `undefined` (meaning that the `WeakRef` object has been garbage collected), the `fetchImg` function downloads the image again.
-7. Put the downloaded image into the cache as a `WeakRef` object.  
+มาดูทีละขั้นตามหมายเลขในโค้ด (code) กัน
+1. `weakRefCache` เป็นฟังก์ชันลำดับสูง (higher-order function) เพราะรับอีกฟังก์ชันหนึ่งคือ `fetchImg` เป็นอาร์กิวเมนต์ (argument) ในตัวอย่างนี้เราเว้นรายละเอียดของ `fetchImg` ไว้ จะใช้วิธีไหนดาวน์โหลดภาพก็ได้
+2. `imgCache` เป็นแคชที่เก็บผลลัพธ์จาก `fetchImg` แต่ละรายการใช้ชื่อภาพที่เป็นสตริงเป็นคีย์ และใช้ `WeakRef` ที่อ้างอิงออบเจ็กต์รูปภาพเป็นค่า
+3. `weakRefCache` คืนค่าเป็นฟังก์ชันไม่มีชื่อ (anonymous function) เมื่อเราเรียกฟังก์ชันนี้ผ่าน `getCachedImg` แล้วส่งชื่อภาพเข้าไป ฟังก์ชันจะใช้ชื่อนั้นเป็นคีย์
+4. `imgCache.get(imgName)` ค้นหารายการในแคชตามชื่อภาพที่ได้รับ แล้วเก็บผลลัพธ์ไว้ใน `cachedImg`
+5. `cachedImg?.deref()` จะเรียก `deref()` เฉพาะเมื่อพบรายการชื่อนี้ ถ้ายังดึงออบเจ็กต์รูปภาพได้ ฟังก์ชันก็คืนออบเจ็กต์นั้นทันที
+6. ถ้าไม่มีรายการชื่อนี้ หรือ `deref()` คืนค่า `undefined` เพราะระบบลบออบเจ็กต์รูปภาพไปแล้ว ฟังก์ชันจะเรียก `fetchImg` เพื่อดาวน์โหลดภาพ
+7. เราเก็บ `WeakRef` ที่อ้างอิงภาพที่เพิ่งดาวน์โหลดไว้ในแคช แล้วคืนออบเจ็กต์รูปภาพให้ผู้เรียก
 
-Now we have a `Map` collection, where the keys - are image names as strings, and values - are `WeakRef` objects containing the images themselves.
+ตอนนี้ใน `Map` ของเรามีคีย์เป็นชื่อภาพในรูปสตริง ส่วนค่าของแต่ละคีย์คือ `WeakRef` ที่อ้างอิงออบเจ็กต์รูปภาพ
 
-This technique helps to avoid allocating a large amount of memory for resource-intensive objects, that nobody uses anymore.
-It also saves memory and time in case of reusing cached objects.  
+เมื่อไม่มีใครใช้ภาพนั้นอีก ระบบก็คืนพื้นที่หน่วยความจำที่ออบเจ็กต์ขนาดใหญ่เคยใช้ได้
+ส่วนภาพที่ยังอยู่ในแคช ถ้าดึงกลับมาใช้ได้ก็ช่วยประหยัดทั้งเวลาและหน่วยความจำ
 
-Here is a visual representation of what this code looks like:  
+ตัวอย่างเช่น ถ้าเราเพิ่งเก็บภาพสามภาพไว้ในแคช รายการใน `Map` อาจมีหน้าตาแบบนี้
 
-![](weakref-finalizationregistry-03.svg) 
+![|alt="คีย์ image-01.jpg, image-02.jpg และ image-03.jpg ต่างมีค่าเป็น WeakRef ที่ยังอ้างอิงไปยังภาพได้ครบทั้งสามภาพ"](weakref-finalizationregistry-03.svg)
 
-But, this implementation has its drawbacks: over time, `Map` will be filled with strings as keys, that point to a `WeakRef`, whose referent-object has already been garbage collected:  
+วิธีนี้ยังมีข้อเสียอยู่ เมื่อเวลาผ่านไป ชื่อภาพกับ `WeakRef` อาจสะสมอยู่ใน `Map` มากขึ้นเรื่อย ๆ แม้ระบบจะลบออบเจ็กต์รูปภาพที่เกี่ยวข้องไปแล้วก็ตาม
 
-![](weakref-finalizationregistry-04.svg)
+![|alt="Map ยังมีชื่อภาพทั้งสามชื่อ แต่ดึงได้เฉพาะภาพแรก ส่วน image-02.jpg กับ image-03.jpg เมื่อเรียก deref() จะได้ undefined"](weakref-finalizationregistry-04.svg)
 
-One way to handle this problem - is to periodically scavenge the cache and clear out "dead" entries.
-Another way - is to use finalizers, which we will explore next.  
+วิธีหนึ่งที่แก้ปัญหานี้ได้คือไล่ตรวจแคชเป็นระยะ แล้วลบรายการที่ดึงภาพไม่ได้แล้วออกไป
+อีกวิธีคือใช้ฟังก์ชันที่เรียกว่า finalizer ซึ่งเราจะพูดถึงต่อไป
 
 
-## Example №2: Using WeakRef to track DOM objects
+## ตัวอย่างที่ 2 ใช้ WeakRef ติดตามออบเจ็กต์ใน DOM
 
-Another use case for `WeakRef` - is tracking DOM objects.  
+เราใช้ `WeakRef` เพื่อตรวจดูว่ายังเข้าถึงออบเจ็กต์ใน DOM ได้อยู่หรือไม่
 
-Let's imagine a scenario where some third-party code or library interacts with elements on our page as long as they exist in the DOM.
-For example, it could be an external utility for monitoring and notifying about the system's state (commonly so-called "logger" – a program that sends informational messages called "logs").
+สมมติว่าหน้าเว็บของเราใช้โค้ดหรือไลบรารี (library) จากภายนอกที่ทำงานกับองค์ประกอบ (element) บางตัวบนหน้าเว็บ ตราบเท่าที่องค์ประกอบเหล่านั้นยังอยู่ใน DOM
+ตัวอย่างเช่น เราอาจใช้โปรแกรมที่คอยติดตามสถานะของระบบแล้วส่งข้อความมารายงาน เรียกโปรแกรมนี้ว่า *logger* และเรียกข้อความแต่ละรายการว่า *log*
 
-Interactive example:  
+ลองกดปุ่มในตัวอย่างนี้ดู
 
 [codetabs height=420 src="weakref-dom"]  
 
-When the "Start sending messages" button is clicked, in the so-called "logs display window" (an element with the `.window__body` class), messages (logs) start to appear.  
+เมื่อคลิกปุ่ม "Start sending messages" ข้อความจะเริ่มปรากฏในหน้าต่างแสดง log ส่วนที่ใช้แสดงข้อความคือองค์ประกอบที่มีคลาส (class) `window__body`
 
-But, as soon as this element is deleted from the DOM, the logger should stop sending messages.
-To reproduce the removal of this element, just click the "Close" button in the top right corner.  
+เราอยากให้ logger หยุดส่งข้อความเมื่อนำส่วนแสดงข้อความนี้ออกจาก DOM
+ลองคลิกปุ่ม "Close" ที่มุมขวาบนเพื่อนำส่วนนั้นออก
 
-In order not to complicate our work, and not to notify third-party code every time our DOM-element is available, and when it is not, it will be enough to create a weak reference to it using `WeakRef`.    
+ถ้าเราใช้ `WeakRef` อ้างอิงส่วนแสดงข้อความแบบอ่อน ก็ไม่ต้องคอยแจ้งโค้ดภายนอกทุกครั้งว่าองค์ประกอบนี้ยังอยู่หรือหายไปแล้ว
 
-Once the element is removed from the DOM, the logger will notice it and stop sending messages.  
+เมื่อนำองค์ประกอบนี้ออกจาก DOM แล้ว ถ้าระบบเก็บกวาดหน่วยความจำลบออบเจ็กต์ขององค์ประกอบนั้นด้วย logger ก็จะตรวจพบว่าเข้าถึงไม่ได้แล้วและหยุดส่งข้อความ
 
-Now let's take a closer look at the source code (*tab `index.js`*):
+ลองเปิด *แท็บ (tab) `index.js`* แล้วไล่ดูโค้ดตามหมายเลขกัน
 
-1. Get the DOM-element of the "Start sending messages" button.
-2. Get the DOM-element of the "Close" button.
-3. Get the DOM-element of the logs display window using the `new WeakRef()` constructor. This way, the `windowElementRef` variable holds a weak reference to the DOM-element.
-4. Add an event listener on the "Start sending messages" button, responsible for starting the logger when clicked.
-5. Add an event listener on the "Close" button, responsible for closing the logs display window when clicked.
-6. Use `setInterval` to start displaying a new message every second.
-7. If the DOM-element of the logs display window is still accessible and kept in memory, create and send a new message.
-8. If the `deref()` method returns `undefined`, it means that the DOM-element has been deleted from memory. In this case, the logger stops displaying messages and clears the timer.
-9. `alert`, which will be called, after the DOM-element of the logs display window is deleted from memory (i.e. after clicking the "Close" button). **Note, that deletion from memory may not happen immediately, as it depends only on the internal mechanisms of the garbage collector.**
+1. หาองค์ประกอบของปุ่ม "Start sending messages" ใน DOM
+2. หาองค์ประกอบของปุ่ม "Close" ใน DOM
+3. หาองค์ประกอบส่วนแสดงข้อความแล้วส่งให้ `new WeakRef()` ตัวแปร `windowElementRef` จึงเก็บ `WeakRef` ที่อ้างอิงองค์ประกอบนี้แบบอ่อน
+4. เพิ่มตัวรับฟังอีเวนต์ (event listener) ให้ปุ่ม "Start sending messages" เมื่อเราคลิกปุ่มนี้ logger จะเริ่มทำงาน
+5. เพิ่มตัวรับฟังอีเวนต์ให้ปุ่ม "Close" เมื่อเราคลิกปุ่มนี้ โค้ดจะนำส่วนแสดงข้อความออกจาก DOM
+6. ใน `startMessages` เราใช้ `setInterval` ตั้งเวลาให้แสดงข้อความใหม่ทุกวินาที
+7. ถ้า `element.deref()` ยังคืนออบเจ็กต์ของส่วนแสดงข้อความอยู่ โค้ดจะสร้างข้อความใหม่แล้วเพิ่มเข้าไปในองค์ประกอบนั้น
+8. ถ้า `deref()` คืนค่า `undefined` แสดงว่าระบบลบออบเจ็กต์นั้นออกจากหน่วยความจำไปแล้ว logger จึงหยุดส่งข้อความ
+9. ในกรณีนี้โค้ดจะเรียก `alert` เพื่อแสดงข้อความ `The element has been deleted.` แล้วจึงเรียก `clearInterval` เพื่อยกเลิกตัวตั้งเวลา (timer) **หลังคลิก "Close" ระบบอาจยังไม่ลบออบเจ็กต์ออกจากหน่วยความจำทันที จะลบเมื่อไรขึ้นอยู่กับระบบเก็บกวาดหน่วยความจำ**
 
-   We cannot control this process directly from the code. However, despite this, we still have the option to force garbage collection from the browser.
+   เรากำหนดจังหวะการเก็บกวาดหน่วยความจำ (garbage collection) จากโค้ดบนหน้าเว็บโดยตรงไม่ได้ แต่เราสั่งให้เบราว์เซอร์ (browser) เก็บกวาดหน่วยความจำผ่านเครื่องมือสำหรับนักพัฒนา (developer tools) ได้
 
-   In Google Chrome, for example, to do this, you need to open the developer tools (`key:Ctrl` + `key:Shift` + `key:J` on Windows/Linux or `key:Option` + `key:⌘` + `key:J` on macOS), go to the "Performance" tab, and click on the bin icon button – "Collect garbage":
+   ตัวอย่างเช่น ใน Google Chrome ให้เปิดเครื่องมือสำหรับนักพัฒนาด้วย `key:Ctrl` + `key:Shift` + `key:J` บน Windows/Linux หรือ `key:Option` + `key:⌘` + `key:J` บน macOS จากนั้นไปที่แท็บ "Performance" แล้วคลิกปุ่ม "Collect garbage" ซึ่งในภาพเป็นรูปถังขยะ
 
-   ![](google-chrome-developer-tools.png)
+   ![|alt="ปุ่ม Collect garbage อยู่ถัดจากช่อง Memory บนแถบเครื่องมือของแท็บ Performance ใน Chrome DevTools"](google-chrome-developer-tools.png)
 
     <br>
-    This functionality is supported in most modern browsers. After the actions are taken, the <code>alert</code> will trigger immediately.
+    เครื่องมือสำหรับนักพัฒนาในเบราว์เซอร์หลายตัวก็สั่งเก็บกวาดหน่วยความจำได้เช่นกัน ถ้าระบบลบออบเจ็กต์นี้แล้ว เราจะเห็น <code>alert</code> ทันทีที่ตัวตั้งเวลาตรวจอีกครั้ง
 
 ## FinalizationRegistry
 
-Now it is time to talk about finalizers. Before we move on, let's clarify the terminology:  
+ได้เวลาดูวิธีใช้ finalizer กันแล้ว ก่อนอื่นมาทำความรู้จักคำที่เราจะใช้กันในหัวข้อนี้
 
-**Cleanup callback (finalizer)** - is a function that is executed, when an object, registered in the `FinalizationRegistry`, is deleted from memory by the garbage collector.  
+**คอลแบ็ก (callback) สำหรับเก็บกวาด** หรือ **cleanup callback** เรียกอีกอย่างว่า **finalizer** เป็นฟังก์ชันที่ระบบอาจเรียกหลังจากลบออบเจ็กต์ที่เราลงทะเบียนไว้กับ `FinalizationRegistry` ออกจากหน่วยความจำแล้ว
 
-Its purpose - is to provide the ability to perform additional operations, related to the object, after it has been finally deleted from memory.  
+เราใช้คอลแบ็กนี้ทำงานที่เกี่ยวข้องกับออบเจ็กต์นั้นต่อได้ แม้ตัวออบเจ็กต์จะถูกลบไปแล้วก็ตาม
 
-**Registry** (or `FinalizationRegistry`) - is a special object in JavaScript that manages the registration and unregistration of objects and their cleanup callbacks.  
+**ทะเบียน (registry)** หรือ `FinalizationRegistry` เป็นออบเจ็กต์พิเศษใน JavaScript ที่ให้เราลงทะเบียนหรือยกเลิกการลงทะเบียนออบเจ็กต์ที่ต้องการติดตาม และกำหนดคอลแบ็กสำหรับเก็บกวาดได้
 
-This mechanism allows registering an object to track and associate a cleanup callback with it.
-Essentially it is a structure that stores information about registered objects and their cleanup callbacks, and then automatically invokes those callbacks when the objects are deleted from memory.  
+เมื่อลงทะเบียนออบเจ็กต์ เราก็ผูกออบเจ็กต์นั้นเข้ากับคอลแบ็กประจำทะเบียน
+ทะเบียนจะเก็บข้อมูลเกี่ยวกับออบเจ็กต์ที่ลงทะเบียนไว้ เมื่อระบบลบออบเจ็กต์ออกจากหน่วยความจำแล้ว ระบบอาจเรียกคอลแบ็กนั้นให้เราโดยอัตโนมัติ
 
-To create an instance of the `FinalizationRegistry`, it needs to call its constructor, which takes a single argument - the cleanup callback (finalizer).  
+เราสร้างอินสแตนซ์ของ `FinalizationRegistry` โดยเรียกคอนสตรักเตอร์แล้วส่งอาร์กิวเมนต์เข้าไปตัวเดียว คือคอลแบ็กสำหรับเก็บกวาด
 
-Syntax:
+รูปแบบการเขียนเป็นอย่างนี้
 
 ```js
 function cleanupCallback(heldValue) { 
-  // cleanup callback code 
+  // โค้ดที่ให้ทำงานตอนเก็บกวาด
 }
 
 const registry = new FinalizationRegistry(cleanupCallback);
 ```
 
-Here:
+ในตัวอย่างนี้
 
-- `cleanupCallback` - a cleanup callback that will be automatically called when a registered object is deleted from memory.
-- `heldValue` - the value that is passed as an argument to the cleanup callback. If `heldValue` is an object, the registry keeps a strong reference to it.
-- `registry` - an instance of `FinalizationRegistry`.
+- `cleanupCallback` คือคอลแบ็กที่ระบบอาจเรียกให้โดยอัตโนมัติหลังจากลบออบเจ็กต์ที่ลงทะเบียนไว้
+- `heldValue` คือค่าที่ระบบจะส่งให้คอลแบ็กเป็นอาร์กิวเมนต์ ถ้า `heldValue` เป็นออบเจ็กต์ ทะเบียนจะอ้างอิงออบเจ็กต์นี้แบบแข็ง
+- `registry` คืออินสแตนซ์ของ `FinalizationRegistry`
 
-`FinalizationRegistry` methods:
+`FinalizationRegistry` มีเมธอดให้เราใช้ดังนี้
 
-- `register(target, heldValue [, unregisterToken])` - used to register objects in the registry.
+- `register(target, heldValue [, unregisterToken])` ใช้ลงทะเบียนออบเจ็กต์
 
-  `target` - the object being registered for tracking. If the `target` is garbage collected, the cleanup callback will be called with `heldValue` as its argument.
+  `target` คือออบเจ็กต์ที่ต้องการติดตาม ถ้าระบบลบ `target` แล้วเรียกคอลแบ็กสำหรับเก็บกวาด คอลแบ็กจะได้รับ `heldValue` เป็นอาร์กิวเมนต์
 
-  Optional `unregisterToken` – an unregistration token. It can be passed to unregister an object before the garbage collector deletes it. Typically, the `target` object is used as `unregisterToken`, which is the standard practice.
-- `unregister(unregisterToken)` - the `unregister` method is used to unregister an object from the registry. It takes one argument - `unregisterToken` (the unregister token that was obtained when registering the object).  
+  `unregisterToken` คือโทเคนสำหรับยกเลิกการลงทะเบียน (unregistration token) จะระบุหรือไม่ก็ได้ ถ้าระบุ เราจะใช้โทเคนนี้ยกเลิกการลงทะเบียนก่อนได้โดยไม่ต้องรอให้ระบบลบออบเจ็กต์ โดยทั่วไปเรานิยมใช้ตัว `target` เองเป็น `unregisterToken`
+- `unregister(unregisterToken)` ใช้ยกเลิกการลงทะเบียน เมธอดนี้รับอาร์กิวเมนต์ตัวเดียวคือ `unregisterToken` ตัวเดียวกับที่ระบุไว้ตอนลงทะเบียน
 
-Now let's move on to a simple example. Let's use the already-known `user` object and create an instance of `FinalizationRegistry`:  
+ลองใช้ตัวอย่างเดิมของเรากัน เริ่มจากสร้างออบเจ็กต์ `user` และอินสแตนซ์ของ `FinalizationRegistry`
 
 ```js
 let user = { name: "John" };
@@ -292,38 +292,38 @@ const registry = new FinalizationRegistry((heldValue) => {
 });
 ```
 
-Then, we will register the object, that requires a cleanup callback by calling the `register` method:
+จากนั้นเรียกเมธอด `register` เพื่อลงทะเบียนออบเจ็กต์ `user` โดยระบุ `user.name` เป็น `heldValue`
 
 ```js
 registry.register(user, user.name);
 ```
 
-The registry does not keep a strong reference to the object being registered, as this would defeat its purpose. If the registry kept a strong reference, then the object would never be garbage collected.  
+ทะเบียนจะไม่อ้างอิงออบเจ็กต์เป้าหมายแบบแข็ง เพราะถ้าทำอย่างนั้น ตราบใดที่เรายังใช้ทะเบียนนี้อยู่ ระบบก็จะลบออบเจ็กต์ที่ลงทะเบียนไว้ไม่ได้เลย
 
-If the object is deleted by the garbage collector, our cleanup callback may be called at some point in the future, with the `heldValue` passed to it:
+ในโค้ดข้างต้น `user` ยังอ้างอิงออบเจ็กต์อยู่ ถ้าต่อมาไม่มีการอ้างอิงแบบแข็งไปยังออบเจ็กต์นี้เหลืออยู่และระบบลบออบเจ็กต์ไปแล้ว ระบบอาจเรียกคอลแบ็กในภายหลัง โดยส่ง `heldValue` ซึ่งในที่นี้คือ `"John"` เข้าไป คอลแบ็กจะแสดงข้อความนี้ในคอนโซล (console)
 
 ```js
-// When the user object is deleted by the garbage collector, the following message will be printed in the console:
+// ถ้าระบบเรียกคอลแบ็กหลังจากลบออบเจ็กต์ user เราจะเห็นข้อความนี้ในคอนโซล
 "John has been collected by the garbage collector."
 ```
 
-There are also situations where, even in implementations that use a cleanup callback, there is a chance that it will not be called.
+แม้แต่ใน JavaScript engine ที่ปกติเรียกคอลแบ็กสำหรับเก็บกวาด ก็ยังมีบางกรณีที่ระบบอาจไม่เรียกคอลแบ็กเลย
 
-For example:
-- When the program fully terminates its operation (for example, when closing a tab in a browser).
-- When the `FinalizationRegistry` instance itself is no longer reachable to JavaScript code.
-  If the object that creates the `FinalizationRegistry` instance goes out of scope or is deleted, the cleanup callbacks registered in that registry might also not be invoked.
+ตัวอย่างเช่น
+- โปรแกรมจบการทำงานไปแล้ว เช่น เมื่อเราปิดแท็บในเบราว์เซอร์
+- โค้ด JavaScript เข้าถึงอินสแตนซ์ของ `FinalizationRegistry` ไม่ได้อีกต่อไป
+  เช่น ถ้าเราเข้าถึงทะเบียนได้ทางเดียวผ่านออบเจ็กต์ที่สร้างทะเบียนนั้น เมื่อออบเจ็กต์ดังกล่าวหลุดจากสโคปหรือถูกลบ ระบบก็อาจไม่เรียกคอลแบ็กของทะเบียนนี้
 
-## Caching with FinalizationRegistry
+## ใช้ FinalizationRegistry จัดการแคช
 
-Returning to our *weak* cache example, we can notice the following:
-- Even though the values wrapped in the `WeakRef` have been collected by the garbage collector, there is still an issue of "memory leakage" in the form of the remaining keys, whose values have been collected by the garbage collector.
+ลองกลับไปดูตัวอย่างแคชที่ใช้ *การอ้างอิงแบบอ่อน* กันอีกครั้ง ยังมีปัญหาอยู่ข้อหนึ่ง
+- แม้ระบบเก็บกวาดหน่วยความจำจะลบออบเจ็กต์รูปภาพที่ `WeakRef` อ้างอิงไปแล้ว แต่คีย์ของภาพเหล่านั้นยังค้างอยู่ในแคช ทำให้เกิดปัญหาหน่วยความจำรั่ว (memory leak)
 
-Here is an improved caching example using `FinalizationRegistry`:
+ลองใช้ `FinalizationRegistry` มาช่วยจัดการปัญหานี้
 
 ```js
 function fetchImg() {
-  // abstract function for downloading images...
+  // สมมติว่าฟังก์ชันนี้ดาวน์โหลดภาพแล้วคืนออบเจ็กต์รูปภาพ
 }
 
 function weakRefCache(fetchImg) {
@@ -356,128 +356,128 @@ function weakRefCache(fetchImg) {
 const getCachedImg = weakRefCache(fetchImg);
 ```
 
-1. To manage the cleanup of "dead" cache entries, when the associated `WeakRef` objects are collected by the garbage collector, we create a `FinalizationRegistry` cleanup registry.
+1. เราสร้าง `FinalizationRegistry` เพื่อช่วยลบรายการที่ใช้ไม่ได้แล้วออกจากแคช เมื่อระบบลบออบเจ็กต์รูปภาพที่ `WeakRef` อ้างอิงไปแล้ว ระบบอาจเรียกคอลแบ็กพร้อมส่งชื่อภาพมาให้
 
-   The important point here is, that in the cleanup callback, it should be checked, if the entry was deleted by the garbage collector and not re-added, in order not to delete a "live" entry.
-2. Once the new value (image) is downloaded and put into the cache, we register it in the finalizer registry to track the `WeakRef` object.
+   จุดสำคัญคือคอลแบ็กต้องตรวจสอบรายการ *ปัจจุบัน* ของชื่อนั้นก่อนลบ ถ้ายังมี `cachedImg` แต่ `cachedImg.deref()` ดึงภาพไม่ได้แล้วจึงค่อยลบ วิธีนี้ช่วยให้เราไม่เผลอลบภาพที่เพิ่งนำมาเก็บใหม่ในชื่อเดิม
+2. เมื่อดาวน์โหลดภาพใหม่และเก็บ `WeakRef` ไว้ในแคชแล้ว เราเรียก `registry.register(newImg, imgName)` เพื่อลงทะเบียนออบเจ็กต์รูปภาพ `newImg` ที่ต้องการติดตาม โดยเก็บชื่อภาพ `imgName` ไว้เป็น `heldValue`
 
-This implementation contains only actual or "live" key/value pairs.
-In this case, each `WeakRef` object is registered in the `FinalizationRegistry`.
-And after the objects are cleaned up by the garbage collector, the cleanup callback will delete all `undefined` values.
+เป้าหมายคือให้แคชเหลือเฉพาะคู่คีย์กับค่าที่ยังดึงภาพมาใช้ได้
+เราจึงลงทะเบียนออบเจ็กต์รูปภาพแต่ละตัวกับ `FinalizationRegistry` และเก็บ `WeakRef` ที่อ้างอิงภาพนั้นไว้ในแคช
+หลังจากระบบลบออบเจ็กต์รูปภาพแล้ว ถ้าคอลแบ็กทำงานและตรวจพบว่า `deref()` คืนค่า `undefined` คอลแบ็กก็จะลบรายการนั้นออกจากแคช
 
-Here is a visual representation of the updated code:  
+ภาพนี้แสดงผลหลังจากคอลแบ็กลบสองรายการที่ดึงภาพไม่ได้แล้ว
 
-![](weakref-finalizationregistry-05.svg)
+![|alt="คอลแบ็กของ FinalizationRegistry ลบทั้งคีย์และค่าในแถว image-02.jpg กับ image-03.jpg เหลือเฉพาะ image-01.jpg ที่ยังดึงภาพได้"](weakref-finalizationregistry-05.svg)
 
-A key aspect of the updated implementation is that finalizers allow parallel processes to be created between the "main" program and cleanup callbacks.
-In the context of JavaScript, the "main" program - is our JavaScript-code, that runs and executes in our application or web page.  
+สิ่งสำคัญที่ต้องคำนึงถึงเมื่อใช้ finalizer คือโปรแกรมหลักยังทำงานต่อไปได้ระหว่างรอคอลแบ็กสำหรับเก็บกวาด
+ในที่นี้ “โปรแกรมหลัก” ก็คือโค้ด JavaScript ที่ทำงานอยู่ในแอปพลิเคชัน (application) หรือบนหน้าเว็บของเรา
 
-Hence, from the moment an object is marked for deletion by the garbage collector, and to the actual execution of the cleanup callback, there may be a certain time gap.
-It is important to understand that during this time gap, the main program can make any changes to the object or even bring it back to memory.  
+ตั้งแต่ระบบเก็บกวาดหน่วยความจำระบุว่าออบเจ็กต์ใดลบได้ จนถึงตอนที่คอลแบ็กทำงานจริง อาจมีช่วงเวลาห่างกันพอสมควร
+ระหว่างนั้นโปรแกรมหลักอาจแก้ไขรายการในแคช หรือแม้แต่ดาวน์โหลดภาพเดิมมาเก็บใหม่ในชื่อเดิม
 
-That's why, in the cleanup callback, we must check to see if an entry has been added back to the cache by the main program to avoid deleting "live" entries.
-Similarly, when searching for a key in the cache, there is a chance that the value has been deleted by the garbage collector, but the cleanup callback has not been executed yet.  
+คอลแบ็กจึงต้องตรวจอีกครั้งว่าโปรแกรมหลักนำภาพที่ยังใช้ได้มาเก็บไว้ในชื่อนั้นแล้วหรือยัง จะได้ไม่เผลอลบรายการใหม่ไปด้วย
+ในทางกลับกัน ตอนที่โปรแกรมหลักค้นหาภาพในแคช ระบบอาจลบออบเจ็กต์รูปภาพไปแล้ว แต่คอลแบ็กยังไม่ได้ลบรายการออกจากแคช เราจึงต้องตรวจผลของ `deref()` ตอนค้นหาด้วย
 
-Such situations require special attention if you are working with `FinalizationRegistry`.
+ทั้งสองกรณีนี้เป็นสิ่งที่ต้องระวังเป็นพิเศษเมื่อใช้ `FinalizationRegistry`
 
-## Using WeakRef and FinalizationRegistry in practice
+## ใช้ WeakRef และ FinalizationRegistry ร่วมกันในงานจริง
 
-Moving from theory to practice, imagine a real-life scenario, where a user synchronizes their photos on a mobile device with some cloud service
-(such as [iCloud](https://en.wikipedia.org/wiki/ICloud) or [Google Photos](https://en.wikipedia.org/wiki/Google_Photos)),
-and wants to view them from other devices. In addition to the basic functionality of viewing photos, such services offer a lot of additional features, for example:  
+สมมติว่าผู้ใช้ซิงก์ (sync) รูปถ่ายจากโทรศัพท์มือถือกับบริการคลาวด์ (cloud service)
+อย่าง [iCloud](https://en.wikipedia.org/wiki/ICloud) หรือ [Google Photos](https://en.wikipedia.org/wiki/Google_Photos)
+เพื่อเปิดดูรูปจากอุปกรณ์อื่น ๆ ได้ นอกจากใช้ดูรูปแล้ว บริการเหล่านี้ยังทำอะไรได้อีกหลายอย่าง เช่น
 
-- Photo editing and video effects.
-- Creating "memories" and albums.
-- Video montage from a series of photos.
-- ...and much more.
+- แต่งรูปและใส่เอฟเฟกต์ (effect) ให้กับวิดีโอ
+- รวมภาพเป็นชุด “ความทรงจำ” และจัดอัลบั้ม
+- ตัดต่อภาพถ่ายหลายภาพให้เป็นวิดีโอ
+- และอื่น ๆ อีกมากมาย
 
-Here, as an example, we will use a fairly primitive implementation of such a service.
-The main point - is to show a possible scenario of using `WeakRef` and `FinalizationRegistry` together in real life.
+ในตัวอย่างนี้เราจะจำลองบริการแบบเดียวกันขึ้นมาอย่างง่าย ๆ
+เพื่อให้เห็นว่าในงานจริงเราอาจใช้ `WeakRef` กับ `FinalizationRegistry` ร่วมกันได้อย่างไร
 
-Here is what it looks like:
+หน้าตาของโปรแกรมเป็นแบบนี้
 
-![](weakref-finalizationregistry-demo-01.png)
-
-<br>
-On the left side, there is a cloud library of photos (they are displayed as thumbnails).
-We can select the images we need and create a collage, by clicking the "Create collage" button on the right side of the page.
-Then, the resulting collage can be downloaded as an image.
-</br><br>
-
-To increase page loading speed, it would be reasonable to download and display photo thumbnails in *compressed* quality.
-But, to create a collage from selected photos, download and use them in *full-size* quality.  
-
-Below, we can see, that the intrinsic size of the thumbnails is 240x240 pixels.
-The size was chosen on purpose to increase loading speed.
-Moreover, we do not need full-size photos in preview mode.
-
-![](weakref-finalizationregistry-demo-02.png)
+![|alt="หน้า Photo Library Collage มีคลังรูปภาพทางซ้าย ส่วนทางขวามีปุ่ม Create collage และพื้นที่ว่างสำหรับแสดงภาพที่สร้างเสร็จแล้ว"](weakref-finalizationregistry-demo-01.png)
 
 <br>
-Let's assume, that we need to create a collage of 4 photos: we select them, and then click the "Create collage" button.
-At this stage, the already known to us <code>weakRefCache</code> function checks whether the required image is in the cache.
-If not, it downloads it from the cloud and puts it in the cache for further use.
-This happens for each selected image:
+ทางซ้ายเป็นคลังรูปภาพบนคลาวด์ เราจะเห็นแต่ละภาพเป็นภาพขนาดย่อ (thumbnail)
+ลองเลือกภาพที่ต้องการแล้วคลิกปุ่ม "Create collage" ทางขวา เพื่อจัดหลายภาพมารวมกันเป็นภาพเดียวหรือที่เรียกว่าภาพคอลลาจ (collage)
+จากนั้นก็ดาวน์โหลดภาพคอลลาจเก็บไว้ได้
 </br><br>
 
-![](weakref-finalizationregistry-demo-03.gif)
+ถ้าอยากให้หน้าเว็บโหลดเร็ว เราก็ควรดาวน์โหลดและแสดงภาพขนาดย่อที่ผ่านการ *บีบอัด (compression)* มาแล้ว
+พอถึงตอนสร้างภาพคอลลาจ จึงค่อยดาวน์โหลดภาพ *ขนาดเต็ม* เฉพาะภาพที่เลือกไว้มาใช้
+
+ในตัวอย่างด้านล่าง ภาพขนาดย่อมีขนาดจริง (intrinsic size) 240 × 240 พิกเซล (pixel)
+เราตั้งใจเลือกขนาดนี้เพื่อให้โหลดภาพได้เร็วขึ้น
+เพราะตอนดูภาพตัวอย่างเรายังไม่จำเป็นต้องใช้ภาพขนาดเต็ม
+
+![|alt="เครื่องมือสำหรับนักพัฒนาแสดงขนาดจริงของภาพย่อที่เลือกไว้ในช่อง Intrinsic size ว่า 240 × 240 พิกเซล"](weakref-finalizationregistry-demo-02.png)
+
+<br>
+สมมติว่าเราอยากสร้างภาพคอลลาจจากรูปถ่าย 4 ภาพ ให้เลือกภาพทั้งสี่แล้วคลิก "Create collage"
+ฟังก์ชันที่ได้จาก <code>weakRefCache</code> ซึ่งเรารู้จักกันแล้วจะตรวจดูว่าดึงภาพที่ต้องการจากแคชได้หรือไม่
+ถ้าดึงไม่ได้ ฟังก์ชันจะดาวน์โหลดภาพจากคลาวด์แล้วเก็บไว้ในแคชเผื่อใช้ครั้งต่อไป
+ฟังก์ชันจะทำแบบนี้กับภาพที่เลือกไว้ทีละภาพ
+</br><br>
+
+![|alt="เลือกภาพสี่ภาพในแถวแรกแล้วคลิก Create collage โปรแกรมดาวน์โหลดภาพทีละภาพและนำมาจัดเรียงต่อกันทางขวา"](weakref-finalizationregistry-demo-03.gif)
 
 </br>
 
-Paying attention to the output in the console, you can see, which of the photos were downloaded from the cloud - this is indicated by <span style="background-color:#133159;color:white;font-weight:500">FETCHED_IMAGE</span>.
-Since this is the first attempt to create a collage, this means, that at this stage the "weak cache" was still empty, and all the photos were downloaded from the cloud and put in it.
+ลองสังเกตข้อความในคอนโซล บรรทัดที่มีคำว่า <span style="background-color:#133159;color:white;font-weight:500">FETCHED_IMAGE</span> บอกว่าโปรแกรมดาวน์โหลดภาพไหนจากคลาวด์บ้าง
+ครั้งนี้เราเพิ่งสร้างภาพคอลลาจเป็นครั้งแรก แคชที่ใช้การอ้างอิงแบบอ่อนจึงยังว่างอยู่ตอนเริ่ม โปรแกรมต้องดาวน์โหลดภาพทั้งสี่จากคลาวด์มาเก็บไว้ในแคช
 
-But, along with the process of downloading images, there is also a process of memory cleanup by the garbage collector.
-This means, that the object stored in the cache, which we refer to, using a weak reference, is deleted by the garbage collector.
-And our finalizer executes successfully, thereby deleting the key, by which the image was stored in the cache.
-<span style="background-color:#901e30;color:white;font-weight:500;">CLEANED_IMAGE</span> notifies us about it:
+ระหว่างที่โปรแกรมกำลังดาวน์โหลดภาพ ระบบก็อาจเก็บกวาดหน่วยความจำไปด้วย
+ในตัวอย่างนี้ระบบลบออบเจ็กต์รูปภาพบางตัวที่แคชอ้างอิงไว้แบบอ่อนออกจากหน่วยความจำ
+จากนั้น finalizer ก็ทำงานและลบคีย์ของภาพเหล่านั้นออกจากแคช
+เรารู้ได้จากข้อความ <span style="background-color:#901e30;color:white;font-weight:500;">CLEANED_IMAGE</span> ในคอนโซล
 
-![](weakref-finalizationregistry-demo-04.jpg)
-
-<br>
-Next, we realize that we do not like the resulting collage, and decide to change one of the images and create a new one.
-To do this, just deselect the unnecessary image, select another one, and click the "Create collage" button again:
-</br><br>
-
-![](weakref-finalizationregistry-demo-05.gif)
+![|alt="คอนโซลแสดง FETCHED_IMAGE สี่ครั้งและมี CLEANED_IMAGE สองครั้งแทรกอยู่ระหว่างการดาวน์โหลด"](weakref-finalizationregistry-demo-04.jpg)
 
 <br>
-But this time not all images were downloaded from the network, and one of them was taken from the weak cache: the <span style="background-color:#385950;color:white;font-weight:500;">CACHED_IMAGE</span> message tells us about it.
-This means that at the time of collage creation, the garbage collector had not yet deleted our image, and we boldly took it from the cache,
-thereby reducing the number of network requests and speeding up the overall time of the collage creation process:
+ทีนี้สมมติว่าเรายังไม่ชอบภาพคอลลาจที่ได้ เลยอยากเปลี่ยนรูปถ่ายสักภาพแล้วลองสร้างใหม่
+ให้ยกเลิกการเลือกภาพที่ไม่ต้องการ เลือกอีกภาพมาแทน แล้วคลิก "Create collage" อีกครั้ง
 </br><br>
 
-![](weakref-finalizationregistry-demo-06.jpg)
+![|alt="ยกเลิกการเลือกภาพปลาดาว เลือกภาพคนสะพายเป้สีแดงริมทะเลสาบแทน แล้วสร้างภาพคอลลาจใหม่จากสี่ภาพที่เลือกไว้"](weakref-finalizationregistry-demo-05.gif)
 
 <br>
-Let's "play around" a little more, by replacing one of the images again and creating a new collage:
+ครั้งนี้เราเห็นข้อความ <span style="background-color:#385950;color:white;font-weight:500;">CACHED_IMAGE</span> หนึ่งครั้ง แสดงว่าโปรแกรมดึงภาพหนึ่งจากแคชมาใช้ได้เลย
+เพราะตอนที่สร้างภาพคอลลาจรอบนี้ ระบบเก็บกวาดหน่วยความจำยังไม่ได้ลบออบเจ็กต์ของภาพนั้น
+เราจึงส่งคำขอผ่านเครือข่าย (network request) น้อยลง ช่วยให้สร้างภาพคอลลาจได้เร็วขึ้น
 </br><br>
 
-![](weakref-finalizationregistry-demo-07.gif)
+![|alt="ภาพคอลลาจชุดที่สองใช้ภาพจากแคชหนึ่งภาพ คอนโซลจึงแสดง CACHED_IMAGE หนึ่งครั้งและ FETCHED_IMAGE อีกสามครั้งสำหรับชุดนี้"](weakref-finalizationregistry-demo-06.jpg)
 
 <br>
-This time the result is even more impressive. Of the 4 images selected, 3 of them were taken from the weak cache, and only one had to be downloaded from the network.
-The reduction in network load was about 75%. Impressive, isn't it?
+ลองเปลี่ยนรูปถ่ายอีกหนึ่งภาพ แล้วสร้างภาพคอลลาจอีกครั้ง
 </br><br>
 
-![](weakref-finalizationregistry-demo-08.jpg)
+![|alt="เปลี่ยนจากภาพจักรยานเป็นภาพทะเลสาบแล้วคลิก Create collage เพื่อสร้างภาพคอลลาจชุดที่สาม"](weakref-finalizationregistry-demo-07.gif)
+
+<br>
+คราวนี้จาก 4 ภาพที่เลือกไว้ โปรแกรมดึงจากแคชได้ถึง 3 ภาพ จึงต้องดาวน์โหลดผ่านเครือข่ายเพียงภาพเดียว
+เทียบกับการดาวน์โหลดทั้ง 4 ภาพ จำนวนคำขอผ่านเครือข่ายเพื่อดาวน์โหลดภาพขนาดเต็มลดลงถึง 75% เลยทีเดียว
+</br><br>
+
+![|alt="ในคอนโซล สี่รายการสุดท้ายเป็น CACHED_IMAGE สามรายการ ตามด้วย FETCHED_IMAGE หนึ่งรายการ"](weakref-finalizationregistry-demo-08.jpg)
 
 </br>
 
-Of course, it is important to remember, that such behavior is not guaranteed, and depends on the specific implementation and operation of the garbage collector.  
+อย่าลืมว่าเราอาจไม่ได้ผลแบบนี้ทุกครั้ง เพราะแต่ละ JavaScript engine มีวิธีและจังหวะในการเก็บกวาดหน่วยความจำต่างกัน
 
-Based on this, a completely logical question immediately arises: why do not we use an ordinary cache, where we can manage its entities ourselves, instead of relying on the garbage collector?
-That's right, in the vast majority of cases there is no need to use `WeakRef` and `FinalizationRegistry`.  
+พอมาถึงตรงนี้ เราอาจสงสัยว่าทำไมไม่ใช้แคชธรรมดาที่เราเลือกเองได้ว่าจะเก็บหรือลบรายการไหน จะได้ไม่ต้องรอระบบเก็บกวาดหน่วยความจำ
+อันที่จริงงานส่วนใหญ่ก็ไม่จำเป็นต้องใช้ `WeakRef` และ `FinalizationRegistry` เลย
 
-Here, we simply demonstrated an alternative implementation of similar functionality, using a non-trivial approach with interesting language features.
-Still, we cannot rely on this example, if we need a constant and predictable result.
+ตัวอย่างนี้แสดงอีกวิธีหนึ่งในการสร้างแคช โดยอาศัยความสามารถของ JavaScript ที่เราไม่ค่อยมีโอกาสได้ใช้
+ถ้าเราต้องการผลลัพธ์ที่สม่ำเสมอและคาดการณ์ได้ ก็ไม่ควรพึ่งวิธีนี้
 
-You can [open this example in the sandbox](sandbox:weakref-finalizationregistry).
+ลอง[เปิดตัวอย่างสร้างภาพคอลลาจใน sandbox](sandbox:weakref-finalizationregistry) แล้วเลือกภาพเองได้เลย
 
-## Summary
+## สรุปเรื่อง WeakRef และ FinalizationRegistry
 
-`WeakRef` - designed to create weak references to objects, allowing them to be deleted from memory by the garbage collector if there are no longer strong references to them.
-This is beneficial for addressing excessive memory usage and optimizing the utilization of system resources in applications.
+`WeakRef` ใช้สร้างการอ้างอิงแบบอ่อนไปยังออบเจ็กต์ เมื่อไม่มีการอ้างอิงแบบแข็งเหลืออยู่ ระบบเก็บกวาดหน่วยความจำก็ลบออบเจ็กต์นั้นได้
+วิธีนี้ช่วยลดการใช้หน่วยความจำเกินจำเป็น และช่วยให้แอปพลิเคชันใช้ทรัพยากรของระบบได้คุ้มขึ้น
 
-`FinalizationRegistry` - is a tool for registering callbacks, that are executed when objects that are no longer strongly referenced, are destroyed.
-This allows releasing resources associated with the object or performing other necessary operations before deleting the object from memory.
+`FinalizationRegistry` ให้เราลงทะเบียนออบเจ็กต์และกำหนดคอลแบ็กไว้ เมื่อไม่มีการอ้างอิงแบบแข็งเหลืออยู่และระบบลบออบเจ็กต์นั้นแล้ว ระบบอาจเรียกคอลแบ็กในภายหลัง
+เราใช้คอลแบ็กนี้คืนทรัพยากรที่เกี่ยวข้องกับออบเจ็กต์หรือทำงานเก็บกวาดอื่น ๆ ได้ แต่ไม่มีอะไรรับประกันว่าระบบจะเรียกคอลแบ็กเมื่อไร หรือจะเรียกเลยหรือไม่

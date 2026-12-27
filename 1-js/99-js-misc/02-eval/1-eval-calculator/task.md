@@ -2,10 +2,10 @@ importance: 4
 
 ---
 
-# Eval-calculator
+# เครื่องคิดเลขที่ใช้ eval
 
-Create a calculator that prompts for an arithmetic expression and returns its result.
+ลองเขียนเครื่องคิดเลขที่ให้ผู้ใช้ป้อนนิพจน์ (expression) ทางคณิตศาสตร์ แล้วแสดงผลที่คำนวณได้
 
-There's no need to check the expression for correctness in this task. Just evaluate and return the result.
+โจทย์นี้ให้ถือว่าผู้ใช้ป้อนนิพจน์ที่ถูกต้องเสมอ จึงคำนวณแล้วแสดงผลได้เลย
 
 [demo]

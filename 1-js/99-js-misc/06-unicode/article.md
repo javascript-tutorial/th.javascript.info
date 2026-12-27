@@ -1,165 +1,165 @@
 
-# Unicode, String internals
+# Unicode กับโครงสร้างภายในของสตริง (string)
 
-```warn header="Advanced knowledge"
-The section goes deeper into string internals. This knowledge will be useful for you if you plan to deal with emoji, rare mathematical or hieroglyphic characters, or other rare symbols.
+```warn header="เนื้อหาขั้นสูง"
+บทนี้จะพาไปดูว่า JavaScript เก็บข้อความอย่างไร ความรู้นี้มีประโยชน์ถ้าคุณต้องทำงานกับอีโมจิ (emoji) เครื่องหมายทางคณิตศาสตร์ที่ไม่ค่อยพบ อักษรภาพ หรือสัญลักษณ์อื่น ๆ ที่พบไม่บ่อย
 ```
 
-As we already know, JavaScript strings are based on [Unicode](https://en.wikipedia.org/wiki/Unicode): each character is represented by a byte sequence of 1-4 bytes.
+สตริงใน JavaScript ใช้ [Unicode](https://en.wikipedia.org/wiki/Unicode) ซึ่งกำหนดหมายเลขประจำอักขระ (character) ไว้ เราเรียกหมายเลขนี้ว่า *จุดรหัส (code point)* ส่วนจำนวนไบต์ (byte) ที่ใช้เก็บขึ้นอยู่กับวิธีเข้ารหัส (encoding) เช่น UTF-8 ใช้ 1 ถึง 4 ไบต์ต่อจุดรหัส
 
-JavaScript allows us to insert a character into a string by specifying its hexadecimal Unicode code with one of these three notations:
+เราใส่อักขระลงในสตริงของ JavaScript ได้โดยระบุรหัส Unicode เป็นเลขฐานสิบหก (hexadecimal) ซึ่งเขียนได้สามแบบ
 
 - `\xXX`
 
-    `XX` must be two hexadecimal digits with a value between `00` and `FF`, then `\xXX` is the character whose Unicode code is `XX`.
+    ให้แทน `XX` ด้วยเลขฐานสิบหกสองหลักพอดี ตั้งแต่ `00` ถึง `FF` แล้ว `\xXX` จะแทนอักขระที่มีรหัส Unicode ตรงกับ `XX`
 
-    Because the `\xXX` notation supports only two hexadecimal digits, it can be used only for the first 256 Unicode characters.
+    เพราะเขียนได้แค่สองหลัก เราจึงใช้ `\xXX` ได้กับอักขระ 256 ตัวแรกของ Unicode เท่านั้น
 
-    These first 256 characters include the Latin alphabet, most basic syntax characters, and some others. For example, `"\x7A"` is the same as `"z"` (Unicode `U+007A`).
+    ในกลุ่มนี้มีตัวอักษรละติน เครื่องหมายพื้นฐานส่วนใหญ่ที่ใช้เขียนโปรแกรม และอักขระอื่น ๆ อีกจำนวนหนึ่ง เช่น `"\x7A"` มีค่าเท่ากับ `"z"` (Unicode `U+007A`)
 
     ```js run
     alert( "\x7A" ); // z
-    alert( "\xA9" ); // ©, the copyright symbol
+    alert( "\xA9" ); // © เครื่องหมายลิขสิทธิ์
     ```
 
 - `\uXXXX`
-    `XXXX` must be exactly 4 hex digits with the value between `0000` and `FFFF`, then `\uXXXX` is the character whose Unicode code is `XXXX`.
+    ให้แทน `XXXX` ด้วยเลขฐานสิบหกสี่หลักพอดี ตั้งแต่ `0000` ถึง `FFFF` แล้ว `\uXXXX` จะแทนอักขระที่มีรหัส Unicode ตรงกับ `XXXX`
 
-    Characters with Unicode values greater than `U+FFFF` can also be represented with this notation, but in this case, we will need to use a so called surrogate pair (we will talk about surrogate pairs later in this chapter).
+    ถ้ารหัสเกิน `U+FFFF` ก็ยังใช้รูปแบบนี้ได้ แต่ต้องเขียน `\uXXXX` สองชุดติดกันเป็นคู่ที่เรียกว่า *surrogate pair* เราจะมาดูกันในหัวข้อถัดไป
 
     ```js run
-    alert( "\u00A9" ); // ©, the same as \xA9, using the 4-digit hex notation
-    alert( "\u044F" ); // я, the Cyrillic alphabet letter
-    alert( "\u2191" ); // ↑, the arrow up symbol
+    alert( "\u00A9" ); // © เหมือนกับ \xA9 แต่เขียนด้วยเลขฐานสิบหกสี่หลัก
+    alert( "\u044F" ); // я ตัวอักษรซีริลลิก
+    alert( "\u2191" ); // ↑ ลูกศรชี้ขึ้น
     ```
 
 - `\u{X…XXXXXX}`
 
-    `X…XXXXXX` must be a hexadecimal value of 1 to 6 bytes between `0` and `10FFFF` (the highest code point defined by Unicode). This notation allows us to easily represent all existing Unicode characters.
+    เราเขียน `X…XXXXXX` เป็นเลขฐานสิบหกหนึ่งถึงหกหลักได้ตั้งแต่ `0` ถึง `10FFFF` ซึ่งเป็นจุดรหัสสูงสุดใน Unicode วิธีนี้จึงใช้เขียนอักขระ Unicode ได้ทุกตัว เพียงใส่รหัสลงในวงเล็บปีกกา
 
     ```js run
-    alert( "\u{20331}" ); // 佫, a rare Chinese character (long Unicode)
-    alert( "\u{1F60D}" ); // 😍, a smiling face symbol (another long Unicode)
+    alert( "\u{20331}" ); // 𠌱 อักษรจีนที่พบไม่บ่อย มีรหัสเกิน U+FFFF
+    alert( "\u{1F60D}" ); // 😍 หน้ายิ้มตารูปหัวใจ มีรหัสเกิน U+FFFF เช่นกัน
     ```
 
-## Surrogate pairs
+## ทำไมอักขระบางตัวจึงต้องใช้ surrogate pair
 
-All frequently used characters have 2-byte codes (4 hex digits). Letters in most European languages, numbers, and the basic unified CJK ideographic sets (CJK -- from Chinese, Japanese, and Korean writing systems), have a 2-byte representation.
+อักขระที่เราพบกันบ่อยหลายตัวมีรหัสที่เขียนได้ด้วยเลขฐานสิบหกสี่หลัก เช่น ตัวอักษรในภาษายุโรปส่วนใหญ่ ตัวเลข และอักษรพื้นฐานกลุ่ม CJK ซึ่งใช้ในภาษาจีน ญี่ปุ่น และเกาหลี
 
-Initially, JavaScript was based on UTF-16 encoding that only allowed 2 bytes per character. But 2 bytes only allow 65536 combinations and that's not enough for every possible symbol of Unicode.
+ตั้งแต่ยุคแรก JavaScript แบ่งสตริงเป็นหน่วยขนาด 2 ไบต์ที่เรียกว่า *หน่วยรหัส (code unit)* แต่ละหน่วยแทนค่าได้เพียง 65,536 แบบ จึงไม่พอสำหรับอักขระทุกตัวใน Unicode
 
-So rare symbols that require more than 2 bytes are encoded with a pair of 2-byte characters called "a surrogate pair".
+ในการเข้ารหัสแบบ UTF-16 ที่ JavaScript ใช้ อักขระที่มีรหัสเกิน `U+FFFF` จึงต้องใช้หน่วยรหัสขนาด 2 ไบต์สองหน่วยคู่กัน นี่คือ *surrogate pair* ที่พูดถึงข้างต้น
 
-As a side effect, the length of such symbols is `2`:
+ลองดูว่าจะเกิดอะไรขึ้นเมื่ออ่านความยาวของสตริงที่มีอักขระแบบนี้เพียงตัวเดียว
 
 ```js run
-alert( '𝒳'.length ); // 2, MATHEMATICAL SCRIPT CAPITAL X
-alert( '😂'.length ); // 2, FACE WITH TEARS OF JOY
-alert( '𩷶'.length ); // 2, a rare Chinese character
+alert( '𝒳'.length ); // 2 ตัว X ใหญ่แบบตัวเขียนที่ใช้ในคณิตศาสตร์
+alert( '😂'.length ); // 2 หน้าหัวเราะจนน้ำตาไหล
+alert( '𩷶'.length ); // 2 อักษรจีนที่พบไม่บ่อย
 ```
 
-That's because surrogate pairs did not exist at the time when JavaScript was created, and thus are not correctly processed by the language!
+ตอนที่ออกแบบ JavaScript ยังไม่มี surrogate pair วิธีนับความยาวแบบเดิมจึงนับแยกทีละหน่วยรหัส
 
-We actually have a single symbol in each of the strings above, but the `length` property shows a length of `2`.
+แม้สตริงในแต่ละตัวอย่างจะมีสัญลักษณ์เพียงตัวเดียว แต่พร็อพเพอร์ตี้ (property) `length` นับหน่วยรหัสทั้งสองหน่วย จึงได้ `2`
 
-Getting a symbol can also be tricky, because most language features treat surrogate pairs as two characters.
+เวลาอ่านอักขระตามตำแหน่งก็ต้องระวัง เพราะการทำงานหลายอย่างใน JavaScript มองแต่ละส่วนของคู่นี้แยกกัน
 
-For example, here we can see two odd characters in the output:
+ลองอ่านตำแหน่ง `0` และ `1` ของ `'𝒳'` ดู แทนที่จะเห็น `𝒳` เราอาจเห็นสัญลักษณ์แปลก ๆ ถึงสองครั้ง
 
 ```js run
-alert( '𝒳'[0] ); // shows strange symbols...
-alert( '𝒳'[1] ); // ...pieces of the surrogate pair
+alert( '𝒳'[0] ); // ได้เฉพาะส่วนแรกของคู่
+alert( '𝒳'[1] ); // ได้เฉพาะส่วนหลังของคู่
 ```
 
-Pieces of a surrogate pair have no meaning without each other. So the alerts in the example above actually display garbage.
+แต่ละส่วนของ surrogate pair ไม่ได้แทนอักขระที่สมบูรณ์ด้วยตัวเอง `alert` จึงแสดง `𝒳` ไม่ได้เมื่อเราแยกสองส่วนออกจากกัน
 
-Technically, surrogate pairs are also detectable by their codes: if a character has the code in the interval of `0xd800..0xdbff`, then it is the first part of the surrogate pair. The next character (second part) must have the code in interval `0xdc00..0xdfff`. These intervals are reserved exclusively for surrogate pairs by the standard.
+เราตรวจได้ว่าหน่วยรหัสสองหน่วยเป็น surrogate pair กันหรือไม่ โดยดูว่าหน่วยแรกมีค่าอยู่ในช่วง `0xd800..0xdbff` และหน่วยถัดมามีค่าอยู่ในช่วง `0xdc00..0xdfff` หรือเปล่า มาตรฐาน Unicode สงวนสองช่วงนี้ไว้สำหรับ surrogate pair โดยเฉพาะ
 
-So the methods [String.fromCodePoint](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/fromCodePoint) and [str.codePointAt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/codePointAt) were added in JavaScript to deal with surrogate pairs.
+JavaScript จึงเพิ่มเมธอด (method) [String.fromCodePoint](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/fromCodePoint) และ [str.codePointAt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/codePointAt) มาให้เราใช้กับจุดรหัสที่ต้องอาศัย surrogate pair ได้สะดวกขึ้น
 
-They are essentially the same as [String.fromCharCode](mdn:js/String/fromCharCode) and [str.charCodeAt](mdn:js/String/charCodeAt), but they treat surrogate pairs correctly.
+สองเมธอดนี้ใช้สร้างสตริงจากรหัสและอ่านรหัสจากสตริง คล้ายกับ [String.fromCharCode](mdn:js/String/fromCharCode) และ [str.charCodeAt](mdn:js/String/charCodeAt) ตามลำดับ ต่างกันตรงที่เมธอดใหม่ทำงานกับจุดรหัส จึงรวมสองส่วนของ surrogate pair เข้าด้วยกันได้
 
-One can see the difference here:
+ลองอ่านรหัสของ `𝒳` ที่ตำแหน่ง `0` แล้วแสดงเป็นเลขฐานสิบหก
 
 ```js run
-// charCodeAt is not surrogate-pair aware, so it gives codes for the 1st part of 𝒳:
+// charCodeAt อ่านทีละหน่วยรหัส จึงได้แค่ส่วนแรกของ 𝒳
 
 alert( '𝒳'.charCodeAt(0).toString(16) ); // d835
 
-// codePointAt is surrogate-pair aware
-alert( '𝒳'.codePointAt(0).toString(16) ); // 1d4b3, reads both parts of the surrogate pair
+// codePointAt รู้จัก surrogate pair
+alert( '𝒳'.codePointAt(0).toString(16) ); // 1d4b3 อ่านทั้งคู่จึงได้รหัสของ 𝒳
 ```
 
-That said, if we take from position 1 (and that's rather incorrect here), then they both return only the 2nd part of the pair:
+แต่ถ้าเริ่มอ่านที่ตำแหน่ง `1` เราก็ข้ามส่วนแรกไปแล้ว แม้แต่ `codePointAt` ก็จะคืนค่า (return) เฉพาะรหัสส่วนที่สองเหมือนกับ `charCodeAt`
 
 ```js run
 alert( '𝒳'.charCodeAt(1).toString(16) ); // dcb3
 alert( '𝒳'.codePointAt(1).toString(16) ); // dcb3
-// meaningless 2nd half of the pair
+// ส่วนที่สองเพียงส่วนเดียวใช้แทน 𝒳 ไม่ได้
 ```
 
-You will find more ways to deal with surrogate pairs later in the chapter <info:iterable>. There are probably special libraries for that too, but nothing famous enough to suggest here.
+ดูวิธีอื่นในการทำงานกับ surrogate pair ได้ในบท <info:iterable> อาจมีไลบรารี (library) เฉพาะทางสำหรับงานนี้ด้วย แต่ยังไม่มีตัวไหนที่ใช้กันแพร่หลายพอจะแนะนำในที่นี้
 
-````warn header="Takeaway: splitting strings at an arbitrary point is dangerous"
-We can't just split a string at an arbitrary position, e.g. take `str.slice(0, 4)` and expect it to be a valid string, e.g.:
+````warn header="ระวังอย่าตัดสตริงกลาง surrogate pair"
+ก่อนจะใช้ `str.slice(0, 4)` ลองดูว่าตำแหน่งที่เราจะตัดอยู่ตรงไหน เพราะเราอาจได้สตริงที่มีอักขระไม่ครบตัว
 
 ```js run
-alert( 'hi 😂'.slice(0, 4) ); //  hi [?]
+alert( 'hi 😂'.slice(0, 4) ); // เห็น hi ตามด้วยช่องว่างและสัญลักษณ์ที่แสดงผลผิดเพี้ยน
 ```
 
-Here we can see a garbage character (first half of the smile surrogate pair) in the output.
+ในตัวอย่างนี้ `hi` กับช่องว่างใช้ไปสามหน่วยรหัสแล้ว หน่วยที่สี่จึงเป็นเพียงครึ่งแรกของ `😂` เราเลยเห็นอักขระที่แสดงผลผิดเพี้ยนตรงท้ายข้อความ
 
-Just be aware of it if you intend to reliably work with surrogate pairs. May not be a big problem, but at least you should understand what happens.
+ปัญหานี้อาจไม่ได้เกิดบ่อย แต่ถ้าต้องจัดการข้อความที่มี surrogate pair ให้ถูกต้อง ก็ควรตรวจให้แน่ใจว่าจุดที่ตัดไม่ได้แยกคู่ออกจากกัน
 ````
 
-## Diacritical marks and normalization
+## เครื่องหมายกำกับอักษร (diacritical mark) และการปรับรูปแบบ (normalization)
 
-In many languages, there are symbols that are composed of the base character with a mark above/under it.
+ในหลายภาษา เราเขียนอักขระบางตัวโดยใส่เครื่องหมายไว้เหนือหรือใต้ตัวอักษรหลัก (base character)
 
-For instance, the letter `a` can be the base character for these characters: `àáâäãåā`.
+ตัวอย่างเช่น `àáâäãåā` ล้วนมี `a` เป็นตัวอักษรหลัก
 
-Most common "composite" characters have their own code in the Unicode table. But not all of them, because there are too many possible combinations.
+อักขระที่ประกอบขึ้นแบบนี้หลายตัวมีจุดรหัสของตัวเองในตาราง Unicode แต่จะกำหนดรหัสให้ครบทุกแบบก็คงไม่ไหว เพราะเรานำเครื่องหมายมาประกอบกันได้มากมาย
 
-To support arbitrary compositions, the Unicode standard allows us to use several Unicode characters: the base character followed by one or many "mark" characters that "decorate" it.
+Unicode จึงเปิดให้เราเขียนตัวอักษรหลักแล้วตามด้วยเครื่องหมายที่ใช้ประกอบ (combining mark) หนึ่งตัวหรือหลายตัวได้
 
-For instance, if we have `S` followed by the special "dot above" character (code `\u0307`), it is shown as Ṡ.
+เช่น เมื่อเขียน `S` ตามด้วยเครื่องหมายจุดด้านบน (รหัส `\u0307`) เราจะเห็นเป็น Ṡ
 
 ```js run
 alert( 'S\u0307' ); // Ṡ
 ```
 
-If we need an additional mark above the letter (or below it) -- no problem, just add the necessary mark character.
+ถ้าต้องการใส่เครื่องหมายเหนือหรือใต้ตัวอักษรเพิ่มอีก ก็แค่เขียนเครื่องหมายนั้นต่อท้าย
 
-For instance, if we append a character "dot below" (code `\u0323`), then we'll have "S with dots above and below": `Ṩ`.
+ลองเติมเครื่องหมายจุดด้านล่าง (รหัส `\u0323`) เราจะได้ `Ṩ` ซึ่งมีจุดทั้งด้านบนและด้านล่าง
 
-For example:
+ลองรันดูได้เลย
 
 ```js run
 alert( 'S\u0307\u0323' ); // Ṩ
 ```
 
-This provides great flexibility, but also an interesting problem: two characters may visually look the same, but be represented with different Unicode compositions.
+วิธีนี้ยืดหยุ่นมาก แต่ก็มีเรื่องที่ต้องระวัง เพราะอักขระที่เราเห็นว่าเหมือนกันอาจประกอบขึ้นจากลำดับจุดรหัสที่ต่างกัน
 
-For instance:
+ลองสลับลำดับของจุดทั้งสองแล้วเปรียบเทียบสตริงดู
 
 ```js run
-let s1 = 'S\u0307\u0323'; // Ṩ, S + dot above + dot below
-let s2 = 'S\u0323\u0307'; // Ṩ, S + dot below + dot above
+let s1 = 'S\u0307\u0323'; // Ṩ ตัว S ตามด้วยจุดบนแล้วจึงเป็นจุดล่าง
+let s2 = 'S\u0323\u0307'; // Ṩ ตัว S ตามด้วยจุดล่างแล้วจึงเป็นจุดบน
 
 alert( `s1: ${s1}, s2: ${s2}` );
 
-alert( s1 == s2 ); // false though the characters look identical (?!)
+alert( s1 == s2 ); // false แม้จะมองเห็นเป็นตัวเดียวกัน
 ```
 
-To solve this, there exists a "Unicode normalization" algorithm that brings each string to the single "normal" form.
+เราแก้ปัญหานี้ได้ด้วยกระบวนการที่เรียกว่า *Unicode normalization* ซึ่งปรับสตริงที่ Unicode ถือว่าเทียบเท่ากันให้อยู่ในรูปแบบเดียวกัน
 
-It is implemented by [str.normalize()](mdn:js/String/normalize).
+ใน JavaScript เราใช้เมธอด [str.normalize()](mdn:js/String/normalize) ปรับทั้งสองสตริงก่อนเปรียบเทียบ
 
 ```js run
 alert( "S\u0307\u0323".normalize() == "S\u0323\u0307".normalize() ); // true
 ```
 
-It's funny that in our situation `normalize()` actually brings together a sequence of 3 characters to one: `\u1e68` (S with two dots).
+ในกรณีนี้ `normalize()` ยังรวมจุดรหัสทั้งสามให้เหลือเพียงจุดเดียวคือ `\u1e68` ซึ่งแทนตัว S ที่มีจุดทั้งบนและล่าง
 
 ```js run
 alert( "S\u0307\u0323".normalize().length ); // 1
@@ -167,6 +167,6 @@ alert( "S\u0307\u0323".normalize().length ); // 1
 alert( "S\u0307\u0323".normalize() == "\u1e68" ); // true
 ```
 
-In reality, this is not always the case. The reason is that the symbol `Ṩ` is "common enough", so Unicode creators included it in the main table and gave it the code.
+การปรับรูปแบบไม่ได้รวมอักขระให้เหลือจุดรหัสเดียวได้เสมอไป กรณีนี้ทำได้เพราะ `Ṩ` เป็นอักขระที่พบได้บ่อยพอที่ Unicode จะกำหนดรหัสเฉพาะไว้ให้
 
-If you want to learn more about normalization rules and variants -- they are described in the appendix of the Unicode standard: [Unicode Normalization Forms](https://www.unicode.org/reports/tr15/), but for most practical purposes the information from this section is enough.
+สิ่งที่เราเรียนในหัวข้อนี้เพียงพอสำหรับงานทั่วไปแล้ว ถ้าอยากรู้กฎและรูปแบบต่าง ๆ ของการปรับข้อความให้เป็นมาตรฐานเดียวกัน ดูได้ในภาคผนวกของมาตรฐาน Unicode เรื่อง [Unicode Normalization Forms](https://www.unicode.org/reports/tr15/)
