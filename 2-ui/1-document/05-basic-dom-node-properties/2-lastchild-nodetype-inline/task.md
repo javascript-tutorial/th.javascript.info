@@ -2,9 +2,9 @@ importance: 5
 
 ---
 
-# What's in the nodeType?
+# nodeType จะมีค่าเท่าไร
 
-What does the script show?
+สคริปต์ (script) นี้จะแสดงอะไร?
 
 ```html
 <html>

@@ -1,1 +1,1 @@
-We'll be using `rows` and `cells` properties to access diagonal table cells.
+เราใช้พร็อพเพอร์ตี้ (property) `rows` เข้าถึงแต่ละแถว แล้วใช้ `cells` เลือกเซลล์ (cell) ในแถวนั้น เซลล์บนแนวทแยงที่ต้องการมีดัชนี (index) ของเซลล์เท่ากับดัชนีของแถวพอดี

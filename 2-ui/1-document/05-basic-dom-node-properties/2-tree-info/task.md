@@ -2,13 +2,13 @@ importance: 5
 
 ---
 
-# Count descendants
+# นับโหนดลูกหลาน (descendant) ในโครงสร้างต้นไม้ (tree)
 
-There's a tree structured as nested `ul/li`.
+เรามีรายการที่ใช้ `ul` และ `li` ซ้อนกันเป็นโครงสร้างต้นไม้
 
-Write the code that for each `<li>` shows:
+เขียนโค้ด (code) ให้แสดงข้อมูลสองอย่างต่อไปนี้สำหรับ `<li>` แต่ละตัว
 
-1. What's the text inside it (without the subtree)
-2. The number of nested `<li>` -- all descendants, including the deeply nested ones.
+1. ข้อความของ `<li>` ตัวนั้นเอง โดยไม่รวมข้อความในรายการย่อย
+2. จำนวน `<li>` ทั้งหมดที่ซ้อนอยู่ข้างใน ให้นับทุกระดับไม่ว่าจะซ้อนลึกแค่ไหน
 
 [demo src="solution"]

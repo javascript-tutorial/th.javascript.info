@@ -1,40 +1,40 @@
-# Coordinates
+# พิกัด (coordinates)
 
-To move elements around we should be familiar with coordinates.
+ถ้าอยากย้ายองค์ประกอบ (element) ไปวางตรงที่ต้องการ เราต้องรู้ก่อนว่าจะวัดพิกัดจากจุดไหน
 
-Most JavaScript methods deal with one of two coordinate systems:
+เมธอด (method) ส่วนใหญ่ใน JavaScript ที่เกี่ยวกับตำแหน่งบนหน้าเว็บใช้ระบบพิกัด (coordinate system) แบบใดแบบหนึ่งต่อไปนี้
 
-1. **Relative to the window** - similar to `position:fixed`, calculated from the window top/left edge.
-    - we'll denote these coordinates as `clientX/clientY`, the reasoning for such name will become clear later, when we study event properties.
-2. **Relative to the document** - similar to `position:absolute` in the document root, calculated from the document top/left edge.
-    - we'll denote them `pageX/pageY`.
+1. **พิกัดเทียบกับหน้าต่าง (window)** วัดจากมุมซ้ายบนของพื้นที่แสดงหน้าเว็บในหน้าต่าง คล้ายกับการวางองค์ประกอบด้วย `position:fixed`
+    - เราจะเรียกพิกัดสองแกนนี้ว่า `clientX` และ `clientY` เมื่อเรียนเรื่องพร็อพเพอร์ตี้ (property) ของอีเวนต์ (event) เราจะเห็นว่าทำไมจึงใช้ชื่อแบบนี้
+2. **พิกัดเทียบกับเอกสาร (document)** วัดจากมุมซ้ายบนของเอกสาร คล้ายกับการใช้ `position:absolute` โดยอ้างอิงจุดเริ่มต้นของเอกสาร
+    - เราจะเรียกพิกัดสองแกนนี้ว่า `pageX` และ `pageY`
 
-When the page is scrolled to the very beginning, so that the top/left corner of the window is exactly the document top/left corner, these coordinates equal each other. But after the document shifts, window-relative coordinates of elements change, as elements move across the window, while document-relative coordinates remain the same.
+เมื่อเราอยู่ที่จุดเริ่มต้นของหน้าเว็บ มุมซ้ายบนของหน้าต่างตรงกับมุมซ้ายบนของเอกสารพอดี พิกัดทั้งสองแบบจึงเท่ากัน พอเราเลื่อนหน้าเว็บ จุดเดิมในเอกสารก็ขยับไปในหน้าต่าง พิกัดที่วัดจากหน้าต่างจึงเปลี่ยนไป ส่วนพิกัดที่วัดจากเอกสารยังเท่าเดิม
 
-On this picture we take a point in the document and demonstrate its coordinates before the scroll (left) and after it (right):
+ภาพซ้ายแสดงตำแหน่งของจุดหนึ่งในเอกสารก่อนเลื่อนหน้าเว็บ ส่วนภาพขวาแสดงจุดเดิมหลังจากเลื่อนลงมา
 
-![](document-and-window-coordinates-scrolled.svg)
+![|alt="ก่อนเลื่อนหน้าเว็บ pageY เท่ากับ clientY เมื่อเลื่อนลง จุดเดิมขยับขึ้นในหน้าต่าง clientY จึงลดลง แต่ pageY คงเดิม และเมื่อไม่ได้เลื่อนในแนวนอน pageX ก็ยังเท่ากับ clientX"](document-and-window-coordinates-scrolled.svg)
 
-When the document scrolled:
-- `pageY` - document-relative coordinate stayed the same, it's counted from the document top (now scrolled out).
-- `clientY` - window-relative coordinate did change (the arrow became shorter), as the same point became closer to window top.
+เมื่อเลื่อนหน้าเว็บลงมา
+- `pageY` ยังเท่าเดิม เพราะเราวัดจากขอบบนของเอกสาร ซึ่งตอนนี้เลื่อนพ้นหน้าต่างไปแล้ว
+- `clientY` ลดลง สังเกตได้จากลูกศรที่สั้นลง เพราะจุดเดิมอยู่ใกล้ขอบบนของหน้าต่างมากขึ้น
 
-## Element coordinates: getBoundingClientRect
+## หาพิกัดขององค์ประกอบด้วย getBoundingClientRect
 
-The method `elem.getBoundingClientRect()` returns window coordinates for a minimal rectangle that encloses `elem` as an object of built-in [DOMRect](https://www.w3.org/TR/geometry-1/#domrect) class.
+เมธอด `elem.getBoundingClientRect()` คืนค่า (return) เป็นออบเจ็กต์ (object) ของคลาส (class) [DOMRect](https://www.w3.org/TR/geometry-1/#domrect) ที่เบราว์เซอร์ (browser) มีให้ ออบเจ็กต์นี้บอกพิกัดเทียบกับหน้าต่างของกรอบสี่เหลี่ยมเล็กที่สุดที่ล้อม `elem` ได้พอดี
 
-Main `DOMRect` properties:
+พร็อพเพอร์ตี้หลักของ `DOMRect` มีดังนี้
 
-- `x/y` -- X/Y-coordinates of the rectangle origin relative to window,
-- `width/height` -- width/height of the rectangle (can be negative).
+- `x` และ `y` คือพิกัดของจุดเริ่มต้นของสี่เหลี่ยมตามแนวนอนและแนวตั้ง วัดจากมุมซ้ายบนของหน้าต่าง
+- `width` และ `height` คือความกว้างและความสูงของสี่เหลี่ยม สำหรับ `DOMRect` โดยทั่วไป ทั้งสองค่านี้ติดลบได้
 
-Additionally, there are derived properties:
+นอกจากนี้ยังมีพร็อพเพอร์ตี้ที่คำนวณจากค่าสี่ตัวข้างต้น
 
-- `top/bottom` -- Y-coordinate for the top/bottom rectangle edge,
-- `left/right` -- X-coordinate for the left/right rectangle edge.
+- `top` และ `bottom` คือพิกัดตามแกน y ของขอบบนและขอบล่างตามลำดับ
+- `left` และ `right` คือพิกัดตามแกน x ของขอบซ้ายและขอบขวาตามลำดับ
 
 ```online
-For instance click this button to see its window coordinates:
+ลองคลิกปุ่มนี้เพื่อดูพิกัดของตัวปุ่มเทียบกับหน้าต่าง
 
 <p><input id="brTest" type="button" style="max-width: 90vw;" value="Get coordinates using button.getBoundingClientRect() for this button" onclick='showRect(this)'/></p>
 
@@ -53,66 +53,66 @@ right:${r.right}
 }
 </script>
 
-If you scroll the page and repeat, you'll notice that as window-relative button position changes, its window coordinates (`y/top/bottom` if you scroll vertically) change as well.
+ลองเลื่อนหน้าเว็บแล้วกดปุ่มเดิมอีกครั้ง พอตำแหน่งของปุ่มในหน้าต่างเปลี่ยนไป พิกัดที่วัดจากหน้าต่างก็เปลี่ยนตาม ถ้าเลื่อนในแนวตั้ง ค่าที่เปลี่ยนคือ `y`, `top` และ `bottom`
 ```
 
-Here's the picture of `elem.getBoundingClientRect()` output:
+ภาพนี้แสดงระยะต่าง ๆ ที่อ่านได้จาก `elem.getBoundingClientRect()`
 
-![](coordinates.svg)
+![|alt="มุมซ้ายบนของกรอบอยู่ที่ x และ y เมื่อวัดจากมุมซ้ายบนของหน้าต่าง ความกว้างและความสูงวัดระหว่างขอบของกรอบ ส่วน right และ bottom วัดจากขอบซ้ายและขอบบนของหน้าต่างไปถึงขอบขวาและขอบล่างของกรอบ"](coordinates.svg)
 
-As you can see, `x/y` and `width/height` fully describe the rectangle. Derived properties can be easily calculated from them:
+แค่รู้ `x`, `y`, `width` และ `height` เราก็ระบุตำแหน่งและขนาดของสี่เหลี่ยมได้ครบแล้ว ในกรณีที่ความกว้างและความสูงไม่ติดลบอย่างในภาพ เราคำนวณพิกัดของขอบทั้งสี่ได้ดังนี้
 
 - `left = x`
 - `top = y`
 - `right = x + width`
 - `bottom = y + height`
 
-Please note:
+มีข้อสังเกตสองอย่าง
 
-- Coordinates may be decimal fractions, such as `10.5`. That's normal, internally browser uses fractions in calculations. We don't have to round them when setting to `style.left/top`.
-- Coordinates may be negative. For instance, if the page is scrolled so that `elem` is now above the window, then `elem.getBoundingClientRect().top` is negative.
+- พิกัดอาจมีทศนิยม เช่น `10.5` เป็นเรื่องปกติเพราะเบราว์เซอร์ใช้เลขที่มีทศนิยมในการคำนวณ เราไม่ต้องปัดเศษก่อนนำไปกำหนดค่าให้ `style.left` หรือ `style.top`
+- พิกัดอาจติดลบ เช่น ถ้าเราเลื่อนหน้าเว็บจน `elem` อยู่เหนือขอบบนของหน้าต่าง ค่า `elem.getBoundingClientRect().top` จะติดลบ
 
-```smart header="Why derived properties are needed? Why does `top/left` exist if there's `x/y`?"
-Mathematically, a rectangle is uniquely defined with its starting point `(x,y)` and the direction vector `(width,height)`. So the additional derived properties are for convenience.
+```smart header="มี `x` กับ `y` แล้ว ทำไมยังต้องมี `left` กับ `top` อีก?"
+ในทางคณิตศาสตร์ เราระบุสี่เหลี่ยมได้จากจุดเริ่มต้น `(x,y)` และเวกเตอร์บอกทิศทาง (direction vector) `(width,height)` พร็อพเพอร์ตี้ที่บอกตำแหน่งของขอบจึงช่วยให้เราอ่านค่าได้สะดวกโดยไม่ต้องคำนวณเอง
 
-Technically it's possible for `width/height` to be negative, that allows for "directed" rectangle, e.g. to represent mouse selection with properly marked start and end.
+ที่จริง `DOMRect` ยอมให้ `width` และ `height` ติดลบได้ เพื่อให้เราระบุทิศทางจากจุดเริ่มต้นไปยังจุดสิ้นสุดได้ด้วย เช่น เวลาลากเมาส์เลือกพื้นที่ เราอาจอยากรู้ว่าเริ่มลากจากมุมไหนแล้วไปจบที่มุมไหน
 
-Negative `width/height` values mean that the rectangle starts at its bottom-right corner and then "grows" left-upwards.
+ถ้า `width` และ `height` ติดลบทั้งคู่ จุดเริ่มต้นจะอยู่ที่มุมขวาล่างของสี่เหลี่ยม แล้วสี่เหลี่ยมจะขยายไปทางซ้ายและขึ้นด้านบน
 
-Here's a rectangle with negative `width` and `height` (e.g. `width=-200`, `height=-100`):
+ลองดูสี่เหลี่ยมที่มีทั้ง `width` และ `height` ติดลบ เช่น `width=-200` และ `height=-100`
 
-![](coordinates-negative.svg)
+![|alt="จุดเริ่มต้น (x, y) อยู่ที่มุมขวาล่าง ลูกศรชี้ขึ้นไปทางซ้ายถึงมุมตรงข้ามเพราะความกว้างและความสูงติดลบ ส่วน left กับ top ยังบอกตำแหน่งขอบซ้ายและขอบบน"](coordinates-negative.svg)
 
-As you can see, `left/top` do not equal `x/y` in such case.
+ในกรณีนี้ `left` จึงไม่เท่ากับ `x` และ `top` ก็ไม่เท่ากับ `y`
 
-In practice though, `elem.getBoundingClientRect()` always returns positive width/height, here we mention negative `width/height` only for you to understand why these seemingly duplicate properties are not actually duplicates.
+แต่กรอบที่ได้จาก `elem.getBoundingClientRect()` มีความกว้างและความสูงเป็นศูนย์หรือบวกเสมอ ที่เรายกกรณีค่าติดลบของ `DOMRect` มาดู ก็เพื่อให้เห็นว่าพร็อพเพอร์ตี้ที่ดูเหมือนซ้ำกันนั้นมีความหมายต่างกัน
 ```
 
-```warn header="Internet Explorer: no support for `x/y`"
-Internet Explorer doesn't support `x/y` properties for historical reasons.
+```warn header="Internet Explorer ไม่รองรับ `x` และ `y`"
+ใน Internet Explorer รุ่นเก่า ผลที่ได้จาก `getBoundingClientRect()` ไม่มีพร็อพเพอร์ตี้ `x` และ `y`
 
-So we can either make a polyfill (add getters in `DomRect.prototype`) or just use `top/left`, as they are always the same as `x/y` for positive `width/height`, in particular in the result of `elem.getBoundingClientRect()`.
+วิธีหนึ่งคือเขียน polyfill โดยเพิ่ม getter สำหรับพิกัดที่ขาดไปบนโปรโตไทป์ (prototype) ของออบเจ็กต์สี่เหลี่ยม หรือจะใช้ `left` และ `top` โดยตรงก็ได้ เพราะเมื่อความกว้างและความสูงไม่ติดลบอย่างในผลของ `elem.getBoundingClientRect()` ทั้งสองค่านี้จะตรงกับ `x` และ `y` ตามลำดับ
 ```
 
-```warn header="Coordinates right/bottom are different from CSS position properties"
-There are obvious similarities between window-relative coordinates and CSS `position:fixed`.
+```warn header="พิกัด right และ bottom วัดคนละแบบกับค่าใน CSS"
+พิกัดที่วัดจากหน้าต่างคล้ายกับการกำหนดตำแหน่งใน CSS ด้วย `position:fixed`
 
-But in CSS positioning, `right` property means the distance from the right edge, and `bottom` property means the distance from the bottom edge.
+แต่เวลาเรากำหนดตำแหน่งใน CSS ค่า `right` บอกระยะจากขอบขวา และ `bottom` บอกระยะจากขอบล่าง
 
-If we just look at the picture above, we can see that in JavaScript it is not so. All window coordinates are counted from the top-left corner, including these ones.
+ลองดูภาพข้างบนอีกครั้ง พิกัดใน JavaScript ที่วัดเทียบกับหน้าต่างทุกค่าจะอ้างอิงมุมซ้ายบนของหน้าต่าง รวมทั้ง `right` และ `bottom` ด้วย
 ```
 
-## elementFromPoint(x, y) [#elementFromPoint]
+## หาองค์ประกอบที่พิกัดหนึ่งด้วย elementFromPoint(x, y) [#elementFromPoint]
 
-The call to `document.elementFromPoint(x, y)` returns the most nested element at window coordinates `(x, y)`.
+`document.elementFromPoint(x, y)` คืนค่าเป็นองค์ประกอบที่อยู่บนสุดและรับการชี้ได้ ณ พิกัด `(x, y)` ของหน้าต่าง ถ้าองค์ประกอบซ้อนกันอยู่ภายในองค์ประกอบอื่น เรามักได้ตัวที่อยู่ลึกที่สุดตรงจุดนั้น
 
-The syntax is:
+เรียกใช้ได้ดังนี้
 
 ```js
 let elem = document.elementFromPoint(x, y);
 ```
 
-For instance, the code below highlights and outputs the tag of the element that is now in the middle of the window:
+เช่น โค้ด (code) ข้างล่างนี้เปลี่ยนสีพื้นหลังขององค์ประกอบที่อยู่ตรงกลางหน้าต่างเป็นสีแดง แล้วแสดงชื่อแท็ก (tag) ขององค์ประกอบนั้น
 
 ```js run
 let centerX = document.documentElement.clientWidth / 2;
@@ -124,43 +124,43 @@ elem.style.background = "red";
 alert(elem.tagName);
 ```
 
-As it uses window coordinates, the element may be different depending on the current scroll position.
+เพราะเราวัดพิกัดจากหน้าต่าง ถ้าเลื่อนหน้าเว็บแล้วลองรันอีกครั้ง เราอาจได้องค์ประกอบคนละตัว
 
-````warn header="For out-of-window coordinates the `elementFromPoint` returns `null`"
-The method `document.elementFromPoint(x,y)` only works if `(x,y)` are inside the visible area.
+````warn header="ถ้าพิกัดอยู่นอกหน้าต่าง `elementFromPoint` จะคืนค่า `null`"
+เมธอด `document.elementFromPoint(x,y)` หาองค์ประกอบได้เฉพาะเมื่อจุด `(x,y)` อยู่ในพื้นที่ที่มองเห็น
 
-If any of the coordinates is negative or exceeds the window width/height, then it returns `null`.
+ถ้าพิกัดตัวใดตัวหนึ่งติดลบ หรือ `x` เกินความกว้างของหน้าต่าง หรือ `y` เกินความสูงของหน้าต่าง เมธอดนี้จะคืนค่า `null`
 
-Here's a typical error that may occur if we don't check for it:
+ถ้าเราไม่ตรวจค่าก่อน อาจเกิดข้อผิดพลาด (error) แบบนี้
 
 ```js
 let elem = document.elementFromPoint(x, y);
-// if the coordinates happen to be out of the window, then elem = null
+// ถ้าพิกัดอยู่นอกหน้าต่าง elem จะเป็น null
 *!*
-elem.style.background = ''; // Error!
+elem.style.background = ''; // เกิดข้อผิดพลาด!
 */!*
 ```
 ````
 
-## Using for "fixed" positioning
+## ใช้พิกัดกับ position:fixed
 
-Most of time we need coordinates in order to position something.
+ส่วนใหญ่ที่เราต้องหาพิกัดก็เพราะต้องการวางอะไรบางอย่างให้ตรงตำแหน่ง
 
-To show something near an element, we can use `getBoundingClientRect` to get its coordinates, and then CSS `position` together with `left/top` (or `right/bottom`).
+ถ้าอยากแสดงข้อความใกล้องค์ประกอบหนึ่ง เราใช้ `getBoundingClientRect` หาพิกัดขององค์ประกอบนั้น แล้วใช้ `position` ใน CSS ร่วมกับ `left` และ `top` หรือ `right` และ `bottom` เพื่อกำหนดตำแหน่งข้อความ
 
-For instance, the function `createMessageUnder(elem, html)` below shows the message under `elem`:
+เช่น ฟังก์ชัน (function) `createMessageUnder(elem, html)` ข้างล่างนี้สร้างกล่องข้อความที่จะวางไว้ใต้ `elem`
 
 ```js
 let elem = document.getElementById("coords-show-mark");
 
 function createMessageUnder(elem, html) {
-  // create message element
+  // สร้างองค์ประกอบสำหรับแสดงข้อความ
   let message = document.createElement('div');
-  // better to use a css class for the style here
+  // ในทางปฏิบัติควรกำหนดสไตล์ (style) นี้ไว้ในคลาส CSS (CSS class)
   message.style.cssText = "position:fixed; color: red";
 
 *!*
-  // assign coordinates, don't forget "px"!
+  // กำหนดพิกัด อย่าลืมเติมหน่วย "px"
   let coords = elem.getBoundingClientRect();
 
   message.style.left = coords.left + "px";
@@ -172,45 +172,45 @@ function createMessageUnder(elem, html) {
   return message;
 }
 
-// Usage:
-// add it for 5 seconds in the document
+// วิธีใช้
+// เพิ่มข้อความลงในเอกสาร แล้วลบออกเมื่อผ่านไป 5 วินาที
 let message = createMessageUnder(elem, 'Hello, world!');
 document.body.append(message);
 setTimeout(() => message.remove(), 5000);
 ```
 
 ```online
-Click the button to run it:
+ลองคลิกปุ่มนี้เพื่อให้ข้อความ `Hello, world!` ปรากฏใต้ปุ่ม
 
 <button id="coords-show-mark">Button with id="coords-show-mark", the message will appear under it</button>
 ```
 
-The code can be modified to show the message at the left, right, below, apply CSS animations to "fade it in" and so on. That's easy, as we have all the coordinates and sizes of the element.
+เมื่อรู้ทั้งพิกัดและขนาดขององค์ประกอบ เราก็ปรับโค้ดให้แสดงข้อความทางซ้าย ทางขวา หรือด้านล่างได้ จะใช้ภาพเคลื่อนไหวใน CSS (CSS animation) ทำให้ข้อความค่อย ๆ ปรากฏขึ้นก็ได้เช่นกัน
 
-But note the important detail: when the page is scrolled, the message flows away from the button.
+แต่มีจุดสำคัญที่อยากให้สังเกต ลองเลื่อนหน้าเว็บขณะที่ข้อความยังแสดงอยู่ จะเห็นว่าข้อความกับปุ่มแยกออกจากกัน
 
-The reason is obvious: the message element relies on `position:fixed`, so it remains at the same place of the window while the page scrolls away.
+นั่นเพราะเราใช้ `position:fixed` กับกล่องข้อความ กล่องจึงอยู่ที่เดิมในหน้าต่าง ขณะที่ปุ่มเลื่อนไปพร้อมกับเนื้อหาของหน้าเว็บ
 
-To change that, we need to use document-based coordinates and `position:absolute`.
+ถ้าอยากให้ข้อความเลื่อนไปพร้อมปุ่ม เราจะใช้พิกัดเทียบกับเอกสารร่วมกับ `position:absolute`
 
-## Document coordinates [#getCoords]
+## พิกัดเทียบกับเอกสาร [#getCoords]
 
-Document-relative coordinates start from the upper-left corner of the document, not the window.
+จุดเริ่มต้นของพิกัดแบบนี้อยู่ที่มุมซ้ายบนของเอกสาร แม้ว่ามุมนั้นจะเลื่อนพ้นหน้าต่างไปแล้วก็ตาม
 
-In CSS, window coordinates correspond to `position:fixed`, while document coordinates are similar to `position:absolute` on top.
+ในตัวอย่างของเรา พิกัดเทียบกับหน้าต่างใช้คู่กับ `position:fixed` ส่วนพิกัดเทียบกับเอกสารใช้คู่กับ `position:absolute` เมื่อวางองค์ประกอบโดยอ้างอิงจุดเริ่มต้นของเอกสาร
 
-We can use `position:absolute` and `top/left` to put something at a certain place of the document, so that it remains there during a page scroll. But we need the right coordinates first.
+เราใช้ `position:absolute` ร่วมกับ `top` และ `left` วางข้อความไว้ที่ตำแหน่งหนึ่งในเอกสารได้ เมื่อเลื่อนหน้าเว็บ ข้อความก็จะยังอยู่ตรงตำแหน่งเดิมในเอกสาร แต่ก่อนอื่นเราต้องหาพิกัดของตำแหน่งนั้นให้ได้
 
-There's no standard method to get the document coordinates of an element. But it's easy to write it.
+ไม่มีเมธอดมาตรฐานที่ให้พิกัดขององค์ประกอบเทียบกับเอกสารได้โดยตรง แต่เราเขียนฟังก์ชันคำนวณเองได้
 
-The two coordinate systems are connected by the formula:
-- `pageY` = `clientY` + height of the scrolled-out vertical part of the document.
-- `pageX` = `clientX` + width of the scrolled-out horizontal part of the document.
+พิกัดทั้งสองระบบสัมพันธ์กันดังนี้
+- `pageY` = `clientY` + ระยะที่เลื่อนหน้าเว็บไปในแนวตั้ง
+- `pageX` = `clientX` + ระยะที่เลื่อนหน้าเว็บไปในแนวนอน
 
-The function `getCoords(elem)` will take window coordinates from `elem.getBoundingClientRect()` and add the current scroll to them:
+ฟังก์ชัน `getCoords(elem)` อ่านพิกัดเทียบกับหน้าต่างจาก `elem.getBoundingClientRect()` แล้วบวกระยะที่เลื่อนหน้าเว็บไปในแต่ละแกน
 
 ```js
-// get document coordinates of the element
+// หาพิกัดขององค์ประกอบเทียบกับเอกสาร
 function getCoords(elem) {
   let box = elem.getBoundingClientRect();
 
@@ -223,9 +223,9 @@ function getCoords(elem) {
 }
 ```
 
-If in the example above we used it with `position:absolute`, then the message would stay near the element on scroll.
+ถ้าเรานำฟังก์ชันนี้ไปใช้กับ `position:absolute` ในตัวอย่างกล่องข้อความข้างบน เมื่อเลื่อนหน้าเว็บ กล่องข้อความก็จะยังอยู่ใต้ปุ่ม
 
-The modified `createMessageUnder` function:
+ลองดูฟังก์ชัน `createMessageUnder` หลังจากแก้ไขแล้ว
 
 ```js
 function createMessageUnder(elem, html) {
@@ -243,13 +243,13 @@ function createMessageUnder(elem, html) {
 }
 ```
 
-## Summary
+## สรุปการใช้พิกัดกับ CSS
 
-Any point on the page has coordinates:
+เราระบุพิกัดของจุดเดียวกันบนหน้าเว็บได้สองแบบ
 
-1. Relative to the window -- `elem.getBoundingClientRect()`.
-2. Relative to the document -- `elem.getBoundingClientRect()` plus the current page scroll.
+1. พิกัดเทียบกับหน้าต่าง อ่านพิกัดของกรอบองค์ประกอบได้จาก `elem.getBoundingClientRect()`
+2. พิกัดเทียบกับเอกสาร นำพิกัดที่ได้จาก `elem.getBoundingClientRect()` มาบวกระยะที่เลื่อนหน้าเว็บไปในแกนนั้น
 
-Window coordinates are great to use with `position:fixed`, and document coordinates do well with `position:absolute`.
+พิกัดเทียบกับหน้าต่างเหมาะกับ `position:fixed` ส่วนพิกัดเทียบกับเอกสารเหมาะกับ `position:absolute` เมื่ออ้างอิงตำแหน่งจากจุดเริ่มต้นของเอกสาร
 
-Both coordinate systems have their pros and cons; there are times we need one or the other one, just like CSS `position` `absolute` and `fixed`.
+พิกัดทั้งสองแบบมีข้อดีและข้อจำกัดต่างกัน เลือกใช้ให้ตรงกับสิ่งที่อยากให้เกิดขึ้นเมื่อเลื่อนหน้าเว็บ เช่นเดียวกับเวลาเลือกระหว่าง `position:absolute` กับ `position:fixed` ใน CSS

@@ -2,11 +2,11 @@ importance: 5
 
 ---
 
-# createTextNode vs innerHTML vs textContent
+# เปรียบเทียบ createTextNode, innerHTML และ textContent
 
-We have an empty DOM element `elem` and a string `text`.
+เรามีองค์ประกอบ (element) ว่างชื่อ `elem` ใน DOM และมีสตริง (string) ชื่อ `text`
 
-Which of these 3 commands will do exactly the same?
+จากสามคำสั่ง (statement) ต่อไปนี้ คำสั่งใดบ้างที่แสดงค่าของ `text` ใน `elem` ได้เหมือนกันทุกประการ?
 
 1. `elem.append(document.createTextNode(text))`
 2. `elem.innerHTML = text`

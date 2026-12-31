@@ -2,18 +2,18 @@ importance: 4
 
 ---
 
-# Create a list
+# สร้างรายการจากข้อความที่ผู้ใช้กรอก
 
-Write an interface to create a list from user input.
+เขียนส่วนติดต่อผู้ใช้ (user interface) สำหรับสร้างรายการจากข้อความที่ผู้ใช้กรอกทีละรายการ
 
-For every list item:
+แต่ละรอบให้ทำดังนี้
 
-1. Ask a user about its content using `prompt`.
-2. Create the `<li>` with it and add it to `<ul>`.
-3. Continue until the user cancels the input (by pressing `key:Esc` or via an empty entry).
+1. ใช้ `prompt` ถามผู้ใช้ว่าจะใส่ข้อความอะไรในรายการ
+2. ถ้าผู้ใช้กรอกข้อความ ให้สร้าง `<li>` ที่มีข้อความนั้นแล้วเพิ่มเข้าไปใน `<ul>`
+3. ทำซ้ำจนกว่าผู้ใช้จะยกเลิก เช่น กด `key:Esc` หรือส่งค่าว่าง
 
-All elements should be created dynamically.
+ให้สร้างองค์ประกอบ (element) ทั้งหมดระหว่างที่โปรแกรมทำงาน
 
-If a user types HTML-tags, they should be treated like a text.
+ถ้าผู้ใช้พิมพ์แท็ก (tag) HTML ให้แสดงแท็กเหล่านั้นเป็นข้อความตามที่พิมพ์
 
 [demo src="solution"]

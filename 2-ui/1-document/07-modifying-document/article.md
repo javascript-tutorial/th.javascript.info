@@ -1,14 +1,14 @@
-# Modifying the document
+# การแก้ไขเอกสาร (document)
 
-DOM modification is the key to creating "live" pages.
+เราทำให้เนื้อหาบนหน้าเว็บเปลี่ยนแปลงได้ด้วยการแก้ไข DOM
 
-Here we'll see how to create new elements "on the fly" and modify the existing page content.
+ในบทนี้เราจะลองสร้างองค์ประกอบ (element) ใหม่ขณะที่หน้าเว็บทำงานอยู่ และแก้ไขเนื้อหาที่มีอยู่แล้วในหน้าเว็บ
 
-## Example: show a message
+## ตัวอย่างการแสดงข้อความด้วย div
 
-Let's demonstrate using an example. We'll add a message on the page that looks nicer than `alert`.
+ลองเพิ่มข้อความลงในหน้าเว็บโดยจัดรูปแบบให้ดูน่าอ่านกว่าใช้ `alert`
 
-Here's how it will look:
+เราอยากให้ข้อความมีหน้าตาแบบนี้
 
 ```html autorun height="80"
 <style>
@@ -28,52 +28,52 @@ Here's how it will look:
 */!*
 ```
 
-That was the HTML example. Now let's create the same `div` with JavaScript (assuming that the styles are in the HTML/CSS already).
+ตัวอย่างข้างบนใช้ HTML คราวนี้เราลองสร้าง `div` แบบเดียวกันด้วย JavaScript โดยสมมติว่าเรากำหนดรูปแบบใน HTML/CSS ไว้แล้ว
 
-## Creating an element
+## สร้างองค์ประกอบด้วย createElement
 
-To create DOM nodes, there are two methods:
+ในบทนี้เราจะใช้เมธอด (method) สองตัวสำหรับสร้างโหนด (node) ใน DOM
 
 `document.createElement(tag)`
-: Creates a new *element node* with the given tag:
+: สร้าง*โหนดองค์ประกอบ (element node)* ตามชื่อแท็ก (tag) ที่ระบุ เช่น
 
     ```js
     let div = document.createElement('div');
     ```
 
 `document.createTextNode(text)`
-: Creates a new *text node* with the given text:
+: สร้าง*โหนดข้อความ (text node)* ที่มีข้อความตามที่ระบุ เช่น
 
     ```js
     let textNode = document.createTextNode('Here I am');
     ```
 
-Most of the time we need to create element nodes, such as the `div` for the message.
+ส่วนใหญ่เราจะสร้างโหนดองค์ประกอบ เช่น `div` ที่ใช้แสดงข้อความของเรา
 
-### Creating the message
+### สร้างกล่องข้อความด้วย div
 
-Creating the message div takes 3 steps:
+เราสร้าง `div` สำหรับแสดงข้อความได้ใน 3 ขั้นตอน
 
 ```js
-// 1. Create <div> element
+// 1. สร้างองค์ประกอบ <div>
 let div = document.createElement('div');
 
-// 2. Set its class to "alert"
+// 2. กำหนดคลาส (class) เป็น "alert"
 div.className = "alert";
 
-// 3. Fill it with the content
+// 3. ใส่เนื้อหา
 div.innerHTML = "<strong>Hi there!</strong> You've read an important message.";
 ```
 
-We've created the element. But as of now it's only in a variable named `div`, not in the page yet. So we can't see it.
+ตอนนี้เราสร้างองค์ประกอบขึ้นมาแล้ว และมีตัวแปร (variable) `div` อ้างถึงองค์ประกอบนั้น แต่เรายังไม่เห็นกล่องข้อความ เพราะยังไม่ได้ใส่องค์ประกอบนี้ลงในหน้าเว็บ
 
-## Insertion methods
+## เมธอดสำหรับแทรกโหนดใน DOM
 
-To make the `div` show up, we need to insert it somewhere into `document`. For instance, into `<body>` element, referenced by `document.body`.
+ถ้าอยากให้กล่องข้อความปรากฏบนหน้าเว็บ เราต้องแทรก `div` เข้าไปที่ใดที่หนึ่งใน `document` เช่น ในองค์ประกอบ `<body>` ที่เราเข้าถึงได้ผ่าน `document.body`
 
-There's a special method `append` for that: `document.body.append(div)`.
+เราใช้เมธอด `append` ได้เลย โดยเรียก `document.body.append(div)`
 
-Here's the full code:
+ลองดูโค้ด (code) ทั้งหมดเมื่อรันใน `<body>`
 
 ```html run height="80"
 <style>
@@ -97,21 +97,21 @@ Here's the full code:
 </script>
 ```
 
-Here we called `append` on `document.body`, but we can call `append` method on any other element, to put another element into it. For instance, we can append something to `<div>` by calling `div.append(anotherElement)`.
+ในตัวอย่างนี้เราเรียก `append` กับ `document.body` เราจะเรียกเมธอดนี้กับองค์ประกอบอื่นเพื่อเพิ่มเนื้อหาต่อท้ายข้างในองค์ประกอบนั้นก็ได้ เช่น ถ้าอยากเพิ่มอีกองค์ประกอบเข้าไปใน `<div>` ก็เรียก `div.append(anotherElement)`
 
-Here are more insertion methods, they specify different places where to insert:
+เรายังเลือกใช้เมธอดอื่นได้ตามตำแหน่งที่ต้องการแทรกโหนดหรือสตริง (string)
 
-- `node.append(...nodes or strings)` -- append nodes or strings *at the end* of `node`,
-- `node.prepend(...nodes or strings)` -- insert nodes or strings *at the beginning* of `node`,
-- `node.before(...nodes or strings)` –- insert nodes or strings *before* `node`,
-- `node.after(...nodes or strings)` –- insert nodes or strings *after* `node`,
-- `node.replaceWith(...nodes or strings)` –- replaces `node` with the given nodes or strings.
+- `node.append(...nodes or strings)` แทรกที่*ท้าย*เนื้อหาภายใน `node`
+- `node.prepend(...nodes or strings)` แทรกที่*ต้น*เนื้อหาภายใน `node`
+- `node.before(...nodes or strings)` แทรกไว้*ก่อน* `node`
+- `node.after(...nodes or strings)` แทรกไว้*หลัง* `node`
+- `node.replaceWith(...nodes or strings)` แทนที่ `node` ด้วยโหนดหรือสตริงที่ส่งเข้าไป
 
-Arguments of these methods are an arbitrary list of DOM nodes to insert, or text strings (that become text nodes automatically).
+แต่ละเมธอดรับอาร์กิวเมนต์ (argument) ได้หลายตัว เราส่งทั้งโหนดใน DOM และสตริงรวมกันได้ สตริงจะกลายเป็นโหนดข้อความโดยอัตโนมัติ
 
-Let's see them in action.
+ลองดูว่าเมื่อเรียกแล้วจะเกิดอะไรขึ้น
 
-Here's an example of using these methods to add items to a list and the text before/after it:
+ตัวอย่างนี้เพิ่มรายการย่อยเข้าไปใน `<ol>` และใส่ข้อความไว้ทั้งก่อนและหลัง `<ol>`
 
 ```html autorun
 <ol id="ol">
@@ -121,24 +121,24 @@ Here's an example of using these methods to add items to a list and the text bef
 </ol>
 
 <script>
-  ol.before('before'); // insert string "before" before <ol>
-  ol.after('after'); // insert string "after" after <ol>
+  ol.before('before'); // แทรกสตริง "before" ไว้ก่อน <ol>
+  ol.after('after'); // แทรกสตริง "after" ไว้หลัง <ol>
 
   let liFirst = document.createElement('li');
   liFirst.innerHTML = 'prepend';
-  ol.prepend(liFirst); // insert liFirst at the beginning of <ol>
+  ol.prepend(liFirst); // แทรก liFirst ไว้เป็นรายการแรกใน <ol>
 
   let liLast = document.createElement('li');
   liLast.innerHTML = 'append';
-  ol.append(liLast); // insert liLast at the end of <ol>
+  ol.append(liLast); // แทรก liLast ไว้เป็นรายการสุดท้ายใน <ol>
 </script>
 ```
 
-Here's a visual picture of what the methods do:
+ภาพนี้แสดงตำแหน่งที่แต่ละเมธอดใช้แทรกเนื้อหา
 
-![](before-prepend-append-after.svg)
+![|alt="ol.before และ ol.after แทรกด้านนอกก่อนและหลัง ol ส่วน ol.prepend และ ol.append แทรกด้านในก่อน li ตัวแรกและหลัง li ตัวสุดท้ายตามลำดับ"](before-prepend-append-after.svg)
 
-So the final list will be:
+หลังจากแทรกครบแล้ว เราจะได้รายการแบบนี้
 
 ```html
 before
@@ -152,9 +152,9 @@ before
 after
 ```
 
-As said, these methods can insert multiple nodes and text pieces in a single call.
+เราเรียกเมธอดเหล่านี้เพียงครั้งเดียวเพื่อแทรกทั้งโหนดและข้อความหลายชิ้นพร้อมกันได้
 
-For instance, here a string and an element are inserted:
+ตัวอย่างนี้แทรกสตริงกับองค์ประกอบไว้ก่อน `div` ในคราวเดียวกัน
 
 ```html run
 <div id="div"></div>
@@ -163,9 +163,9 @@ For instance, here a string and an element are inserted:
 </script>
 ```
 
-Please note: the text is inserted "as text", not "as HTML", with proper escaping of characters such as `<`, `>`.
+สังเกตว่าเราจะเห็น `<p>Hello</p>` เป็นข้อความบนหน้าเว็บ เบราว์เซอร์ (browser) ไม่ได้สร้างย่อหน้าใหม่ขึ้นมา เมื่อเขียนผลลัพธ์ในรูป HTML จึงต้องแทนอักขระพิเศษ (escape) อย่าง `<` และ `>` ด้วย `&lt;` และ `&gt;` ตามลำดับ
 
-So the final HTML is:
+เราจึงได้ HTML ที่เทียบเท่ากับตัวอย่างนี้
 
 ```html run
 *!*
@@ -175,26 +175,26 @@ So the final HTML is:
 <div id="div"></div>
 ```
 
-In other words, strings are inserted in a safe way, like `elem.textContent` does it.
+สตริงที่เราแทรกจะแสดงเป็นข้อความเช่นเดียวกับเมื่อใช้ `elem.textContent` เราจึงไม่ต้องกังวลว่าเบราว์เซอร์จะตีความแท็กในสตริงเป็น HTML
 
-So, these methods can only be used to insert DOM nodes or text pieces.
+เมธอดที่เราเพิ่งใช้จึงเหมาะกับการแทรกโหนดใน DOM หรือข้อความเท่านั้น
 
-But what if we'd like to insert an HTML string "as html", with all tags and stuff working, in the same manner as `elem.innerHTML` does it?
+แล้วถ้าเรามีสตริง HTML และต้องการให้แท็กในสตริงทำงานเหมือนตอนกำหนดค่าให้ `elem.innerHTML` ล่ะ?
 
-## insertAdjacentHTML/Text/Element
+## แทรกเนื้อหาด้วย insertAdjacentHTML/Text/Element
 
-For that we can use another, pretty versatile method: `elem.insertAdjacentHTML(where, html)`.
+เราใช้เมธอด `elem.insertAdjacentHTML(where, html)` ได้ เมธอดนี้เลือกตำแหน่งที่แทรกได้หลายแบบ
 
-The first parameter is a code word, specifying where to insert relative to `elem`. Must be one of the following:
+พารามิเตอร์ (parameter) ตัวแรกระบุตำแหน่งที่จะวางเนื้อหาเทียบกับ `elem` โดยต้องใช้ค่าใดค่าหนึ่งต่อไปนี้
 
-- `"beforebegin"` -- insert `html` immediately before `elem`,
-- `"afterbegin"` -- insert `html` into `elem`, at the beginning,
-- `"beforeend"` -- insert `html` into `elem`, at the end,
-- `"afterend"` -- insert `html` immediately after `elem`.
+- `"beforebegin"` แทรก `html` ไว้ก่อน `elem` ทันที
+- `"afterbegin"` แทรก `html` ที่ต้นเนื้อหาภายใน `elem`
+- `"beforeend"` แทรก `html` ที่ท้ายเนื้อหาภายใน `elem`
+- `"afterend"` แทรก `html` ไว้หลัง `elem` ทันที
 
-The second parameter is an HTML string, that is inserted "as HTML".
+พารามิเตอร์ตัวที่สองคือสตริง HTML ที่เบราว์เซอร์จะแปลความหมายเป็น HTML ก่อนแทรก
 
-For instance:
+ลองแทรกย่อหน้าไว้ก่อนและหลัง `div`
 
 ```html run
 <div id="div"></div>
@@ -204,7 +204,7 @@ For instance:
 </script>
 ```
 
-...Would lead to:
+ผลที่ได้เหมือนกับเขียน HTML แบบนี้
 
 ```html run
 <p>Hello</p>
@@ -212,22 +212,22 @@ For instance:
 <p>Bye</p>
 ```
 
-That's how we can append arbitrary HTML to the page.
+เราจึงใช้วิธีนี้เพิ่ม HTML ที่ต้องการลงในหน้าเว็บได้
 
-Here's the picture of insertion variants:
+ดูตำแหน่งที่เลือกได้ทั้งสี่ตำแหน่งจากภาพนี้
 
-![](insert-adjacent.svg)
+![|alt="เมื่อเรียก ol.insertAdjacentHTML ค่า beforebegin และ afterend จะแทรกนอก ol ส่วน afterbegin จะแทรกก่อน li ตัวแรก และ beforeend จะแทรกหลัง li ตัวสุดท้ายภายใน ol"](insert-adjacent.svg)
 
-We can easily notice similarities between this and the previous picture. The insertion points are actually the same, but this method inserts HTML.
+ลองเทียบกับภาพก่อนหน้า จะเห็นว่าตำแหน่งที่แทรกตรงกันทั้งสี่จุด ต่างกันตรงที่คราวนี้เราแทรก HTML ได้
 
-The method has two brothers:
+ยังมีอีกสองเมธอดที่ใช้รูปแบบการเรียกเดียวกัน
 
-- `elem.insertAdjacentText(where, text)` -- the same syntax, but a string of `text` is inserted "as text" instead of HTML,
-- `elem.insertAdjacentElement(where, elem)` -- the same syntax, but inserts an element.
+- `elem.insertAdjacentText(where, text)` แทรกสตริง `text` เป็นข้อความ จึงแสดงแท็กที่อยู่ในสตริงตามตัวอักษร
+- `elem.insertAdjacentElement(where, elem)` แทรกองค์ประกอบที่ส่งเป็นอาร์กิวเมนต์ตัวที่สอง
 
-They exist mainly to make the syntax "uniform". In practice, only `insertAdjacentHTML` is used most of the time. Because for elements and text, we have methods `append/prepend/before/after` -- they are shorter to write and can insert nodes/text pieces.
+สองเมธอดนี้ทำให้เราใช้รูปแบบเดียวกันได้กับเนื้อหาทั้งสามแบบ แต่ในทางปฏิบัติ เมธอดที่ใช้บ่อยในกลุ่มนี้คือ `insertAdjacentHTML` เพราะถ้าจะแทรกองค์ประกอบหรือข้อความ เรามี `append`, `prepend`, `before` และ `after` ที่เขียนสั้นกว่า และแทรกได้ทั้งโหนดกับข้อความ
 
-So here's an alternative variant of showing a message:
+ลองใช้ `insertAdjacentHTML` แสดงกล่องข้อความเดิมอีกวิธีหนึ่ง
 
 ```html run
 <style>
@@ -247,11 +247,11 @@ So here's an alternative variant of showing a message:
 </script>
 ```
 
-## Node removal
+## ลบโหนดด้วย remove
 
-To remove a node, there's a method `node.remove()`.
+เมื่อต้องการลบโหนด ให้เรียก `node.remove()`
 
-Let's make our message disappear after a second:
+ลองทำให้กล่องข้อความหายไปหลังจากผ่านไปหนึ่งวินาที
 
 ```html run untrusted
 <style>
@@ -276,32 +276,32 @@ Let's make our message disappear after a second:
 </script>
 ```
 
-Please note: if we want to *move* an element to another place -- there's no need to remove it from the old one.
+แต่ถ้าเราแค่ต้องการ*ย้าย*องค์ประกอบไปไว้ที่อื่น เราไม่ต้องลบออกจากตำแหน่งเดิมก่อน
 
-**All insertion methods automatically remove the node from the old place.**
+**เมธอดแทรกโหนดทุกเมธอดจะนำโหนดที่เราแทรกออกจากตำแหน่งเดิมให้โดยอัตโนมัติ**
 
-For instance, let's swap elements:
+ตัวอย่างเช่น ลองสลับตำแหน่งของสององค์ประกอบนี้
 
 ```html run height=50
 <div id="first">First</div>
 <div id="second">Second</div>
 <script>
-  // no need to call remove
-  second.after(first); // take #second and after it insert #first
+  // ไม่ต้องเรียก remove ก่อน
+  second.after(first); // ย้าย #first ไปไว้หลัง #second
 </script>
 ```
 
-## Cloning nodes: cloneNode
+## ทำสำเนา (clone) โหนดด้วย cloneNode
 
-How to insert one more similar message?
+ถ้าอยากเพิ่มกล่องข้อความอีกกล่องที่มีหน้าตาเหมือนเดิม จะทำอย่างไรดี?
 
-We could make a function and put the code there. But the alternative way would be to *clone* the existing `div` and modify the text inside it (if needed).
+เราอาจนำโค้ดสร้างกล่องข้อความไปเขียนเป็นฟังก์ชัน (function) แล้วเรียกใช้ซ้ำ หรือจะ*ทำสำเนา* `div` ที่มีอยู่แล้วค่อยแก้ข้อความข้างในตามต้องการก็ได้
 
-Sometimes when we have a big element, that may be faster and simpler.
+ถ้าองค์ประกอบนั้นมีเนื้อหาข้างในมาก การทำสำเนาอาจง่ายและเร็วกว่าการสร้างใหม่ทีละส่วน
 
-- The call `elem.cloneNode(true)` creates a "deep" clone of the element -- with all attributes and subelements. If we call `elem.cloneNode(false)`, then the clone is made without child elements.
+- `elem.cloneNode(true)` ทำสำเนาองค์ประกอบแบบลึก (deep clone) โดยคัดลอกทั้งแอตทริบิวต์ (attribute) และโหนดลูกหลาน (descendant) ทุกระดับ ส่วน `elem.cloneNode(false)` คัดลอกองค์ประกอบพร้อมแอตทริบิวต์ แต่ไม่คัดลอกโหนดลูก (child node)
 
-An example of copying the message:
+ลองทำสำเนากล่องข้อความแล้วเปลี่ยนเฉพาะคำทักทายในสำเนา สังเกตว่า `id` ก็ถูกคัดลอกไปด้วย เวลาใช้งานจริงในหน้าเดียวกันจึงควรระวังไม่ให้ `id` ซ้ำกัน
 
 ```html run height="120"
 <style>
@@ -320,21 +320,21 @@ An example of copying the message:
 
 <script>
 *!*
-  let div2 = div.cloneNode(true); // clone the message
-  div2.querySelector('strong').innerHTML = 'Bye there!'; // change the clone
+  let div2 = div.cloneNode(true); // ทำสำเนากล่องข้อความ
+  div2.querySelector('strong').innerHTML = 'Bye there!'; // แก้ข้อความในสำเนา
 
-  div.after(div2); // show the clone after the existing div
+  div.after(div2); // แสดงสำเนาต่อจาก div เดิม
 */!*
 </script>
 ```
 
-## DocumentFragment [#document-fragment]
+## รวมโหนดไว้ใน DocumentFragment [#document-fragment]
 
-`DocumentFragment` is a special DOM node that serves as a wrapper to pass around lists of nodes.
+`DocumentFragment` เป็นโหนดพิเศษใน DOM ที่ใช้รวบรวมโหนดหลาย ๆ ตัวไว้ด้วยกัน เพื่อให้เราส่งต่อทั้งกลุ่มได้ในคราวเดียว
 
-We can append other nodes to it, but when we insert it somewhere, then its content is inserted instead.
+เราเพิ่มโหนดอื่นเข้าไปใน `DocumentFragment` ได้ พอเราแทรก `DocumentFragment` ลงไปที่ไหน โหนดที่อยู่ข้างในก็จะย้ายไปอยู่ตรงนั้น โดยไม่มี `DocumentFragment` ครอบอยู่อีกชั้น
 
-For example, `getListContent` below generates a fragment with `<li>` items, that are later inserted into `<ul>`:
+เช่น ฟังก์ชัน `getListContent` ข้างล่างนี้สร้าง `DocumentFragment` ที่มี `<li>` หลายตัว จากนั้นเราก็นำรายการเหล่านี้ไปใส่ใน `<ul>`
 
 ```html run
 <ul id="ul"></ul>
@@ -358,7 +358,7 @@ ul.append(getListContent()); // (*)
 </script>
 ```
 
-Please note, at the last line `(*)` we append `DocumentFragment`, but it "blends in", so the resulting structure will be:
+สังเกตบรรทัดสุดท้าย `(*)` เราส่ง `DocumentFragment` ให้ `append` แต่สิ่งที่กลายเป็นโหนดลูกของ `<ul>` คือ `<li>` ทั้งสามตัว ถ้าดูเฉพาะโครงสร้างของรายการ จะเห็นแบบนี้
 
 ```html
 <ul>
@@ -368,7 +368,7 @@ Please note, at the last line `(*)` we append `DocumentFragment`, but it "blends
 </ul>
 ```
 
-`DocumentFragment` is rarely used explicitly. Why append to a special kind of node, if we can return an array of nodes instead? Rewritten example:
+เราไม่ค่อยต้องสร้าง `DocumentFragment` เอง เพราะเราจะให้ฟังก์ชันคืนค่า (return) เป็นอาร์เรย์ (array) ของโหนดแล้วส่งแต่ละโหนดให้ `append` โดยตรงก็ได้ ลองเขียนตัวอย่างเดิมอีกครั้ง
 
 ```html run
 <ul id="ul"></ul>
@@ -387,27 +387,27 @@ function getListContent() {
 }
 
 *!*
-ul.append(...getListContent()); // append + "..." operator = friends!
+ul.append(...getListContent()); // ใช้ ... กระจายโหนดในอาร์เรย์เป็นอาร์กิวเมนต์ของ append
 */!*
 </script>
 ```
 
-We mention `DocumentFragment` mainly because there are some concepts on top of it, like [template](info:template-element) element, that we'll cover much later.
+เหตุผลหลักที่เราแนะนำ `DocumentFragment` ไว้ตรงนี้คือยังมีเรื่องอื่นที่อาศัยโหนดชนิดนี้ เช่น องค์ประกอบ [template](info:template-element) ซึ่งเราจะได้เรียนกันในบทหลัง ๆ
 
-## Old-school insert/remove methods
+## เมธอดรุ่นเก่าสำหรับแทรกและลบโหนดใน DOM
 
 [old]
 
-There are also "old school" DOM manipulation methods, existing for historical reasons.
+DOM ยังมีเมธอดสำหรับแก้ไขเอกสารที่ใช้กันมาตั้งแต่ยุคแรก ๆ อยู่ด้วย
 
-These methods come from really ancient times. Nowadays, there's no reason to use them, as modern methods, such as `append`, `prepend`, `before`, `after`, `remove`, `replaceWith`, are more flexible.
+ทุกวันนี้เรามี `append`, `prepend`, `before`, `after`, `remove` และ `replaceWith` ที่ยืดหยุ่นกว่า งานอย่างที่เราทำกันในบทนี้จึงมักไม่จำเป็นต้องใช้เมธอดรุ่นเก่า
 
-The only reason we list these methods here is that you can find them in many old scripts:
+แต่เวลาอ่านสคริปต์ (script) เก่า ๆ เราอาจพบเมธอดเหล่านี้ได้บ่อย ลองทำความรู้จักไว้สักหน่อย
 
 `parentElem.appendChild(node)`
-: Appends `node` as the last child of `parentElem`.
+: เพิ่ม `node` เป็นโหนดลูกตัวสุดท้ายของ `parentElem`
 
-    The following example adds a new `<li>` to the end of `<ol>`:
+    ตัวอย่างนี้เพิ่ม `<li>` ตัวใหม่ไว้ท้ายรายการ `<ol>`
 
     ```html run height=100
     <ol id="list">
@@ -425,9 +425,9 @@ The only reason we list these methods here is that you can find them in many old
     ```
 
 `parentElem.insertBefore(node, nextSibling)`
-: Inserts `node` before `nextSibling` into `parentElem`.
+: แทรก `node` ไว้ใน `parentElem` ก่อนโหนดลูกที่ระบุด้วย `nextSibling`
 
-    The following code inserts a new list item before the second `<li>`:
+    โค้ดนี้แทรกรายการใหม่ไว้ก่อน `<li>` ตัวที่สอง
 
     ```html run height=100
     <ol id="list">
@@ -444,19 +444,19 @@ The only reason we list these methods here is that you can find them in many old
     */!*
     </script>
     ```
-    To insert `newLi` as the first element, we can do it like this:
+    ถ้าต้องการแทรก `newLi` ไว้เป็นตัวแรกของรายการ ก็เขียนได้อย่างนี้
 
     ```js
     list.insertBefore(newLi, list.firstChild);
     ```
 
 `parentElem.replaceChild(node, oldChild)`
-: Replaces `oldChild` with `node` among children of `parentElem`.
+: นำ `node` มาแทนที่ `oldChild` ซึ่งเป็นโหนดลูกของ `parentElem`
 
 `parentElem.removeChild(node)`
-: Removes `node` from `parentElem` (assuming `node` is its child).
+: ลบ `node` ออกจาก `parentElem` โดย `node` ต้องเป็นโหนดลูกของ `parentElem`
 
-    The following example removes first `<li>` from `<ol>`:
+    ตัวอย่างนี้ลบ `<li>` ตัวแรกออกจาก `<ol>`
 
     ```html run height=100
     <ol id="list">
@@ -471,13 +471,13 @@ The only reason we list these methods here is that you can find them in many old
     </script>
     ```
 
-All these methods return the inserted/removed node. In other words, `parentElem.appendChild(node)` returns `node`. But usually the returned value is not used, we just run the method.
+เมธอดเหล่านี้คืนค่าเป็นโหนดที่แทรกหรือนำออก เช่น `parentElem.appendChild(node)` คืนค่า `node` ที่เพิ่งแทรก ส่วน `parentElem.replaceChild(node, oldChild)` คืนค่า `oldChild` ที่ถูกแทนที่ แต่ส่วนใหญ่เราเรียกใช้เมธอดเหล่านี้โดยไม่ได้นำค่าที่ได้ไปใช้ต่อ
 
-## A word about "document.write"
+## ข้อควรรู้เกี่ยวกับ document.write
 
-There's one more, very ancient method of adding something to a web-page: `document.write`.
+ยังมีอีกวิธีหนึ่งที่ใช้เพิ่มเนื้อหาในหน้าเว็บมาตั้งแต่ยุคแรก ๆ คือ `document.write`
 
-The syntax:
+ลองดูวิธีเรียกใช้
 
 ```html run
 <p>Somewhere in the page...</p>
@@ -489,73 +489,73 @@ The syntax:
 <p>The end</p>
 ```
 
-The call to `document.write(html)` writes the `html` into page "right here and now". The `html` string can be dynamically generated, so it's kind of flexible. We can use JavaScript to create a full-fledged webpage and write it.
+เมื่อเบราว์เซอร์อ่านมาถึง `document.write(html)` ในตัวอย่างนี้ ก็จะเขียน `html` ลงไปตรงตำแหน่งนั้นทันที เราสร้างสตริง `html` ขึ้นมาระหว่างที่สคริปต์ทำงานได้ จึงใช้ JavaScript สร้างเนื้อหาแล้วเขียนออกมาได้ทั้งหน้า
 
-The method comes from times when there was no DOM, no standards... Really old times. It still lives, because there are scripts using it.
+เมธอดนี้มีมาตั้งแต่ก่อนที่จะมี DOM และมาตรฐานอย่างทุกวันนี้ ที่ยังมีอยู่ก็เพราะมีสคริปต์เก่าที่ใช้งานอยู่
 
-In modern scripts we can rarely see it, because of the following important limitation:
+เราแทบไม่เห็น `document.write` ในสคริปต์ใหม่ ๆ เพราะมีข้อจำกัดสำคัญ
 
-**The call to `document.write` only works while the page is loading.**
+**ถ้าต้องการให้ `document.write` แทรกเนื้อหาแบบตัวอย่างข้างบน ต้องเรียกระหว่างที่เบราว์เซอร์กำลังอ่าน HTML ของหน้าเว็บ**
 
-If we call it afterwards, the existing document content is erased.
+ถ้าเรียกหลังจากหน้าเว็บโหลดเสร็จแล้ว เนื้อหาเดิมของเอกสารอาจถูกลบทิ้งทั้งหมด
 
-For instance:
+ลองดูว่าเกิดอะไรขึ้นเมื่อเราเลื่อนเวลาเรียกออกไปหนึ่งวินาที
 
 ```html run
 <p>After one second the contents of this page will be replaced...</p>
 *!*
 <script>
-  // document.write after 1 second
-  // that's after the page loaded, so it erases the existing content
+  // เรียก document.write หลังจากผ่านไป 1 วินาที
+  // ตอนนั้นหน้านี้โหลดเสร็จแล้ว เนื้อหาเดิมจึงถูกลบทิ้ง
   setTimeout(() => document.write('<b>...By this.</b>'), 1000);
 </script>
 */!*
 ```
 
-So it's kind of unusable at "after loaded" stage, unlike other DOM methods we covered above.
+จากตัวอย่างนี้จะเห็นว่าเราใช้ `document.write` เพิ่มเนื้อหาต่อจากของเดิมหลังหน้าเว็บโหลดเสร็จแล้วแบบเดียวกับเมธอดอื่นของ DOM ที่เรียนมาไม่ได้
 
-That's the downside.
+นี่คือข้อเสียของ `document.write`
 
-There's an upside also. Technically, when `document.write` is called while the browser is reading ("parsing") incoming HTML, and it writes something, the browser consumes it just as if it were initially there, in the HTML text.
+ส่วนที่เคยเป็นข้อดีอยู่ที่วิธีทำงานของเมธอดนี้ ถ้าเราเรียก `document.write` ระหว่างที่เบราว์เซอร์กำลังแยกวิเคราะห์ (parse) HTML ที่ได้รับ เบราว์เซอร์จะอ่านข้อความที่เขียนเพิ่มเข้ามาเสมือนเป็นส่วนหนึ่งของ HTML ตั้งแต่แรก
 
-So it works blazingly fast, because there's *no DOM modification* involved. It writes directly into the page text, while the DOM is not yet built.
+วิธีนี้จึงอาจทำงานได้เร็ว เพราะเบราว์เซอร์อ่านข้อความที่เพิ่มเข้าไปขณะกำลังสร้าง DOM ได้เลย *ไม่ต้องย้อนกลับไปแก้ไข DOM* ที่สร้างเสร็จแล้ว
 
-So if we need to add a lot of text into HTML dynamically, and we're at page loading phase, and the speed matters, it may help. But in practice these requirements rarely come together. And usually we can see this method in scripts just because they are old.
+ในอดีตวิธีนี้อาจมีประโยชน์เมื่อเราต้องสร้างข้อความจำนวนมากเพื่อเติมลงใน HTML ขณะโหลดหน้าเว็บและต้องการความเร็ว แต่ในทางปฏิบัติเราแทบไม่เจอเงื่อนไขเหล่านี้พร้อมกัน ปัจจุบันจึงมักพบ `document.write` ในสคริปต์เก่า และควรหลีกเลี่ยงการใช้ในโค้ดใหม่
 
-## Summary
+## สรุปวิธีแก้ไข DOM
 
-- Methods to create new nodes:
-    - `document.createElement(tag)` -- creates an element with the given tag,
-    - `document.createTextNode(value)` -- creates a text node (rarely used),
-    - `elem.cloneNode(deep)` -- clones the element, if `deep==true` then with all descendants.  
+- วิธีสร้างโหนดใหม่
+    - `document.createElement(tag)` สร้างองค์ประกอบตามชื่อแท็กที่ระบุ
+    - `document.createTextNode(value)` สร้างโหนดข้อความ เราไม่ค่อยต้องเรียกเมธอดนี้เอง
+    - `elem.cloneNode(deep)` ทำสำเนาองค์ประกอบ ถ้า `deep==true` ก็จะคัดลอกโหนดลูกหลานทุกระดับด้วย
 
-- Insertion and removal:
-    - `node.append(...nodes or strings)` -- insert into `node`, at the end,
-    - `node.prepend(...nodes or strings)` -- insert into `node`, at the beginning,
-    - `node.before(...nodes or strings)` –- insert right before `node`,
-    - `node.after(...nodes or strings)` –- insert right after `node`,
-    - `node.replaceWith(...nodes or strings)` –- replace `node`.
-    - `node.remove()` –- remove the `node`.
+- วิธีแทรกและลบโหนด
+    - `node.append(...nodes or strings)` แทรกที่ท้ายเนื้อหาภายใน `node`
+    - `node.prepend(...nodes or strings)` แทรกที่ต้นเนื้อหาภายใน `node`
+    - `node.before(...nodes or strings)` แทรกไว้ก่อน `node` ทันที
+    - `node.after(...nodes or strings)` แทรกไว้หลัง `node` ทันที
+    - `node.replaceWith(...nodes or strings)` แทนที่ `node`
+    - `node.remove()` ลบ `node`
 
-    Text strings are inserted "as text".
+    ถ้าส่งสตริงให้เมธอดใดในห้าเมธอดแรก สตริงนั้นจะแทรกลงไปเป็นข้อความ
 
-- There are also "old school" methods:
+- เมธอดรุ่นเก่าที่อาจเจอในสคริปต์
     - `parent.appendChild(node)`
     - `parent.insertBefore(node, nextSibling)`
     - `parent.removeChild(node)`
     - `parent.replaceChild(newElem, node)`
 
-    All these methods return `node`.
+    เมธอดทั้งหมดนี้คืนค่า `node` ตามที่เขียนไว้ข้างบน ในสองเมธอดแรกคือโหนดที่แทรก ส่วนสองเมธอดหลังคือโหนดที่นำออก
 
-- Given some HTML in `html`, `elem.insertAdjacentHTML(where, html)` inserts it depending on the value of `where`:
-    - `"beforebegin"` -- insert `html` right before `elem`,
-    - `"afterbegin"` -- insert `html` into `elem`, at the beginning,
-    - `"beforeend"` -- insert `html` into `elem`, at the end,
-    - `"afterend"` -- insert `html` right after `elem`.
+- ถ้า `html` เป็นสตริง HTML เราใช้ `elem.insertAdjacentHTML(where, html)` แทรก HTML ตามตำแหน่งที่ระบุใน `where` ได้
+    - `"beforebegin"` แทรก `html` ไว้ก่อน `elem` ทันที
+    - `"afterbegin"` แทรก `html` ที่ต้นเนื้อหาภายใน `elem`
+    - `"beforeend"` แทรก `html` ที่ท้ายเนื้อหาภายใน `elem`
+    - `"afterend"` แทรก `html` ไว้หลัง `elem` ทันที
 
-    Also there are similar methods, `elem.insertAdjacentText` and `elem.insertAdjacentElement`, that insert text strings and elements, but they are rarely used.
+    ยังมี `elem.insertAdjacentText` กับ `elem.insertAdjacentElement` ที่ใช้แทรกสตริงเป็นข้อความและแทรกองค์ประกอบตามลำดับ แต่เราไม่ค่อยได้ใช้สองเมธอดนี้
 
-- To append HTML to the page before it has finished loading:
+- วิธีเขียน HTML เพิ่มระหว่างที่เบราว์เซอร์กำลังอ่าน HTML
     - `document.write(html)`
 
-    After the page is loaded such a call erases the document. Mostly seen in old scripts.
+    ถ้าเรียกหลังจากหน้าเว็บโหลดเสร็จแล้ว เนื้อหาของเอกสารอาจถูกลบทิ้งทั้งหมด เรามักพบเมธอดนี้ในสคริปต์เก่า

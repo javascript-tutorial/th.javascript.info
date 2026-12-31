@@ -5,37 +5,37 @@ libs:
 ---
 
 
-# Walking the DOM
+# ไล่ดูโหนด (node) ใน DOM
 
-The DOM allows us to do anything with elements and their contents, but first we need to reach the corresponding DOM object.
+เราใช้ DOM จัดการองค์ประกอบ (element) และเนื้อหาข้างในได้ตามต้องการ แต่ก่อนอื่นต้องเข้าถึงออบเจ็กต์ (object) ใน DOM ที่แทนองค์ประกอบนั้นให้ได้ก่อน
 
-All operations on the DOM start with the `document` object. That's the main "entry point" to DOM. From it we can access any node.
+จุดเริ่มต้นในการทำงานกับ DOM คือออบเจ็กต์ `document` จากจุดนี้เราไปถึงโหนดใดก็ได้ในเอกสาร (document)
 
-Here's a picture of links that allow for travel between DOM nodes:
+แผนภาพนี้แสดงวิธีไปจากโหนดหนึ่งไปยังโหนดอื่นใน DOM
 
-![](dom-links.svg)
+![|alt="จาก DIV ใช้ parentNode ขึ้นไปหนึ่งระดับ ใช้ previousSibling และ nextSibling ไปยังโหนดข้าง ๆ ใช้ childNodes ดูโหนดทั้งหมดที่อยู่ถัดลงไปหนึ่งระดับ หรือใช้ firstChild และ lastChild ดูตัวแรกและตัวสุดท้าย"](dom-links.svg)
 
-Let's discuss them in more detail.
+ลองดูทีละส่วนกัน
 
-## On top: documentElement and body
+## โหนดบนสุดของเอกสารอย่าง documentElement และ body
 
-The topmost tree nodes are available directly as `document` properties:
+เราเข้าถึงโหนดที่อยู่ใกล้ยอดต้นไม้ได้โดยตรงผ่านพร็อพเพอร์ตี้ (property) ของ `document`
 
 `<html>` = `document.documentElement`
-: The topmost document node is `document.documentElement`. That's the DOM node of the `<html>` tag.
+: `document.documentElement` คือองค์ประกอบบนสุดของเอกสาร HTML หรือก็คือโหนดที่แทนแท็ก (tag) `<html>`
 
 `<body>` = `document.body`
-: Another widely used DOM node is the `<body>` element -- `document.body`.
+: อีกโหนดหนึ่งที่เราใช้บ่อยคือ `<body>` เข้าถึงได้ทาง `document.body`
 
 `<head>` = `document.head`
-: The `<head>` tag is available as `document.head`.
+: เราเข้าถึง `<head>` ได้ทาง `document.head`
 
-````warn header="There's a catch: `document.body` can be `null`"
-A script cannot access an element that doesn't exist at the moment of running.
+````warn header="ระวัง `document.body` อาจเป็น `null`"
+สคริปต์ (script) เข้าถึงได้เฉพาะองค์ประกอบที่มีอยู่แล้วตอนที่สคริปต์ทำงาน
 
-In particular, if a script is inside `<head>`, then `document.body` is unavailable, because the browser did not read it yet.
+ตัวอย่างเช่น ถ้าเบราว์เซอร์ (browser) รันสคริปต์ใน `<head>` ทันทีที่อ่านมาถึง ตอนนั้นเบราว์เซอร์ยังอ่านไปไม่ถึง `<body>` เราจึงยังเข้าถึง `<body>` ผ่าน `document.body` ไม่ได้
 
-So, in the example below the first `alert` shows `null`:
+ในตัวอย่างด้านล่าง `alert` ครั้งแรกจึงแสดง `From HEAD: null`
 
 ```html run
 <html>
@@ -43,7 +43,7 @@ So, in the example below the first `alert` shows `null`:
 <head>
   <script>
 *!*
-    alert( "From HEAD: " + document.body ); // null, there's no <body> yet
+    alert( "From HEAD: " + document.body ); // From HEAD: null เพราะยังไม่มี <body>
 */!*
   </script>
 </head>
@@ -51,7 +51,7 @@ So, in the example below the first `alert` shows `null`:
 <body>
 
   <script>
-    alert( "From BODY: " + document.body ); // HTMLBodyElement, now it exists
+    alert( "From BODY: " + document.body ); // From BODY: [object HTMLBodyElement] ตอนนี้มี <body> แล้ว
   </script>
 
 </body>
@@ -59,18 +59,18 @@ So, in the example below the first `alert` shows `null`:
 ```
 ````
 
-```smart header="In the DOM world `null` means \"doesn't exist\""
-In the DOM, the `null` value means "doesn't exist" or "no such node".
+```smart header="ค่า `null` ใน DOM บอกอะไรเรา"
+เวลาเราหาโหนดใน DOM แล้วได้ค่า `null` หมายความว่า “ไม่มีโหนดนั้น”
 ```
 
-## Children: childNodes, firstChild, lastChild
+## เข้าถึงลูกด้วย childNodes, firstChild และ lastChild
 
-There are two terms that we'll use from now on:
+ต่อจากนี้เราจะใช้สองคำนี้บ่อย ๆ
 
-- **Child nodes (or children)** -- elements that are direct children. In other words, they are nested exactly in the given one. For instance, `<head>` and `<body>` are children of `<html>` element.
-- **Descendants** -- all elements that are nested in the given one, including children, their children and so on.
+- **โหนดลูก (child node)** หรือเรียกสั้น ๆ ว่าลูก หมายถึงโหนดที่อยู่ถัดลงไปหนึ่งระดับพอดี เช่น `<head>` และ `<body>` เป็นลูกของ `<html>`
+- **โหนดลูกหลาน (descendant)** หมายถึงทุกโหนดที่ซ้อนอยู่ข้างใน ตั้งแต่ลูกโดยตรง ไปจนถึงลูกของลูก และลึกลงไปอีกทุกระดับ
 
-For instance, here `<body>` has children `<div>` and `<ul>` (and few blank text nodes):
+ในตัวอย่างนี้ `<body>` มี `<div>` และ `<ul>` เป็นลูก รวมทั้งโหนดข้อความ (text node) อีกไม่กี่โหนดที่มีแต่ช่องว่างและการขึ้นบรรทัดใหม่
 
 ```html run
 <html>
@@ -86,11 +86,11 @@ For instance, here `<body>` has children `<div>` and `<ul>` (and few blank text 
 </html>
 ```
 
-...And descendants of `<body>` are not only direct children `<div>`, `<ul>` but also more deeply nested elements, such as `<li>` (a child of `<ul>`) and `<b>` (a child of `<li>`) -- the entire subtree.
+ถ้านับลูกหลานของ `<body>` เราจะรวมทุกโหนดที่อยู่ใต้ `<body>` ทั้ง `<div>` และ `<ul>` ที่เป็นลูกโดยตรง ตลอดจน `<li>` ที่เป็นลูกของ `<ul>` และ `<b>` ที่เป็นลูกของ `<li>` ด้วย
 
-**The `childNodes` collection lists all child nodes, including text nodes.**
+**คอลเลกชัน (collection) `childNodes` มีโหนดลูกทุกตัว รวมถึงโหนดข้อความด้วย**
 
-The example below shows children of `document.body`:
+ลองไล่ดูโหนดลูกของ `document.body` ทีละตัว
 
 ```html run
 <html>
@@ -106,7 +106,7 @@ The example below shows children of `document.body`:
   <script>
 *!*
     for (let i = 0; i < document.body.childNodes.length; i++) {
-      alert( document.body.childNodes[i] ); // Text, DIV, Text, UL, ..., SCRIPT
+      alert( document.body.childNodes[i] ); // ลำดับโหนดคือ Text, DIV, Text, UL, ..., SCRIPT
     }
 */!*
   </script>
@@ -115,76 +115,76 @@ The example below shows children of `document.body`:
 </html>
 ```
 
-Please note an interesting detail here. If we run the example above, the last element shown is `<script>`. In fact, the document has more stuff below, but at the moment of the script execution the browser did not read it yet, so the script doesn't see it.
+สังเกตว่าองค์ประกอบสุดท้ายที่แสดงคือ `<script>` ทั้งที่ยังมีข้อความอยู่ข้างล่างอีก นั่นเพราะตอนที่สคริปต์ทำงาน เบราว์เซอร์ยังอ่านไปไม่ถึงข้อความส่วนนั้น สคริปต์จึงยังมองไม่เห็น
 
-**Properties `firstChild` and `lastChild` give fast access to the first and last children.**
+**ถ้าอยากได้ลูกตัวแรกหรือตัวสุดท้าย เราใช้ `firstChild` และ `lastChild` ได้เลย**
 
-They are just shorthands. If there exist child nodes, then the following is always true:
+ทั้งสองเป็นทางลัด เมื่อ `elem` มีโหนดลูก การเปรียบเทียบทั้งสองบรรทัดนี้จะได้ `true` เสมอ
 ```js
 elem.childNodes[0] === elem.firstChild
 elem.childNodes[elem.childNodes.length - 1] === elem.lastChild
 ```
 
-There's also a special function `elem.hasChildNodes()` to check whether there are any child nodes.
+ถ้าอยากตรวจว่า `elem` มีโหนดลูกหรือไม่ ก็เรียกเมธอด (method) `elem.hasChildNodes()` ได้
 
-### DOM collections
+### คอลเลกชันใน DOM
 
-As we can see, `childNodes` looks like an array. But actually it's not an array, but rather a *collection* -- a special array-like iterable object.
+แม้ `childNodes` จะดูเหมือนอาร์เรย์ (array) แต่จริง ๆ แล้วเป็น *คอลเลกชัน* ซึ่งเป็นออบเจ็กต์ที่เข้าถึงสมาชิกตามตำแหน่งได้คล้ายอาร์เรย์ (array-like) และวนดูสมาชิกได้ทีละตัว (iterable)
 
-There are two important consequences:
+ความแตกต่างนี้มีผลกับวิธีใช้อยู่สองข้อ
 
-1. We can use `for..of` to iterate over it:
+1. เราใช้ `for..of` วนดูสมาชิกในคอลเลกชันได้
   ```js
   for (let node of document.body.childNodes) {
-    alert(node); // shows all nodes from the collection
+    alert(node); // แสดงโหนดทุกตัวในคอลเลกชันทีละตัว
   }
   ```
-  That's because it's iterable (provides the `Symbol.iterator` property, as required).
+  ที่ทำได้เพราะคอลเลกชันนี้เป็น iterable จึงมีพร็อพเพอร์ตี้ `Symbol.iterator` ให้ใช้ตามที่ภาษากำหนด
 
-2. Array methods won't work, because it's not an array:
+2. เราเรียกเมธอดของอาร์เรย์อย่าง `filter` จาก `childNodes` โดยตรงไม่ได้ เพราะ `childNodes` ไม่ใช่อาร์เรย์
   ```js run
-  alert(document.body.childNodes.filter); // undefined (there's no filter method!)
+  alert(document.body.childNodes.filter); // undefined เพราะไม่มีเมธอด filter
   ```
 
-The first thing is nice. The second is tolerable, because we can use `Array.from` to create a "real" array from the collection, if we want array methods:
+เราจึงวนดูโหนดด้วย `for..of` ได้เลย ส่วนเวลาอยากใช้เมธอดของอาร์เรย์ ก็ใช้ `Array.from` สร้างอาร์เรย์จากคอลเลกชันก่อน
 
   ```js run
   alert( Array.from(document.body.childNodes).filter ); // function
   ```
 
-```warn header="DOM collections are read-only"
-DOM collections, and even more -- *all* navigation properties listed in this chapter are read-only.
+```warn header="คอลเลกชันที่ใช้ไล่ดูโหนดใน DOM อ่านได้อย่างเดียว"
+คอลเลกชัน `childNodes` และพร็อพเพอร์ตี้ที่ใช้ไล่จากโหนดหนึ่งไปยังโหนดข้างเคียง เช่น `firstChild` และ `lastChild` เป็นแบบอ่านอย่างเดียว (read-only)
 
-We can't replace a child by something else by assigning `childNodes[i] = ...`.
+เราจึงแทนที่โหนดลูกด้วยการเขียน `childNodes[i] = ...` ไม่ได้
 
-Changing DOM needs other methods. We will see them in the next chapter.
+ถ้าอยากแก้ไข DOM ให้ใช้เมธอดสำหรับงานนั้นโดยเฉพาะ เราจะได้เรียนกันในบทต่อ ๆ ไป
 ```
 
-```warn header="DOM collections are live"
-Almost all DOM collections with minor exceptions are *live*. In other words, they reflect the current state of DOM.
+```warn header="คอลเลกชันใน DOM อัปเดตตามการเปลี่ยนแปลง"
+คอลเลกชันใน DOM ส่วนใหญ่จะสะท้อนสถานะปัจจุบันของ DOM เสมอ เราเรียกคอลเลกชันแบบนี้ว่า *live collection* มีเพียงบางชนิดที่เป็นข้อยกเว้น
 
-If we keep a reference to `elem.childNodes`, and add/remove nodes into DOM, then they appear in the collection automatically.
+เช่น ถ้าเราเก็บการอ้างอิง (reference) ถึง `elem.childNodes` ไว้ แล้วเพิ่มหรือลบโหนดลูกของ `elem` คอลเลกชันที่เก็บไว้ก็จะเปลี่ยนตามโดยอัตโนมัติ
 ```
 
-````warn header="Don't use `for..in` to loop over collections"
-Collections are iterable using `for..of`. Sometimes people try to use `for..in` for that.
+````warn header="อย่าใช้ `for..in` วนดูสมาชิกในคอลเลกชัน"
+เราใช้ `for..of` วนดูสมาชิกในคอลเลกชันได้ บางคนอาจนึกถึง `for..in` ขึ้นมาด้วย
 
-Please, don't. The `for..in` loop iterates over all enumerable properties. And collections have some "extra" rarely used properties that we usually do not want to get:
+ปัญหาคือ ลูป (loop) `for..in` จะไล่ดูชื่อพร็อพเพอร์ตี้ที่แจกแจงได้ (enumerable) ทั้งหมด นอกจากตำแหน่งของสมาชิกแล้ว เราจึงอาจได้ชื่อพร็อพเพอร์ตี้อื่นที่ไม่ต้องการมาด้วย
 
 ```html run
 <body>
 <script>
-  // shows 0, 1, length, item, values and more.
+  // แสดง 0, 1, length, item, values และชื่ออื่น ๆ
   for (let prop in document.body.childNodes) alert(prop);
 </script>
 </body>
 ````
 
-## Siblings and the parent
+## โหนดพี่น้อง (sibling) และโหนดแม่ (parent)
 
-*Siblings* are nodes that are children of the same parent.
+เราเรียกโหนดที่มีแม่เดียวกันว่า *โหนดพี่น้อง*
 
-For instance, here `<head>` and `<body>` are siblings:
+เช่น ในตัวอย่างนี้ `<head>` กับ `<body>` เป็นพี่น้องกัน
 
 ```html
 <html>
@@ -192,64 +192,64 @@ For instance, here `<head>` and `<body>` are siblings:
 </html>
 ```
 
-- `<body>` is said to be the "next" or "right" sibling of `<head>`,
-- `<head>` is said to be the "previous" or "left" sibling of `<body>`.
+- `<body>` เป็นโหนดพี่น้องที่อยู่ถัดจาก `<head>` หรืออยู่ทางขวาในแผนภาพ
+- `<head>` เป็นโหนดพี่น้องที่อยู่ก่อน `<body>` หรืออยู่ทางซ้ายในแผนภาพ
 
-The next sibling is in `nextSibling` property, and the previous one - in `previousSibling`.
+ถ้าต้องการโหนดพี่น้องตัวถัดไป ให้ใช้ `nextSibling` ส่วนตัวก่อนหน้าให้ใช้ `previousSibling`
 
-The parent is available as `parentNode`.
+ถ้าต้องการโหนดแม่ ให้ใช้ `parentNode`
 
-For example:
+ลองดูตัวอย่างในกรณีที่ไม่มีโหนดข้อความคั่นระหว่าง `<head>` กับ `<body>`
 
 ```js run
-// parent of <body> is <html>
+// แม่ของ <body> คือ <html>
 alert( document.body.parentNode === document.documentElement ); // true
 
-// after <head> goes <body>
+// ถัดจาก <head> คือ <body>
 alert( document.head.nextSibling ); // HTMLBodyElement
 
-// before <body> goes <head>
+// ก่อนหน้า <body> คือ <head>
 alert( document.body.previousSibling ); // HTMLHeadElement
 ```
 
-## Element-only navigation
+## ไล่ดูเฉพาะองค์ประกอบใน DOM
 
-Navigation properties listed above refer to *all* nodes. For instance, in `childNodes` we can see both text nodes, element nodes, and even comment nodes if they exist.
+พร็อพเพอร์ตี้ที่เราใช้มาถึงตอนนี้นับโหนด *ทุกชนิด* เช่น ใน `childNodes` เราจะเจอทั้งโหนดข้อความ โหนดองค์ประกอบ (element node) และโหนดคอมเมนต์ (comment node) ถ้ามี
 
-But for many tasks we don't want text or comment nodes. We want to manipulate element nodes that represent tags and form the structure of the page.
+แต่ในหลาย ๆ งาน เราสนใจเฉพาะโหนดองค์ประกอบที่แทนแท็กและกำหนดโครงสร้างของหน้าเว็บ จึงอยากข้ามโหนดข้อความกับโหนดคอมเมนต์ไปเลย
 
-So let's see more navigation links that only take *element nodes* into account:
+มาดูพร็อพเพอร์ตี้อีกชุดที่นับเฉพาะ *โหนดองค์ประกอบ* กัน
 
-![](dom-links-elements.svg)
+![|alt="จาก DIV ใช้ parentElement ขึ้นไปหาองค์ประกอบแม่ ใช้ previousElementSibling และ nextElementSibling ไปยังองค์ประกอบข้าง ๆ ส่วน children, firstElementChild และ lastElementChild ใช้ดูเฉพาะลูกที่เป็นองค์ประกอบ"](dom-links-elements.svg)
 
-The links are similar to those given above, just with `Element` word inside:
+ชื่อคล้ายกับชุดที่แล้ว ส่วนใหญ่จะมีคำว่า `Element` อยู่ด้วย
 
-- `children` -- only those children that are element nodes.
-- `firstElementChild`, `lastElementChild` -- first and last element children.
-- `previousElementSibling`, `nextElementSibling` -- neighbor elements.
-- `parentElement` -- parent element.
+- `children` รวมเฉพาะโหนดลูกที่เป็นองค์ประกอบ
+- `firstElementChild` และ `lastElementChild` คือลูกตัวแรกและตัวสุดท้ายเมื่อนับเฉพาะองค์ประกอบ
+- `previousElementSibling` และ `nextElementSibling` คือองค์ประกอบพี่น้องตัวก่อนหน้าและตัวถัดไป
+- `parentElement` คือองค์ประกอบแม่
 
-````smart header="Why `parentElement`? Can the parent be *not* an element?"
-The `parentElement` property returns the "element" parent, while `parentNode` returns "any node" parent. These properties are usually the same: they both get the parent.
+````smart header="ทำไมต้องมี `parentElement` ด้วย โหนดแม่เป็นอย่างอื่นได้ไหม"
+`parentElement` คืนค่า (return) เป็นโหนดแม่เฉพาะเมื่อแม่เป็นองค์ประกอบ ส่วน `parentNode` ให้โหนดแม่ได้ทุกชนิด ปกติเราจึงมักได้โหนดเดียวกันจากทั้งสองพร็อพเพอร์ตี้
 
-With the one exception of `document.documentElement`:
+ลองดูกรณีของ `document.documentElement` ซึ่งให้ผลต่างกัน
 
 ```js run
 alert( document.documentElement.parentNode ); // document
 alert( document.documentElement.parentElement ); // null
 ```
 
-The reason is that the root node `document.documentElement` (`<html>`) has `document` as its parent. But `document` is not an element node, so `parentNode` returns it and `parentElement` does not.
+องค์ประกอบราก (root element) `document.documentElement` หรือ `<html>` มี `document` เป็นแม่ แต่ `document` เป็นโหนดเอกสาร (document node) เราจึงได้ `document` จาก `parentNode` ส่วน `parentElement` ให้ค่า `null` เพราะแม่ไม่ใช่องค์ประกอบ
 
-This detail may be useful when we want to travel up from an arbitrary element `elem` to `<html>`, but not to the `document`:
+เราใช้ความแตกต่างนี้ไล่ขึ้นไปจากองค์ประกอบใด ๆ ที่เก็บไว้ใน `elem` ให้ถึง `<html>` แล้วหยุดตรงนั้นได้ โดยไม่ขึ้นไปถึง `document`
 ```js
-while(elem = elem.parentElement) { // go up till <html>
+while(elem = elem.parentElement) { // ไล่ขึ้นไปจนถึง <html>
   alert( elem );
 }
 ```
 ````
 
-Let's modify one of the examples above: replace `childNodes` with `children`. Now it shows only elements:
+ลองเปลี่ยน `childNodes` ในตัวอย่างก่อนหน้านี้เป็น `children` คราวนี้เราจะเห็นเฉพาะองค์ประกอบ
 
 ```html run
 <html>
@@ -265,7 +265,7 @@ Let's modify one of the examples above: replace `childNodes` with `children`. No
   <script>
 *!*
     for (let elem of document.body.children) {
-      alert(elem); // DIV, UL, DIV, SCRIPT
+      alert(elem); // ลำดับองค์ประกอบคือ DIV, UL, DIV, SCRIPT
     }
 */!*
   </script>
@@ -274,31 +274,31 @@ Let's modify one of the examples above: replace `childNodes` with `children`. No
 </html>
 ```
 
-## More links: tables [#dom-navigation-tables]
+## เข้าถึงส่วนต่าง ๆ ของตาราง HTML [#dom-navigation-tables]
 
-Till now we described the basic navigation properties.
+ที่ผ่านมาเราใช้พร็อพเพอร์ตี้พื้นฐานในการเข้าถึงโหนด
 
-Certain types of DOM elements may provide additional properties, specific to their type, for convenience.
+องค์ประกอบบางชนิดยังมีพร็อพเพอร์ตี้เฉพาะที่ช่วยให้เราเข้าถึงส่วนต่าง ๆ ได้สะดวกขึ้น
 
-Tables are a great example of that, and represent a particularly important case:
+ตัวอย่างสำคัญที่เราจะได้ใช้บ่อยคือตาราง
 
-**The `<table>`** element supports (in addition to the given above) these properties:
-- `table.rows` -- the collection of `<tr>` elements of the table.
-- `table.caption/tHead/tFoot` -- references to elements `<caption>`, `<thead>`, `<tfoot>`.
-- `table.tBodies` -- the collection of `<tbody>` elements (can be many according to the standard, but there will always be at least one -- even if it is not in the source HTML, the browser will put it in the DOM).
+นอกจากพร็อพเพอร์ตี้ที่เรียนมาแล้ว **`<table>`** ยังมีพร็อพเพอร์ตี้ต่อไปนี้
+- `table.rows` คือคอลเลกชันของ `<tr>` ทุกแถวในตาราง
+- `table.caption`, `table.tHead` และ `table.tFoot` ใช้อ้างถึง `<caption>`, `<thead>` และ `<tfoot>` ตามลำดับ
+- `table.tBodies` คือคอลเลกชันของ `<tbody>` ซึ่งตามมาตรฐานมีได้หลายชุดในตารางเดียว ถ้าเขียน `<tr>` ไว้ใน `<table>` โดยตรง แม้เราจะไม่ได้ใส่ `<tbody>` เอง เบราว์เซอร์ก็จะเติมให้ใน DOM
 
-**`<thead>`, `<tfoot>`, `<tbody>`** elements provide the `rows` property:
-- `tbody.rows` -- the collection of `<tr>` inside.
+**`<thead>`, `<tfoot>` และ `<tbody>`** ต่างก็มีพร็อพเพอร์ตี้ `rows` ของตัวเอง
+- เช่น `tbody.rows` คือคอลเลกชันของ `<tr>` ใน `<tbody>` นั้น
 
-**`<tr>`:**
-- `tr.cells` -- the collection of `<td>` and `<th>` cells inside the given `<tr>`.
-- `tr.sectionRowIndex` -- the position (index) of the given `<tr>` inside the enclosing `<thead>/<tbody>/<tfoot>`.
-- `tr.rowIndex` -- the number of the `<tr>` in the table as a whole (including all table rows).
+**พร็อพเพอร์ตี้ของ `<tr>`**
+- `tr.cells` คือคอลเลกชันของเซลล์ (cell) ทั้ง `<td>` และ `<th>` ในแถวนี้
+- `tr.sectionRowIndex` คือดัชนี (index) ของแถวนี้ใน `<thead>`, `<tbody>` หรือ `<tfoot>` ที่ครอบอยู่
+- `tr.rowIndex` คือดัชนีของแถวนี้เมื่อนับรวมทุกแถวในตาราง
 
-**`<td>` and `<th>`:**
-- `td.cellIndex` -- the number of the cell inside the enclosing `<tr>`.
+**พร็อพเพอร์ตี้ของ `<td>` และ `<th>`**
+- `td.cellIndex` คือดัชนีของเซลล์ในแถว `<tr>` ที่เซลล์นั้นอยู่
 
-An example of usage:
+ดัชนีเริ่มนับจากศูนย์ ดังนั้นถ้าอยากได้เซลล์ที่สองของแถวแรก ก็ใช้ `rows[0].cells[1]`
 
 ```html run height=100
 <table id="table">
@@ -311,23 +311,23 @@ An example of usage:
 </table>
 
 <script>
-  // get td with "two" (first row, second column)
+  // หา td ที่มีข้อความว่า two (แถวแรก คอลัมน์ที่สอง)
   let td = table.*!*rows[0].cells[1]*/!*;
-  td.style.backgroundColor = "red"; // highlight it
+  td.style.backgroundColor = "red"; // เน้นเซลล์นั้นด้วยพื้นหลังสีแดง
 </script>
 ```
 
-The specification: [tabular data](https://html.spec.whatwg.org/multipage/tables.html).
+ดูรายละเอียดได้ใน[ข้อกำหนด (specification) ของ HTML เรื่องข้อมูลตาราง](https://html.spec.whatwg.org/multipage/tables.html)
 
-There are also additional navigation properties for HTML forms. We'll look at them later when we start working with forms.
+ฟอร์ม (form) HTML ก็มีพร็อพเพอร์ตี้เฉพาะสำหรับเข้าถึงองค์ประกอบข้างในเหมือนกัน เราจะได้ใช้กันตอนเรียนเรื่องฟอร์ม
 
-## Summary
+## สรุปวิธีเข้าถึงโหนดใน DOM
 
-Given a DOM node, we can go to its immediate neighbors using navigation properties.
+เมื่อเรามีโหนดหนึ่งใน DOM แล้ว เราใช้พร็อพเพอร์ตี้ของโหนดนั้นเข้าถึงโหนดที่อยู่ติดกันได้
 
-There are two main sets of them:
+พร็อพเพอร์ตี้เหล่านี้แบ่งเป็นสองชุดหลัก
 
-- For all nodes: `parentNode`, `childNodes`, `firstChild`, `lastChild`, `previousSibling`, `nextSibling`.
-- For element nodes only: `parentElement`, `children`, `firstElementChild`, `lastElementChild`, `previousElementSibling`, `nextElementSibling`.
+- ถ้านับโหนดทุกชนิด ให้ใช้ `parentNode`, `childNodes`, `firstChild`, `lastChild`, `previousSibling` และ `nextSibling`
+- ถ้านับเฉพาะองค์ประกอบ ให้ใช้ `parentElement`, `children`, `firstElementChild`, `lastElementChild`, `previousElementSibling` และ `nextElementSibling`
 
-Some types of DOM elements, e.g. tables, provide additional properties and collections to access their content.
+องค์ประกอบบางชนิด เช่น ตาราง ยังมีพร็อพเพอร์ตี้และคอลเลกชันเพิ่มเติมให้เราเข้าถึงเนื้อหาข้างในได้สะดวกขึ้น

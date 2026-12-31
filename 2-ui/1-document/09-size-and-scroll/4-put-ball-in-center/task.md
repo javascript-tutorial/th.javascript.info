@@ -2,19 +2,19 @@ importance: 5
 
 ---
 
-# Place the ball in the field center
+# วางลูกบอลไว้กลางสนาม
 
-Here's how the source document looks:
+เอกสาร (document) ที่ให้มาเริ่มต้นมีหน้าตาแบบนี้
 
 [iframe src="source" edit link height=180]
 
-What are coordinates of the field center?
+จุดกึ่งกลางสนามมีพิกัด (coordinates) เท่าไร?
 
-Calculate them and use to place the ball into the center of the green field:
+ลองคำนวณพิกัดนั้นแล้วใช้วางลูกบอลให้ตรงกลางสนามสีเขียวพอดี
 
 [iframe src="solution" height=180]
 
-- The element should be moved by JavaScript, not CSS.
-- The code should work with any ball size (`10`, `20`, `30` pixels) and any field size, not be bound to the given values.
+- ใช้ JavaScript ย้ายองค์ประกอบ (element) ที่เป็นลูกบอล ห้ามใช้ CSS จัดลูกบอลให้อยู่ตรงกลาง
+- โค้ด (code) ต้องใช้ได้กับลูกบอลทุกขนาด เช่น `10`, `20` หรือ `30` พิกเซล (pixel) และสนามทุกขนาด อย่ากำหนดตำแหน่งตายตัวตามขนาดในตัวอย่าง
 
-P.S. Sure, centering could be done with CSS, but here we want exactly JavaScript. Further we'll meet other topics and more complex situations when JavaScript must be used. Here we do a "warm-up".
+แม้ว่า CSS จะจัดลูกบอลให้อยู่ตรงกลางได้ แต่ข้อนี้ตั้งใจให้ลองทำด้วย JavaScript เพื่อฝึกคำนวณตำแหน่งก่อนเจอสถานการณ์ที่ซับซ้อนขึ้นและจำเป็นต้องใช้ JavaScript ในบทต่อ ๆ ไป

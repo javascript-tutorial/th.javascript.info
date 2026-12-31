@@ -1,4 +1,4 @@
-In this task we only need to accurately calculate the coordinates. See the code for details.
+หัวใจของข้อนี้คือคำนวณพิกัด (coordinates) ให้ถูกต้องในแต่ละตำแหน่ง ลองดูวิธีคำนวณในโค้ด (code) เฉลย
 
-Please note: the elements must be in the document to read `offsetHeight` and other properties.
-A hidden (`display:none`) or out of the document element has no size.
+ก่อนอ่านค่า `offsetHeight` และพร็อพเพอร์ตี้ (property) อื่น ๆ ที่ใช้วัดขนาด เราต้องใส่องค์ประกอบ (element) ลงในเอกสาร (document) ก่อน
+ถ้าเราซ่อนองค์ประกอบด้วย `display:none` หรือองค์ประกอบยังไม่อยู่ในเอกสาร เราจะวัดขนาดได้ศูนย์

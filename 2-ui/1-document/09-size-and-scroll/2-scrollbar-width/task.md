@@ -2,10 +2,10 @@ importance: 3
 
 ---
 
-# What is the scrollbar width?
+# แถบเลื่อน (scrollbar) กว้างเท่าไร?
 
-Write the code that returns the width of a standard scrollbar.
+เขียนโค้ด (code) ที่คืนค่า (return) ความกว้างของพื้นที่ที่แถบเลื่อนมาตรฐานใช้
 
-For Windows it usually varies between `12px` and `20px`. If the browser doesn't reserve any space for it (the scrollbar is half-translucent over the text, also happens), then it may be `0px`.
+ใน Windows ค่านี้มักอยู่ระหว่าง `12px` กับ `20px` แต่ถ้าเบราว์เซอร์ (browser) ไม่กันพื้นที่ไว้ให้แถบเลื่อน เช่น แสดงแถบเลื่อนกึ่งโปร่งใสทับข้อความ เราอาจได้ `0px`
 
-P.S. The code should work for any HTML document, do not depend on its content.
+โค้ดต้องใช้ได้กับเอกสาร (document) HTML ใด ๆ โดยไม่ขึ้นกับเนื้อหาในเอกสารนั้น

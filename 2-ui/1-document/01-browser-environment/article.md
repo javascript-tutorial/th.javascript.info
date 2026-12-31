@@ -1,113 +1,113 @@
-# Browser environment, specs
+# สภาพแวดล้อมในเบราว์เซอร์ (browser) และข้อกำหนด (specification) ที่เกี่ยวข้อง
 
-The JavaScript language was initially created for web browsers. Since then, it has evolved into a language with many uses and platforms.
+เดิมที JavaScript สร้างขึ้นมาให้ทำงานในเว็บเบราว์เซอร์ ทุกวันนี้เรานำ JavaScript ไปใช้ทำงานได้หลากหลายบนแพลตฟอร์ม (platform) ต่าง ๆ
 
-A platform may be a browser, or a web-server or another *host*, or even a "smart" coffee machine if it can run JavaScript. Each of these provides platform-specific functionality. The JavaScript specification calls that a *host environment*.
+แพลตฟอร์มที่รัน JavaScript อาจเป็นเบราว์เซอร์ เว็บเซิร์ฟเวอร์ (web server) หรือแม้แต่เครื่องชงกาแฟอัจฉริยะ ขอแค่รัน JavaScript ได้ก็ทำหน้าที่เป็น *โฮสต์ (host)* ได้แล้ว แต่ละโฮสต์มีความสามารถเฉพาะตัว ข้อกำหนดของภาษา JavaScript เรียกสภาพแวดล้อมที่โฮสต์จัดเตรียมให้นี้ว่า *host environment*
 
-A host environment provides its own objects and functions in addition to the language core. Web browsers give a means to control web pages. Node.js provides server-side features, and so on.
+นอกจากสิ่งที่ตัวภาษามีให้แล้ว แต่ละโฮสต์ยังเตรียมออบเจ็กต์ (object) และฟังก์ชัน (function) ของตัวเองไว้ให้เราใช้ด้วย เช่น เบราว์เซอร์มีเครื่องมือสำหรับควบคุมหน้าเว็บ ส่วน Node.js มีเครื่องมือสำหรับทำงานฝั่งเซิร์ฟเวอร์
 
-Here's a bird's-eye view of what we have when JavaScript runs in a web browser:
+เมื่อเรารัน JavaScript ในเบราว์เซอร์ สิ่งที่เราจะได้ใช้มีภาพรวมดังนี้
 
-![](windowObjects.svg)
+![|alt="จาก window เราเข้าถึง document ใน DOM, navigator, screen, location, frames, history และ XMLHttpRequest ใน BOM รวมถึง Object, Array และ Function ของ JavaScript"](windowObjects.svg)
 
-There's a "root" object called `window`. It has two roles:
+ออบเจ็กต์ที่อยู่บนสุดของแผนภาพชื่อ `window` มีสองบทบาท
 
-1. First, it is a global object for JavaScript code, as described in the chapter <info:global-object>.
-2. Second, it represents the "browser window" and provides methods to control it.
+1. เป็นออบเจ็กต์ส่วนกลาง (global object) ของโค้ด (code) JavaScript อย่างที่เราเรียนในบท <info:global-object>
+2. เป็นตัวแทนหน้าต่างเบราว์เซอร์ (browser window) และมีเมธอด (method) ให้เราควบคุมหน้าต่างนั้น
 
-For instance, we can use it as a global object:
+ลองใช้ `window` ในฐานะออบเจ็กต์ส่วนกลาง ในตัวอย่างนี้เราประกาศ `sayHi` ไว้ที่ระดับบนสุดของสคริปต์ (script) ธรรมดา จึงเรียกผ่าน `window` ได้
 
 ```js run global
 function sayHi() {
   alert("Hello");
 }
 
-// global functions are methods of the global object:
+// ฟังก์ชันที่ประกาศแบบนี้เป็นเมธอดของออบเจ็กต์ส่วนกลาง
 window.sayHi();
 ```
 
-And we can use it as a browser window, to show the window height:
+ทีนี้ลองใช้ `window` ในฐานะหน้าต่างเบราว์เซอร์ โดยอ่านค่าความสูงด้านในของหน้าต่างมาแสดง
 
 ```js run
-alert(window.innerHeight); // inner window height
+alert(window.innerHeight); // ความสูงด้านในของหน้าต่าง
 ```
 
-There are more window-specific methods and properties, which we'll cover later.
+`window` ยังมีเมธอดและพร็อพเพอร์ตี้ (property) สำหรับทำงานกับหน้าต่างอีกหลายอย่าง เราจะได้ใช้กันในบทต่อ ๆ ไป
 
 ## DOM (Document Object Model)
 
-The Document Object Model, or DOM for short, represents all page content as objects that can be modified.
+Document Object Model หรือเรียกสั้น ๆ ว่า DOM ใช้ออบเจ็กต์แทนเนื้อหาทั้งหมดบนหน้าเว็บ เราแก้ไขเนื้อหานั้นผ่านออบเจ็กต์เหล่านี้ได้
 
-The `document` object is the main "entry point" to the page. We can change or create anything on the page using it.
+จุดเริ่มต้นในการเข้าถึงหน้าเว็บคือออบเจ็กต์ `document` เราใช้ `document` สร้างสิ่งใหม่หรือเปลี่ยนแปลงสิ่งที่มีอยู่บนหน้าเว็บได้
 
-For instance:
+ลองเปลี่ยนสีพื้นหลังของหน้าเว็บดู
 ```js run
-// change the background color to red
+// เปลี่ยนสีพื้นหลังเป็นสีแดง
 document.body.style.background = "red";
 
-// change it back after 1 second
+// เปลี่ยนกลับหลังจากผ่านไป 1 วินาที
 setTimeout(() => document.body.style.background = "", 1000);
 ```
 
-Here, we used `document.body.style`, but there's much, much more. Properties and methods are described in the specification: [DOM Living Standard](https://dom.spec.whatwg.org).
+ในตัวอย่างนี้เราใช้ `document.body.style` แต่ยังมีอะไรให้ทำกับ DOM อีกมาก ดูรายละเอียดเกี่ยวกับออบเจ็กต์ พร็อพเพอร์ตี้ และเมธอดพื้นฐานของ DOM ได้ใน [DOM Living Standard](https://dom.spec.whatwg.org)
 
-```smart header="DOM is not only for browsers"
-The DOM specification explains the structure of a document and provides objects to manipulate it. There are non-browser instruments that use DOM too.
+```smart header="เราใช้ DOM นอกเบราว์เซอร์ได้ด้วย"
+ข้อกำหนดของ DOM อธิบายโครงสร้างของเอกสาร (document) และกำหนดออบเจ็กต์ที่ใช้จัดการโครงสร้างนั้น เครื่องมืออื่นนอกเบราว์เซอร์ก็ใช้ DOM ได้
 
-For instance, server-side scripts that download HTML pages and process them can also use the DOM. They may support only a part of the specification though.
+เช่น สคริปต์บนเซิร์ฟเวอร์อาจดาวน์โหลดหน้า HTML แล้วใช้ DOM ประมวลผลเนื้อหา แต่เครื่องมือที่ใช้ก็อาจรองรับข้อกำหนดเพียงบางส่วน
 ```
 
-```smart header="CSSOM for styling"
-There's also a separate specification, [CSS Object Model (CSSOM)](https://www.w3.org/TR/cssom-1/) for CSS rules and stylesheets, that explains how they are represented as objects, and how to read and write them.
+```smart header="จัดรูปแบบด้วย CSSOM"
+ส่วนกฎ CSS และสไตล์ชีต (stylesheet) มีข้อกำหนดแยกออกไปชื่อ [CSS Object Model (CSSOM)](https://www.w3.org/TR/cssom-1/) ซึ่งอธิบายว่าเราใช้ออบเจ็กต์อะไรแทนกฎและสไตล์ชีต รวมถึงวิธีอ่านและแก้ไข
 
-The CSSOM is used together with the DOM when we modify style rules for the document. In practice though, the CSSOM is rarely required, because we rarely need to modify CSS rules from JavaScript (usually we just add/remove CSS classes, not modify their CSS rules), but that's also possible.
+เมื่อต้องเปลี่ยนกฎ CSS ของเอกสาร เราใช้ CSSOM ร่วมกับ DOM ได้ ในงานทั่วไปเรามักแค่เพิ่มหรือลบคลาส (class) CSS บนหน้าเว็บ จึงไม่ค่อยต้องใช้ JavaScript แก้ตัวกฎ CSS โดยตรง
 ```
 
 ## BOM (Browser Object Model)
 
-The Browser Object Model (BOM) represents additional objects provided by the browser (host environment) for working with everything except the document.
+Browser Object Model หรือ BOM เป็นชื่อเรียกรวมของออบเจ็กต์อื่น ๆ ที่เบราว์เซอร์เตรียมไว้ให้เราทำงานกับสิ่งที่อยู่นอกตัวเอกสาร
 
-For instance:
+ลองดูตัวอย่างออบเจ็กต์สองตัวในกลุ่มนี้
 
-- The [navigator](mdn:api/Window/navigator) object provides background information about the browser and the operating system. There are many properties, but the two most widely known are: `navigator.userAgent` -- about the current browser, and `navigator.platform` -- about the platform (can help to differentiate between Windows/Linux/Mac etc).
-- The [location](mdn:api/Window/location) object allows us to read the current URL and can redirect the browser to a new one.
+- ออบเจ็กต์ [navigator](mdn:api/Window/navigator) ให้ข้อมูลเกี่ยวกับเบราว์เซอร์และระบบปฏิบัติการ (operating system) ในบรรดาพร็อพเพอร์ตี้ที่มีอยู่หลายตัว สองชื่อที่คุ้นกันดีคือ `navigator.userAgent` ซึ่งบอกข้อมูลเกี่ยวกับเบราว์เซอร์ที่ใช้อยู่ และ `navigator.platform` ซึ่งบอกข้อมูลแพลตฟอร์มที่เบราว์เซอร์รายงาน เช่น Windows, Linux หรือ Mac
+- ออบเจ็กต์ [location](mdn:api/Window/location) ให้เราอ่าน URL ปัจจุบัน หรือสั่งให้เบราว์เซอร์ไปยัง URL ใหม่ได้
 
-Here's how we can use the `location` object:
+ลองใช้ `location` แสดง URL ของหน้าที่เปิดอยู่ แล้วถามผู้ใช้ว่าจะไปที่วิกิพีเดียไหม
 
 ```js run
-alert(location.href); // shows current URL
+alert(location.href); // แสดง URL ปัจจุบัน
 if (confirm("Go to Wikipedia?")) {
-  location.href = "https://wikipedia.org"; // redirect the browser to another URL
+  location.href = "https://wikipedia.org"; // ให้เบราว์เซอร์ไปยัง URL ใหม่
 }
 ```
 
-The functions `alert/confirm/prompt` are also a part of the BOM: they are not directly related to the document, but represent pure browser methods for communicating with the user.
+ฟังก์ชัน `alert`, `confirm` และ `prompt` ก็อยู่ในกลุ่ม BOM เช่นกัน ทั้งสามเป็นเมธอดของเบราว์เซอร์ที่ใช้โต้ตอบกับผู้ใช้ได้โดยตรง โดยไม่ต้องจัดการกับตัวเอกสาร
 
-```smart header="Specifications"
-The BOM is a part of the general [HTML specification](https://html.spec.whatwg.org).
+```smart header="ข้อกำหนดของ BOM อยู่ที่ไหน"
+รายละเอียดของ BOM อยู่ใน[ข้อกำหนด HTML](https://html.spec.whatwg.org)
 
-Yes, you heard that right. The HTML spec at <https://html.spec.whatwg.org> is not only about the "HTML language" (tags, attributes), but also covers a bunch of objects, methods, and browser-specific DOM extensions. That's "HTML in broad terms". Also, some parts have additional specs listed at <https://spec.whatwg.org>.
+ถ้าลองเปิด <https://html.spec.whatwg.org> จะเห็นว่านอกจากเรื่องภาษา HTML เช่น แท็ก (tag) และแอตทริบิวต์ (attribute) แล้ว ข้อกำหนดนี้ยังครอบคลุมออบเจ็กต์ เมธอด และส่วนขยายของ DOM สำหรับเบราว์เซอร์อีกมาก นี่คือความหมายของ HTML ในวงกว้าง บางเรื่องก็มีข้อกำหนดเพิ่มเติมแยกไว้ที่ <https://spec.whatwg.org>
 ```
 
-## Summary
+## สรุปมาตรฐานที่เกี่ยวข้องกับ DOM และเบราว์เซอร์
 
-Talking about standards, we have:
+เมื่อต้องการค้นรายละเอียด ลองเลือกดูตามเรื่องที่สนใจได้เลย
 
-DOM specification
-: Describes the document structure, manipulations, and events, see <https://dom.spec.whatwg.org>.
+ข้อกำหนด DOM
+: อธิบายโครงสร้างของเอกสาร วิธีจัดการเอกสาร และอีเวนต์ (event) ดูได้ที่ <https://dom.spec.whatwg.org>
 
-CSSOM specification
-: Describes stylesheets and style rules, manipulations with them, and their binding to documents, see <https://www.w3.org/TR/cssom-1/>.
+ข้อกำหนด CSSOM
+: อธิบายสไตล์ชีต กฎ CSS วิธีจัดการกฎเหล่านี้ และความสัมพันธ์กับเอกสาร ดูได้ที่ <https://www.w3.org/TR/cssom-1/>
 
-HTML specification
-: Describes the HTML language (e.g. tags) and also the BOM (browser object model) -- various browser functions: `setTimeout`, `alert`, `location` and so on, see <https://html.spec.whatwg.org>. It takes the DOM specification and extends it with many additional properties and methods.
+ข้อกำหนด HTML
+: อธิบายภาษา HTML เช่น แท็กต่าง ๆ รวมถึง BOM และสิ่งที่เบราว์เซอร์เตรียมไว้ให้ เช่น `setTimeout`, `alert` และ `location` นอกจากนี้ยังขยายข้อกำหนด DOM โดยเพิ่มพร็อพเพอร์ตี้และเมธอดอีกหลายตัว ดูได้ที่ <https://html.spec.whatwg.org>
 
-Additionally, some classes are described separately at <https://spec.whatwg.org/>.
+บางคลาสมีข้อกำหนดแยกต่างหากที่ <https://spec.whatwg.org/>
 
-Please note these links, as there's so much to learn that it's impossible to cover everything and remember it all.
+เก็บลิงก์ (link) เหล่านี้ไว้ใช้ค้นได้เลย เนื้อหามีมากจนเราเรียนหรือจำทั้งหมดในคราวเดียวไม่ไหว
 
-When you'd like to read about a property or a method, the Mozilla manual at <https://developer.mozilla.org/en-US/> is also a nice resource, but the corresponding spec may be better: it's more complex and longer to read, but will make your fundamental knowledge sound and complete.
+ถ้าอยากรู้ว่าพร็อพเพอร์ตี้หรือเมธอดใดทำงานอย่างไร คู่มือของ Mozilla ที่ <https://developer.mozilla.org/en-US/> ก็เป็นแหล่งข้อมูลที่ดี ส่วนข้อกำหนดของเรื่องนั้นจะยาวและอ่านยากกว่า แต่ช่วยให้เราเข้าใจหลักการได้ลึกและครบถ้วนขึ้น
 
-To find something, it's often convenient to use an internet search "WHATWG [term]" or "MDN [term]", e.g <https://google.com?q=whatwg+localstorage>, <https://google.com?q=mdn+localstorage>.
+วิธีค้นที่สะดวกอีกอย่างคือพิมพ์ “WHATWG [คำที่ต้องการค้น]” หรือ “MDN [คำที่ต้องการค้น]” ในช่องค้นหา เช่น <https://google.com?q=whatwg+localstorage> หรือ <https://google.com?q=mdn+localstorage>
 
-Now, we'll get down to learning the DOM, because the document plays the central role in the UI.
+ต่อไปเราจะเริ่มเรียนเรื่อง DOM กัน เพราะเอกสารเป็นส่วนสำคัญของหน้าจอที่ผู้ใช้โต้ตอบด้วย หรือที่เรียกว่าส่วนติดต่อผู้ใช้ (user interface หรือ UI)

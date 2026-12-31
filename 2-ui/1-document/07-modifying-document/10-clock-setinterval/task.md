@@ -2,10 +2,10 @@ importance: 4
 
 ---
 
-# Colored clock with setInterval
+# สร้างนาฬิกาหลายสีด้วย setInterval
 
-Create a colored clock like here:
+สร้างนาฬิกาที่แสดงชั่วโมง นาที และวินาทีคนละสี พร้อมปุ่ม Start และ Stop ให้เหมือนตัวอย่าง
 
 [iframe src="solution" height=60]
 
-Use HTML/CSS for the styling, JavaScript only updates time in elements.
+ใช้ HTML และ CSS จัดรูปแบบ ส่วน JavaScript ใช้เปลี่ยนเวลาที่แสดงในองค์ประกอบ (element) ต่าง ๆ เท่านั้น

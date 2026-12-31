@@ -2,12 +2,12 @@ importance: 5
 
 ---
 
-# Show descendants in a tree
+# แสดงจำนวนรายการย่อยในโครงสร้างต้นไม้ (tree)
 
-There's a tree organized as nested `ul/li`.
+เรามีโครงสร้างต้นไม้ที่สร้างจากรายการ `ul/li` ซ้อนกัน
 
-Write the code that adds to each `<li>` the number of its descendants. Skip leaves (nodes without children).
+เขียนโค้ด (code) นับจำนวน `<li>` ที่ซ้อนอยู่ภายใน `<li>` แต่ละตัว โดยนับโหนดลูกหลาน (descendant) ที่เป็น `<li>` ทุกระดับ แล้วเติมจำนวนนั้นต่อท้ายชื่อของรายการ ถ้าเป็นโหนดใบ (leaf) ที่ไม่มี `<li>` อื่นซ้อนอยู่ ให้ข้ามไปโดยไม่ต้องเติมจำนวน
 
-The result:
+ผลลัพธ์ควรเป็นดังนี้
 
 [iframe border=1 src="solution"]

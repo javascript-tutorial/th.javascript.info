@@ -1,53 +1,53 @@
-The ball has `position:absolute`. It means that its `left/top` coordinates are measured from the nearest positioned element, that is `#field` (because it has `position:relative`).
+ลูกบอลมี `position:absolute` เมื่อไล่ดูองค์ประกอบ (element) ที่ครอบลูกบอลอยู่ `#field` เป็นตัวแรกที่มีการกำหนดตำแหน่งไว้ด้วย `position:relative` เราจึงวัดพิกัด (coordinates) `left` และ `top` ของลูกบอลเทียบกับสนาม
 
-The coordinates start from the inner left-upper corner of the field:
+จุดเริ่มต้นของพิกัดอยู่ที่มุมซ้ายบนด้านในเส้นขอบ (border) ของสนาม
 
-![](field.svg)
+![|alt="จุดเริ่มต้น (0, 0) อยู่ที่มุมซ้ายบนของพื้นที่สีเขียว clientWidth วัดความกว้างของพื้นที่นี้โดยไม่รวมเส้นขอบสนาม"](field.svg)
 
-The inner field width/height is `clientWidth/clientHeight`. So the field center has coordinates `(clientWidth/2, clientHeight/2)`.
+ความกว้างและความสูงด้านในสนามคือ `clientWidth` และ `clientHeight` ตามลำดับ จุดกึ่งกลางสนามจึงมีพิกัด `(clientWidth/2, clientHeight/2)`
 
-...But if we set `ball.style.left/top` to such values, then not the ball as a whole, but the left-upper edge of the ball would be in the center:
+ถ้านำสองค่านี้ไปกำหนดให้ `ball.style.left` กับ `ball.style.top` จุดที่มาอยู่ตรงกลางสนามจะเป็นมุมซ้ายบนของรูปบอล ศูนย์กลางของลูกบอลจึงอยู่เลยไปทางขวาและต่ำลงมา
 
 ```js
 ball.style.left = Math.round(field.clientWidth / 2) + 'px';
 ball.style.top = Math.round(field.clientHeight / 2) + 'px';
 ```
 
-Here's how it looks:
+ลองดูผลที่ได้
 
 [iframe height=180 src="ball-half"]
 
-To align the ball center with the center of the field, we should move the ball to the half of its width to the left and to the half of its height to the top:
+ถ้าอยากให้จุดศูนย์กลางของลูกบอลตรงกับจุดกึ่งกลางสนาม เราต้องเลื่อนรูปไปทางซ้ายอีกครึ่งหนึ่งของความกว้างของรูป และเลื่อนขึ้นอีกครึ่งหนึ่งของความสูงของรูป
 
 ```js
 ball.style.left = Math.round(field.clientWidth / 2 - ball.offsetWidth / 2) + 'px';
 ball.style.top = Math.round(field.clientHeight / 2 - ball.offsetHeight / 2) + 'px';
 ```
 
-Now the ball is finally centered.
+คราวนี้ลูกบอลอยู่ตรงกลางสนามแล้ว
 
-````warn header="Attention: the pitfall!"
+````warn header="ระวังตอนที่ยังไม่รู้ขนาดรูป"
 
-The code won't work reliably while `<img>` has no width/height:
+ถ้ายังไม่ได้กำหนดความกว้างและความสูงของ `<img>` แบบนี้ โค้ด (code) ข้างบนอาจวางลูกบอลผิดตำแหน่งได้
 
 ```html
 <img src="ball.png" id="ball">
 ```
 ````
 
-When the browser does not know the width/height of an image (from tag attributes or CSS), then it assumes them to equal `0` until the image finishes loading.
+ถ้าเราไม่ได้ระบุขนาดไว้ในแอตทริบิวต์ (attribute) ของแท็ก (tag) หรือใน CSS เบราว์เซอร์ (browser) ต้องรอข้อมูลจากรูปจึงจะรู้ขนาด ระหว่างที่ยังไม่ได้ข้อมูลนั้น เราอาจวัดความกว้างและความสูงของรูปได้ `0`
 
-So the value of `ball.offsetWidth` will be `0` until the image loads. That leads to wrong coordinates in the code above.
+ถ้า `ball.offsetWidth` ยังเป็น `0` ตอนที่โค้ดทำงาน เราก็จะไม่ได้หักความกว้างครึ่งหนึ่งของรูปออก พิกัดที่คำนวณได้จึงคลาดเคลื่อน
 
-After the first load, the browser usually caches the image, and on reloads it will have the size immediately. But on the first load the value of `ball.offsetWidth` is `0`.
+ปัญหานี้มักเจอตอนโหลดรูปครั้งแรก พอโหลดหน้าเว็บซ้ำ เบราว์เซอร์อาจมีรูปอยู่ในแคช (cache) แล้ว จึงรู้ขนาดได้ทันทีและทำให้เรามองข้ามปัญหานี้ไป
 
-We should fix that by adding `width/height` to `<img>`:
+วิธีแก้คือกำหนด `width` และ `height` ให้ `<img>` ไว้เลย
 
 ```html
 <img src="ball.png" *!*width="40" height="40"*/!* id="ball">
 ```
 
-...Or provide the size in CSS:
+หรือจะกำหนดขนาดไว้ใน CSS ก็ได้
 
 ```css
 #ball {

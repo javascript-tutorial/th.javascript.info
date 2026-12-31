@@ -1,6 +1,6 @@
-1. Yes, true. The element `elem.lastChild` is always the last one, it has no `nextSibling`.
-2. No, wrong, because `elem.children[0]` is the first child *among elements*. But there may exist non-element nodes before it. So `previousSibling` may be a text node.
+1. จริงในกรณีที่ `elem` มีโหนดลูก (child node) เพราะ `elem.lastChild` คือลูกตัวสุดท้าย จึงไม่มีโหนดพี่น้อง (sibling) ถัดไป ค่า `nextSibling` จึงเป็น `null`
+2. ไม่จริง เพราะ `elem.children[0]` เป็นลูกตัวแรก *เมื่อนับเฉพาะองค์ประกอบ (element)* ก่อนหน้านั้นอาจมีโหนดชนิดอื่นอยู่ ดังนั้น `previousSibling` อาจเป็นโหนดข้อความ (text node) ก็ได้
 
-Please note: for both cases if there are no children, then there will be an error.
+มีข้อควรระวังอยู่อย่างหนึ่ง ถ้า `elem` ไม่มีโหนดลูกเลย ทั้งสองข้อจะเกิดข้อผิดพลาด (error)
 
-If there are no children, `elem.lastChild` is `null`, so we can't access `elem.lastChild.nextSibling`. And the collection `elem.children` is empty (like an empty array `[]`).
+ในข้อแรก `elem.lastChild` เป็น `null` จึงอ่าน `nextSibling` ต่อไม่ได้ ส่วนข้อที่สอง ถ้าไม่มีลูกที่เป็นองค์ประกอบ คอลเลกชัน (collection) `elem.children` จะว่างเหมือนอาร์เรย์ (array) ว่าง `[]` ดังนั้น `elem.children[0]` จึงเป็น `undefined` และอ่าน `previousSibling` ต่อไม่ได้เช่นกัน

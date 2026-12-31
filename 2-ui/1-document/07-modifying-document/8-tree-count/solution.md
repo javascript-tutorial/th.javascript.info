@@ -1,1 +1,1 @@
-To append text to each `<li>` we can alter the text node `data`.
+เราเติมข้อความต่อท้ายชื่อใน `<li>` แต่ละตัวได้โดยแก้ไขพร็อพเพอร์ตี้ (property) `data` ของโหนดข้อความ (text node) ที่เก็บชื่อนั้น

@@ -1,4 +1,4 @@
-The easiest way to walk the object is to use recursion.
+วิธีที่สะดวกที่สุดในการไล่ดูออบเจ็กต์ (object) ที่ซ้อนกันคือใช้การเรียกซ้ำ (recursion) โดยให้ฟังก์ชัน (function) เรียกตัวเองเมื่อเจอออบเจ็กต์ย่อย
 
-1. [The solution with innerHTML](sandbox:innerhtml).
-2. [The solution with DOM](sandbox:build-tree-dom).
+1. [เฉลยวิธีสร้างรายการด้วย innerHTML](sandbox:innerhtml)
+2. [เฉลยวิธีสร้างรายการด้วย DOM](sandbox:build-tree-dom)

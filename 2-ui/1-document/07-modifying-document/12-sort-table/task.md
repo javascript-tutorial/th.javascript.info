@@ -2,9 +2,9 @@ importance: 5
 
 ---
 
-# Sort the table
+# เรียงแถวในตารางตามชื่อ
 
-There's a table:
+กำหนดให้มีตารางดังนี้
 
 ```html run
 <table>
@@ -30,6 +30,6 @@ There's a table:
 </table>
 ```
 
-There may be more rows in it.
+ในตารางจริงอาจมีแถวข้อมูลมากกว่านี้
 
-Write the code to sort it by the `"name"` column.
+เขียนโค้ด (code) เรียงแถวข้อมูลตามชื่อในคอลัมน์ (column) `Name`

@@ -2,9 +2,9 @@ importance: 5
 
 ---
 
-# The sibling question
+# โหนดพี่น้อง (sibling) เป็น null เมื่อไร
 
-If `elem` -- is an arbitrary DOM element node...
+สมมติว่า `elem` เป็นโหนดองค์ประกอบ (element node) ใด ๆ ใน DOM ลองพิจารณาข้อความสองข้อนี้
 
-- Is it true that `elem.lastChild.nextSibling` is always `null`?
-- Is it true that `elem.children[0].previousSibling` is always `null` ?
+- จริงหรือไม่ที่ `elem.lastChild.nextSibling` เป็น `null` เสมอ?
+- จริงหรือไม่ที่ `elem.children[0].previousSibling` เป็น `null` เสมอ?

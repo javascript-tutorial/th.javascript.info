@@ -1,1 +1,1 @@
-Please note the usage of `textContent` to assign the `<li>` content.
+สังเกตว่าเฉลยใช้ `textContent` กำหนดเนื้อหาของ `<li>` ข้อความที่ผู้ใช้กรอกจึงแสดงตามตัวอักษร แม้จะมีแท็ก (tag) HTML อยู่ด้วย

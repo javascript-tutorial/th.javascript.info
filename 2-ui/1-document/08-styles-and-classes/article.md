@@ -1,37 +1,37 @@
-# Styles and classes
+# สไตล์ (style) และคลาส (class)
 
-Before we get into JavaScript's ways of dealing with styles and classes -- here's an important rule. Hopefully it's obvious enough, but we still have to mention it.
+ก่อนดูวิธีจัดการสไตล์และคลาสด้วย JavaScript มีหลักสำคัญอยู่ข้อหนึ่งที่อยากให้จำไว้
 
-There are generally two ways to style an element:
+โดยทั่วไปเรากำหนดรูปแบบการแสดงผลขององค์ประกอบ (element) ได้สองวิธี
 
-1. Create a class in CSS and add it: `<div class="...">`
-2. Write properties directly into `style`: `<div style="...">`.
+1. สร้างคลาสใน CSS แล้วใส่ชื่อคลาสให้องค์ประกอบ เช่น `<div class="...">`
+2. เขียนพร็อพเพอร์ตี้ (property) ลงใน `style` โดยตรง เช่น `<div style="...">`
 
-JavaScript can modify both classes and `style` properties.
+JavaScript แก้ไขได้ทั้งคลาสและพร็อพเพอร์ตี้ใน `style`
 
-We should always prefer CSS classes to `style`. The latter should only be used if classes "can't handle it".
+เราควรเลือกใช้คลาส CSS ก่อน แล้วค่อยใช้ `style` เมื่อลำพังคลาสจัดการสิ่งที่เราต้องการไม่ได้
 
-For example, `style` is acceptable if we calculate coordinates of an element dynamically and want to set them from JavaScript, like this:
+เช่น ถ้าเราต้องคำนวณพิกัด (coordinates) ขององค์ประกอบขณะโปรแกรมทำงาน แล้วกำหนดตำแหน่งนั้นจาก JavaScript ก็เหมาะที่จะใช้ `style` ดังนี้
 
 ```js
-let top = /* complex calculations */;
-let left = /* complex calculations */;
+let top = /* คำนวณตำแหน่งจากขอบบน */;
+let left = /* คำนวณตำแหน่งจากขอบซ้าย */;
 
-elem.style.left = left; // e.g '123px', calculated at run-time
-elem.style.top = top; // e.g '456px'
+elem.style.left = left; // เช่น '123px' ที่คำนวณได้ขณะโปรแกรมทำงาน
+elem.style.top = top; // เช่น '456px'
 ```
 
-For other cases, like making the text red, adding a background icon -- describe that in CSS and then add the class (JavaScript can do that). That's more flexible and easier to support.
+ส่วนกรณีอื่น ๆ เช่น เปลี่ยนข้อความเป็นสีแดง หรือใส่ไอคอน (icon) เป็นพื้นหลัง ให้กำหนดรูปแบบไว้ใน CSS แล้วใช้ JavaScript เพิ่มคลาสให้องค์ประกอบ วิธีนี้ยืดหยุ่นและดูแลต่อได้ง่ายกว่า
 
-## className and classList
+## จัดการคลาสด้วย className และ classList
 
-Changing a class is one of the most often used actions in scripts.
+การเปลี่ยนคลาสเป็นงานที่เราทำกันบ่อยมากในสคริปต์ (script)
 
-In the ancient time, there was a limitation in JavaScript: a reserved word like `"class"` could not be an object property. That limitation does not exist now, but at that time it was impossible to have a `"class"` property, like `elem.class`.
+JavaScript ในยุคแรกมีข้อจำกัดเรื่องการใช้คำสงวน (reserved word) อย่าง `"class"` เป็นชื่อพร็อพเพอร์ตี้ของออบเจ็กต์ (object) เราจึงเขียนแบบ `elem.class` ไม่ได้ ทุกวันนี้เราใช้คำสงวนในตำแหน่งนี้ได้แล้ว
 
-So for classes the similar-looking property `"className"` was introduced: the `elem.className` corresponds to the `"class"` attribute.
+ข้อจำกัดในตอนนั้นเป็นที่มาของชื่อ `"className"` และจนถึงทุกวันนี้ พร็อพเพอร์ตี้ใน DOM ที่เราใช้อ่านและแก้ไขค่าแอตทริบิวต์ (attribute) `"class"` ก็ยังเป็น `elem.className`
 
-For instance:
+ลองอ่านคลาสทั้งหมดของ `<body>` ดู
 
 ```html run
 <body class="main page">
@@ -41,19 +41,19 @@ For instance:
 </body>
 ```
 
-If we assign something to `elem.className`, it replaces the whole string of classes. Sometimes that's what we need, but often we want to add/remove a single class.
+เมื่อกำหนดค่าให้ `elem.className` ค่าใหม่จะเข้าไปแทนที่สตริง (string) ชื่อคลาสทั้งชุด บางครั้งเราก็ต้องการแบบนั้น แต่บ่อยครั้งเราอยากเพิ่มหรือลบเพียงคลาสเดียว
 
-There's another property for that: `elem.classList`.
+กรณีนี้เรามีพร็อพเพอร์ตี้อีกตัวคือ `elem.classList`
 
-The `elem.classList` is a special object with methods to `add/remove/toggle` a single class.
+`elem.classList` เป็นออบเจ็กต์ที่มีเมธอด (method) สำหรับจัดการคลาสทีละชื่อ เช่น `add`, `remove` และ `toggle`
 
-For instance:
+ลองเพิ่มคลาส `article` โดยเก็บสองคลาสเดิมไว้
 
 ```html run
 <body class="main page">
   <script>
 *!*
-    // add a class
+    // เพิ่มคลาส
     document.body.classList.add('article');
 */!*
 
@@ -62,31 +62,31 @@ For instance:
 </body>
 ```
 
-So we can operate both on the full class string using `className` or on individual classes using `classList`. What we choose depends on our needs.
+เราจึงเลือกใช้ `className` เมื่อต้องการจัดการชื่อคลาสทั้งสตริง หรือใช้ `classList` เมื่อต้องการจัดการทีละคลาส
 
-Methods of `classList`:
+เมธอดของ `classList` ที่ใช้บ่อยมีดังนี้
 
-- `elem.classList.add/remove("class")` -- adds/removes the class.
-- `elem.classList.toggle("class")` -- adds the class if it doesn't exist, otherwise removes it.
-- `elem.classList.contains("class")` -- checks for the given class, returns `true/false`.
+- `elem.classList.add/remove("class")` ใช้ `add` เมื่อต้องการเพิ่มคลาส และใช้ `remove` เมื่อต้องการลบคลาส
+- `elem.classList.toggle("class")` ถ้ายังไม่มีคลาสนี้ ให้เพิ่มเข้าไป ถ้ามีอยู่แล้ว ให้ลบออก
+- `elem.classList.contains("class")` ตรวจว่ามีคลาสนี้หรือไม่ ถ้ามีจะคืนค่า (return) `true` ถ้าไม่มีจะคืนค่า `false`
 
-Besides, `classList` is iterable, so we can list all classes with `for..of`, like this:
+นอกจากนี้ เรายังวนดูสมาชิกใน `classList` ได้ทีละตัว (iterable) จึงใช้ `for..of` ไล่ดูชื่อคลาสทั้งหมดได้แบบนี้
 
 ```html run
 <body class="main page">
   <script>
     for (let name of document.body.classList) {
-      alert(name); // main, and then page
+      alert(name); // แสดง main แล้วจึงแสดง page
     }
   </script>
 </body>
 ```
 
-## Element style
+## สไตล์ขององค์ประกอบใน elem.style
 
-The property `elem.style` is an object that corresponds to what's written in the `"style"` attribute. Setting `elem.style.width="100px"` works the same as if we had in the attribute `style` a string `width:100px`.
+พร็อพเพอร์ตี้ `elem.style` เป็นออบเจ็กต์ที่สะท้อนสิ่งที่เขียนไว้ในแอตทริบิวต์ `"style"` ถ้าเรากำหนด `elem.style.width="100px"` ก็จะได้ผลเหมือนเขียน `width:100px` ลงในแอตทริบิวต์ `style`
 
-For multi-word property the camelCase is used:
+ถ้าชื่อพร็อพเพอร์ตี้ CSS มีหลายคำ ให้เขียนเป็น camelCase โดยตัดขีดกลางออกแล้วเปลี่ยนตัวอักษรถัดไปเป็นตัวพิมพ์ใหญ่
 
 ```js no-beautify
 background-color  => elem.style.backgroundColor
@@ -94,16 +94,16 @@ z-index           => elem.style.zIndex
 border-left-width => elem.style.borderLeftWidth
 ```
 
-For instance:
+เช่น ลองเปลี่ยนสีพื้นหลังของหน้าเว็บตามสีที่เรากรอก
 
 ```js run
 document.body.style.backgroundColor = prompt('background color?', 'green');
 ```
 
-````smart header="Prefixed properties"
-Browser-prefixed properties like `-moz-border-radius`, `-webkit-border-radius` also follow the same rule: a dash means upper case.
+````smart header="พร็อพเพอร์ตี้ที่มีคำนำหน้า (prefix)"
+พร็อพเพอร์ตี้ที่มีคำนำหน้าเฉพาะของเบราว์เซอร์ (browser) อย่าง `-moz-border-radius` กับ `-webkit-border-radius` ก็ใช้หลักเดียวกัน ในสองชื่อนี้เราตัดขีดกลางออกแล้วเปลี่ยนตัวอักษรที่ตามมาเป็นตัวพิมพ์ใหญ่ รวมถึงตัวแรกด้วย
 
-For instance:
+ตัวอย่างการเขียนชื่อแบบนี้ใน JavaScript
 
 ```js
 button.style.MozBorderRadius = '5px';
@@ -111,41 +111,41 @@ button.style.WebkitBorderRadius = '5px';
 ```
 ````
 
-## Resetting the style property
+## ล้างค่าที่กำหนดไว้ใน style
 
-Sometimes we want to assign a style property, and later remove it.
+บางครั้งเราต้องการกำหนดค่าสไตล์เพียงชั่วคราว แล้วค่อยลบค่านั้นออก
 
-For instance, to hide an element, we can set `elem.style.display = "none"`.
+เช่น เราอาจซ่อนองค์ประกอบด้วย `elem.style.display = "none"`
 
-Then later we may want to remove the `style.display` as if it were not set. Instead of `delete elem.style.display` we should assign an empty string to it: `elem.style.display = ""`.
-
-```js run
-// if we run this code, the <body> will blink
-document.body.style.display = "none"; // hide
-
-setTimeout(() => document.body.style.display = "", 1000); // back to normal
-```
-
-If we set `style.display` to an empty string, then the browser applies CSS classes and its built-in styles normally, as if there were no such `style.display` property at all.
-
-Also there is a special method for that, `elem.style.removeProperty('style property')`. So, We can remove a property like this:
+เมื่ออยากให้กลับไปเหมือนตอนที่ยังไม่ได้กำหนด `style.display` ให้กำหนดค่านี้เป็นสตริงว่างด้วย `elem.style.display = ""` อย่าใช้ `delete elem.style.display`
 
 ```js run
-document.body.style.background = 'red'; //set background to red
+// รันโค้ด (code) นี้แล้วจะเห็นเนื้อหาใน <body> กะพริบ
+document.body.style.display = "none"; // ซ่อน
 
-setTimeout(() => document.body.style.removeProperty('background'), 1000); // remove background after 1 second
+setTimeout(() => document.body.style.display = "", 1000); // กลับสู่สภาพเดิม
 ```
 
-````smart header="Full rewrite with `style.cssText`"
-Normally, we use `style.*` to assign individual style properties. We can't set the full style like `div.style="color: red; width: 100px"`, because `div.style` is an object, and it's read-only.
+เมื่อกำหนด `style.display` เป็นสตริงว่าง เบราว์เซอร์ก็จะนำกฎจากคลาส CSS และสไตล์ที่มีมาให้ในเบราว์เซอร์มาใช้ตามปกติ เหมือนเราไม่เคยกำหนด `display` ในแอตทริบิวต์ `style`
 
-To set the full style as a string, there's a special property `style.cssText`:
+อีกวิธีหนึ่งคือเรียก `elem.style.removeProperty('style property')` โดยระบุชื่อพร็อพเพอร์ตี้ CSS ที่ต้องการลบ ดังตัวอย่าง
+
+```js run
+document.body.style.background = 'red'; // เปลี่ยนพื้นหลังเป็นสีแดง
+
+setTimeout(() => document.body.style.removeProperty('background'), 1000); // ลบค่าพื้นหลังที่กำหนดไว้เมื่อผ่านไป 1 วินาที
+```
+
+````smart header="เขียนสไตล์ใหม่ทั้งชุดด้วย `style.cssText`"
+ปกติเราใช้ `style.*` เมื่อต้องการกำหนดพร็อพเพอร์ตี้ทีละตัว พร็อพเพอร์ตี้ `div.style` เป็นแบบอ่านอย่างเดียว (read-only) ในแง่ที่ว่าเราเปลี่ยนให้อ้างถึงออบเจ็กต์อื่นไม่ได้ แต่เรายังแก้ค่าสไตล์ในออบเจ็กต์เดิมได้ ถ้าเขียน `div.style="color: red; width: 100px"` เบราว์เซอร์จะนำสตริงที่กำหนดไปตั้งเป็นค่า `cssText` ของออบเจ็กต์เดิม
+
+ถ้าต้องการกำหนดสไตล์ทั้งชุดจากสตริง เราเขียนให้เห็นชัดได้ด้วยพร็อพเพอร์ตี้ `style.cssText`
 
 ```html run
 <div id="div">Button</div>
 
 <script>
-  // we can set special style flags like "important" here
+  // เราระบุ !important ไว้ในสตริงนี้ได้ด้วย
   div.style.cssText=`color: red !important;
     background-color: yellow;
     width: 100px;
@@ -156,27 +156,27 @@ To set the full style as a string, there's a special property `style.cssText`:
 </script>
 ```
 
-This property is rarely used, because such assignment removes all existing styles: it does not add, but replaces them. May occasionally delete something needed. But we can safely use it for new elements, when we know we won't delete an existing style.
+เราไม่ค่อยใช้วิธีนี้ เพราะการกำหนด `cssText` จะแทนที่สไตล์เดิมทั้งหมดในแอตทริบิวต์ `style` จึงอาจลบค่าที่ยังต้องใช้ออกไปโดยไม่ตั้งใจ แต่ถ้าเพิ่งสร้างองค์ประกอบและรู้ว่ายังไม่มีสไตล์เดิมที่ต้องเก็บไว้ ก็ใช้วิธีนี้ได้
 
-The same can be accomplished by setting an attribute: `div.setAttribute('style', 'color: red...')`.
+เราจะกำหนดแอตทริบิวต์โดยตรงด้วย `div.setAttribute('style', 'color: red...')` ก็ได้ผลแบบเดียวกัน
 ````
 
-## Mind the units
+## อย่าลืมหน่วยใน CSS
 
-Don't forget to add CSS units to values.
+เวลากำหนดค่าที่ต้องมีหน่วยใน CSS อย่าลืมใส่หน่วยลงไปด้วย
 
-For instance, we should not set `elem.style.top` to `10`, but rather to `10px`. Otherwise it wouldn't work:
+เช่น ถ้าอยากกำหนด `elem.style.top` ให้ห่างจากขอบบน 10 พิกเซล (pixel) ให้ใช้ `'10px'` ถ้าใส่แค่ `10` เบราว์เซอร์จะไม่รับค่านี้ในโหมดมาตรฐาน (standards mode) ลองดูผลเมื่อกำหนดระยะขอบด้านนอก (margin) แบบเดียวกัน
 
 ```html run height=100
 <body>
   <script>
   *!*
-    // doesn't work!
+    // ขาดหน่วย จึงใช้ไม่ได้
     document.body.style.margin = 20;
-    alert(document.body.style.margin); // '' (empty string, the assignment is ignored)
+    alert(document.body.style.margin); // '' (สตริงว่าง เพราะเบราว์เซอร์ไม่รับค่าที่กำหนด)
   */!*
 
-    // now add the CSS unit (px) - and it works
+    // พอใส่หน่วย CSS คือ px ก็ใช้ได้แล้ว
     document.body.style.margin = '20px';
     alert(document.body.style.margin); // 20px
 
@@ -186,19 +186,19 @@ For instance, we should not set `elem.style.top` to `10`, but rather to `10px`. 
 </body>
 ```
 
-Please note: the browser "unpacks" the property `style.margin` in the last lines and infers `style.marginLeft` and `style.marginTop` from it.
+สังเกตสองบรรทัดสุดท้าย เมื่อเรากำหนด `style.margin` เพียงครั้งเดียว เบราว์เซอร์จะแยกค่าออกให้แต่ละด้าน เราจึงอ่าน `style.marginLeft` และ `style.marginTop` ได้ด้วย
 
-## Computed styles: getComputedStyle
+## อ่านสไตล์ที่เบราว์เซอร์คำนวณด้วย getComputedStyle
 
-So, modifying a style is easy. But how to *read* it?
+เรารู้วิธีแก้ไขสไตล์แล้ว แต่ถ้าจะ*อ่าน*ค่าสไตล์ล่ะ?
 
-For instance, we want to know the size, margins, the color of an element. How to do it?
+เช่น ถ้าอยากรู้ขนาด ระยะขอบด้านนอก หรือสีขององค์ประกอบ เราจะอ่านค่าเหล่านี้ได้อย่างไร?
 
-**The `style` property operates only on the value of the `"style"` attribute, without any CSS cascade.**
+**พร็อพเพอร์ตี้ `style` ทำงานกับค่าที่อยู่ในแอตทริบิวต์ `"style"` เท่านั้น โดยไม่รวมผลจากการจัดลำดับความสำคัญของกฎ CSS (CSS cascade)**
 
-So we can't read anything that comes from CSS classes using `elem.style`.
+เราจึงใช้ `elem.style` อ่านค่าที่มาจากคลาส CSS ไม่ได้
 
-For instance, here `style` doesn't see the margin:
+เช่น ในตัวอย่างนี้เรากำหนดสีและระยะขอบด้านนอกไว้ใน `<style>` แต่พออ่านจาก `document.body.style` กลับได้สตริงว่างทั้งสองครั้ง
 
 ```html run height=60 no-beautify
 <head>
@@ -209,32 +209,32 @@ For instance, here `style` doesn't see the margin:
   The red text
   <script>
 *!*
-    alert(document.body.style.color); // empty
-    alert(document.body.style.marginTop); // empty
+    alert(document.body.style.color); // สตริงว่าง
+    alert(document.body.style.marginTop); // สตริงว่าง
 */!*
   </script>
 </body>
 ```
 
-...But what if we need, say, to increase the margin by `20px`? We would want the current value of it.
+ถ้าเราอยากเพิ่มระยะขอบด้านนอกอีก `20px` เราต้องรู้ค่าปัจจุบันก่อน แล้วจะหาได้จากที่ไหน?
 
-There's another method for that: `getComputedStyle`.
+เราใช้เมธอด `getComputedStyle` ได้
 
-The syntax is:
+รูปแบบการเรียกเป็นดังนี้
 
 ```js
 getComputedStyle(element, [pseudo])
 ```
 
 element
-: Element to read the value for.
+: องค์ประกอบที่เราต้องการอ่านค่าสไตล์
 
 pseudo
-: A pseudo-element if required, for instance `::before`. An empty string or no argument means the element itself.
+: ระบุชื่อองค์ประกอบเทียม (pseudo-element) เช่น `::before` ถ้าต้องการอ่านสไตล์ขององค์ประกอบเทียมนั้น ถ้าส่งสตริงว่างหรือละอาร์กิวเมนต์ (argument) ตัวนี้ไว้ จะเป็นการอ่านสไตล์ของตัวองค์ประกอบเอง
 
-The result is an object with styles, like `elem.style`, but now with respect to all CSS classes.
+เราจะได้ออบเจ็กต์ที่มีพร็อพเพอร์ตี้ของสไตล์คล้ายกับ `elem.style` คราวนี้ค่าที่อ่านได้จะรวมผลจากกฎ CSS ทั้งหมดที่มีผลกับองค์ประกอบนั้น รวมถึงกฎจากคลาสด้วย
 
-For instance:
+ลองอ่านค่าเดิมอีกครั้งด้วย `getComputedStyle`
 
 ```html run height=100
 <head>
@@ -245,7 +245,7 @@ For instance:
   <script>
     let computedStyle = getComputedStyle(document.body);
 
-    // now we can read the margin and the color from it
+    // คราวนี้อ่านได้ทั้งระยะขอบด้านนอกและสี
 
     alert( computedStyle.marginTop ); // 5px
     alert( computedStyle.color ); // rgb(255, 0, 0)
@@ -254,44 +254,44 @@ For instance:
 </body>
 ```
 
-```smart header="Computed and resolved values"
-There are two concepts in [CSS](https://drafts.csswg.org/cssom/#resolved-values):
+```smart header="ค่าที่คำนวณได้ (computed value) กับค่าที่อ่านได้จาก getComputedStyle (resolved value)"
+[ข้อกำหนด (specification) ของ CSS เรื่อง resolved value](https://drafts.csswg.org/cssom/#resolved-values) แยกค่าสองอย่างนี้ออกจากกัน
 
-1. A *computed* style value is the value after all CSS rules and CSS inheritance is applied, as the result of the CSS cascade. It can look like `height:1em` or `font-size:125%`.
-2. A *resolved* style value is the one finally applied to the element. Values like `1em` or `125%` are relative. The browser takes the computed value and makes all units fixed and absolute, for instance: `height:20px` or `font-size:16px`. For geometry properties resolved values may have a floating point, like `width:50.5px`.
+1. *ค่าที่คำนวณได้* คือค่าที่ได้หลังจากเบราว์เซอร์พิจารณาว่ากฎ CSS ใดมีผล นำค่าที่สืบทอด (inherit) มาใช้ และแปลงหน่วยสัมพัทธ์ (relative unit) ที่มีข้อมูลพอให้คำนวณได้ในขั้นนี้ เช่น `1em` ใน `height:1em` คิดจากขนาดตัวอักษรขององค์ประกอบ ส่วน `125%` ใน `font-size:125%` คิดจากขนาดตัวอักษรขององค์ประกอบแม่ (parent element)
+2. *ค่าที่อ่านได้จาก `getComputedStyle`* สำหรับพร็อพเพอร์ตี้ส่วนใหญ่เป็นค่าที่คำนวณได้ข้างต้น แต่สำหรับบางพร็อพเพอร์ตี้ เช่น ความกว้างหรือความสูงของกล่องที่แสดงบนหน้าเว็บ เราอาจได้ค่าที่ใช้จัดวางจริง (used value) เช่น `height:20px` เรามักได้ขนาดเป็นพิกเซล เช่น `font-size:16px` และบางค่าอาจมีทศนิยม เช่น `width:50.5px`
 
-A long time ago `getComputedStyle` was created to get computed values, but it turned out that resolved values are much more convenient, and the standard changed.
+เดิมที `getComputedStyle` มีไว้ให้อ่านค่าที่คำนวณได้โดยตรง ต่อมาความหมายของค่านี้ในข้อกำหนดเปลี่ยนไป จึงมีการกำหนดคำว่า resolved value เพื่ออธิบายค่าที่เมธอดนี้ให้เราอ่านได้ในทางปฏิบัติ
 
-So nowadays `getComputedStyle` actually returns the resolved value of the property, usually in `px` for geometry.
+ดังนั้น แม้ชื่อจะเป็น `getComputedStyle` แต่ค่าที่เราอ่านได้จริงคือ resolved value ของแต่ละพร็อพเพอร์ตี้ ซึ่งมักมีหน่วยเป็น `px` เมื่อเป็นค่าที่เกี่ยวกับขนาดหรือตำแหน่ง
 ```
 
-````warn header="`getComputedStyle` requires the full property name"
-We should always ask for the exact property that we want, like `paddingLeft` or `marginTop` or `borderTopWidth`. Otherwise the correct result is not guaranteed.
+````warn header="ระบุชื่อพร็อพเพอร์ตี้ให้ตรงกับค่าที่ต้องการอ่านจาก `getComputedStyle`"
+ถ้าต้องการค่าของด้านใดด้านหนึ่ง ให้ระบุชื่อพร็อพเพอร์ตี้นั้นโดยตรง เช่น `paddingLeft`, `marginTop` หรือ `borderTopWidth` เพื่อให้ได้ค่าที่ต้องการแน่นอน
 
-For instance, if there are properties `paddingLeft/paddingTop`, then what should we get for `getComputedStyle(elem).padding`? Nothing, or maybe a "generated" value from known paddings? There's no standard rule here.
+เช่น ถ้าเรากำหนดระยะขอบด้านใน (padding) ด้วย `paddingLeft` และ `paddingTop` ไว้คนละค่า แล้วอ่าน `getComputedStyle(elem).padding` เราจะได้อะไร? `padding` เป็นพร็อพเพอร์ตี้แบบย่อ (shorthand property) เบราว์เซอร์จึงอาจรวมค่าของหลายด้านไว้ในสตริงเดียว และถ้าเขียนค่ารวมในรูปย่อไม่ได้ ก็อาจได้สตริงว่าง
 ````
 
-```smart header="Styles applied to `:visited` links are hidden!"
-Visited links may be colored using `:visited` CSS pseudoclass.
+```smart header="เบราว์เซอร์ซ่อนสไตล์ของลิงก์ (link) ที่ตรงกับ `:visited`"
+เราใช้คลาสเทียม (pseudo-class) `:visited` ใน CSS กำหนดสีให้ลิงก์ที่ผู้ใช้เคยเปิดได้
 
-But `getComputedStyle` does not give access to that color, because otherwise an arbitrary page could find out whether the user visited a link by creating it on the page and checking the styles.
+แต่ `getComputedStyle` จะไม่เปิดเผยสีที่มาจาก `:visited` เพราะถ้าอ่านได้ หน้าเว็บใด ๆ ก็อาจสร้างลิงก์ขึ้นมาแล้วตรวจสีเพื่อดูว่าผู้ใช้เคยเปิดลิงก์นั้นหรือไม่
 
-JavaScript may not see the styles applied by `:visited`. And also, there's a limitation in CSS that forbids applying geometry-changing styles in `:visited`. That's to guarantee that there's no side way for an evil page to test if a link was visited and hence to break the privacy.
+นอกจากจะซ่อนสไตล์จาก `:visited` ไม่ให้ JavaScript อ่านได้แล้ว เบราว์เซอร์ยังจำกัดพร็อพเพอร์ตี้ CSS ที่ใช้กับ `:visited` ด้วย เช่น เราจะใช้ `:visited` เปลี่ยนขนาดของลิงก์ไม่ได้ วิธีนี้ช่วยปกป้องความเป็นส่วนตัวของผู้ใช้ เพราะหน้าเว็บจะใช้ขนาดของลิงก์เดาประวัติการเข้าชมไม่ได้
 ```
 
-## Summary
+## สรุปเรื่องคลาสและสไตล์ใน DOM
 
-To manage classes, there are two DOM properties:
+พร็อพเพอร์ตี้ของ DOM ที่ใช้จัดการคลาสมีสองตัว
 
-- `className` -- the string value, good to manage the whole set of classes.
-- `classList` -- the object with methods `add/remove/toggle/contains`, good for individual classes.
+- `className` เป็นสตริง เหมาะกับการจัดการชื่อคลาสทั้งชุด
+- `classList` เป็นออบเจ็กต์ มีเมธอด `add`, `remove`, `toggle` และ `contains` เหมาะกับการจัดการทีละคลาส
 
-To change the styles:
+เมื่อต้องการเปลี่ยนสไตล์
 
-- The `style` property is an object with camelCased styles. Reading and writing to it has the same meaning as modifying individual properties in the `"style"` attribute. To see how to apply `important` and other rare stuff -- there's a list of methods at [MDN](mdn:api/CSSStyleDeclaration).
+- ใช้ `style` ซึ่งเป็นออบเจ็กต์ที่มีชื่อพร็อพเพอร์ตี้แบบ camelCase เราอ่านและแก้ไขค่าสไตล์ทีละตัวในแอตทริบิวต์ `"style"` ได้ผ่านออบเจ็กต์นี้ ถ้าอยากรู้วิธีกำหนด `important` หรือทำอย่างอื่นที่ไม่ค่อยได้ใช้ ลองดู[รายการเมธอดของ CSSStyleDeclaration ใน MDN](mdn:api/CSSStyleDeclaration)
 
-- The `style.cssText` property corresponds to the whole `"style"` attribute, the full string of styles.
+- ใช้ `style.cssText` เมื่อต้องการอ่านหรือเขียนสตริงที่เก็บสไตล์ทั้งชุดในแอตทริบิวต์ `"style"`
 
-To read the resolved styles (with respect to all classes, after all CSS is applied and final values are calculated):
+เมื่อต้องการอ่านค่าสไตล์ที่รวมผลของ CSS และคลาสทั้งหมดที่มีผลกับองค์ประกอบแล้ว
 
-- The `getComputedStyle(elem, [pseudo])` returns the style-like object with them. Read-only.
+- ใช้ `getComputedStyle(elem, [pseudo])` เราจะได้ออบเจ็กต์ที่มีค่า resolved value ของพร็อพเพอร์ตี้ต่าง ๆ ให้อ่านได้อย่างเดียว

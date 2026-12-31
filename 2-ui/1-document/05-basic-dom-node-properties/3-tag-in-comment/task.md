@@ -2,9 +2,9 @@ importance: 3
 
 ---
 
-# Tag in comment
+# ชื่อแท็ก (tag) ในคอมเมนต์ (comment)
 
-What does this code show?
+ถ้ารันโค้ด (code) นี้ใน `<body>` จะแสดงอะไร?
 
 ```html
 <script>
@@ -12,6 +12,6 @@ What does this code show?
 
   body.innerHTML = "<!--" + body.tagName + "-->";
 
-  alert( body.firstChild.data ); // what's here?
+  alert( body.firstChild.data ); // จะแสดงอะไร?
 </script>
 ```

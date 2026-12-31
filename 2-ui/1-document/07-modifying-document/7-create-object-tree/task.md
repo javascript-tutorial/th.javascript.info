@@ -2,11 +2,11 @@ importance: 5
 
 ---
 
-# Create a tree from the object
+# สร้างโครงสร้างต้นไม้ (tree) จากออบเจ็กต์ (object)
 
-Write a function `createTree` that creates a nested `ul/li` list from the nested object.
+เขียนฟังก์ชัน (function) `createTree` ที่รับออบเจ็กต์ซึ่งมีออบเจ็กต์ย่อยซ้อนกันอยู่ แล้วสร้างรายการ `ul/li` ซ้อนกันตามโครงสร้างนั้น
 
-For instance:
+ตัวอย่างข้อมูลที่ใช้
 
 ```js
 let data = {
@@ -28,24 +28,24 @@ let data = {
 };
 ```
 
-The syntax:
+เรียกฟังก์ชันในรูปแบบนี้
 
 ```js
 let container = document.getElementById('container');
 *!*
-createTree(container, data); // creates the tree in the container
+createTree(container, data); // สร้างต้นไม้ไว้ใน container
 */!*
 ```
 
-The result (tree) should look like this:
+เมื่อสร้างเสร็จแล้ว โครงสร้างต้นไม้ควรมีหน้าตาดังนี้
 
 [iframe border=1 src="build-tree-dom"]
 
-Choose one of two ways of solving this task:
+เลือกทำได้สองวิธี
 
-1. Create the HTML for the tree and then assign to `container.innerHTML`.
-2. Create tree nodes and append with DOM methods.
+1. สร้าง HTML สำหรับโครงสร้างต้นไม้ แล้วนำไปกำหนดให้ `container.innerHTML`
+2. สร้างโหนด (node) ของต้นไม้แล้วใช้เมธอด (method) ของ DOM เพิ่มโหนดเข้าไป
 
-Would be great if you could do both.
+ถ้าทำได้ ลองเขียนทั้งสองวิธีดู
 
-P.S. The tree should not have "extra" elements like empty `<ul></ul>` for the leaves.
+อย่าสร้างองค์ประกอบ (element) เกินความจำเป็น เช่น โหนดใบ (leaf) ที่ไม่มีรายการย่อยไม่ควรมี `<ul></ul>` ว่างอยู่ข้างใน

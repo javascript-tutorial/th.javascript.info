@@ -1,5 +1,5 @@
 
-First, let's see how *not* to do it:
+ก่อนอื่นลองดูวิธีที่*ใช้ไม่ได้* กันก่อน
 
 ```js
 function clear(elem) {
@@ -9,11 +9,11 @@ function clear(elem) {
 }
 ```
 
-That won't work, because the call to `remove()` shifts the collection `elem.childNodes`, so elements start from the index `0` every time. But `i` increases, and some elements will be skipped.
+ลูป (loop) นี้ลบโหนด (node) ได้ไม่ครบ เพราะคอลเลกชัน (collection) `elem.childNodes` เปลี่ยนตามโหนดที่มีอยู่จริง พอเรียก `remove()` ลบโหนดที่ดัชนี (index) `0` โหนดถัดไปก็เลื่อนมาอยู่ที่ดัชนี `0` แทน แต่รอบต่อไป `i` เพิ่มเป็น `1` แล้ว เราจึงข้ามโหนดที่เพิ่งเลื่อนมา
 
-The `for..of` loop also does the same.
+ถ้าใช้ลูป `for..of` วนลบโหนดใน `elem.childNodes` โดยตรง ก็จะข้ามบางโหนดเหมือนกัน
 
-The right variant could be:
+วิธีหนึ่งที่ใช้ได้คือลบโหนดลูก (child node) ตัวแรกซ้ำไปเรื่อย ๆ จนไม่เหลือโหนดลูกอีก
 
 ```js
 function clear(elem) {
@@ -23,7 +23,7 @@ function clear(elem) {
 }
 ```
 
-And also there's a simpler way to do the same:
+หรือจะเขียนให้สั้นลงโดยกำหนด `innerHTML` เป็นสตริงว่าง (empty string) ก็ได้ผลเหมือนกัน
 
 ```js
 function clear(elem) {

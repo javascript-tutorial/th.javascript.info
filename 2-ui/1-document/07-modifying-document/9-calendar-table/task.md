@@ -2,16 +2,16 @@ importance: 4
 
 ---
 
-# Create a calendar
+# สร้างปฏิทิน
 
-Write a function `createCalendar(elem, year, month)`.
+เขียนฟังก์ชัน (function) `createCalendar(elem, year, month)`
 
-The call should create a calendar for the given year/month and put it inside `elem`.
+เมื่อเรียกฟังก์ชันนี้ ให้สร้างปฏิทินของปีและเดือนที่ระบุ แล้วใส่ไว้ใน `elem`
 
-The calendar should be a table, where a week is `<tr>`, and a day is `<td>`. The table top should be `<th>` with weekday names: the first day should be Monday, and so on till Sunday.
+ให้แสดงปฏิทินเป็นตาราง โดยใช้ `<tr>` หนึ่งแถวต่อหนึ่งสัปดาห์ และ `<td>` หนึ่งช่อง (cell) ต่อหนึ่งวัน แถวหัวตารางให้ใช้ `<th>` ใส่ชื่อวันในสัปดาห์ เรียงจากวันจันทร์ถึงวันอาทิตย์
 
-For instance, `createCalendar(cal, 2012, 9)` should generate in element `cal` the following calendar:
+เช่น เมื่อเรียก `createCalendar(cal, 2012, 9)` ควรได้ปฏิทินเดือนกันยายน ค.ศ. 2012 ในองค์ประกอบ (element) `cal` ดังนี้
 
 [iframe height=210 src="solution"]
 
-P.S. For this task it's enough to generate the calendar, should not yet be clickable.
+ข้อนี้ให้สร้างปฏิทินขึ้นมาแสดงก็พอ ยังไม่ต้องทำให้คลิกได้

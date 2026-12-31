@@ -2,10 +2,10 @@ importance: 4
 
 ---
 
-# Where's the "document" in the hierarchy?
+# document อยู่ตรงไหนในลำดับชั้น (hierarchy) ของ DOM
 
-Which class does the `document` belong to?
+`document` เป็นออบเจ็กต์ (object) ของคลาส (class) ไหน?
 
-What's its place in the DOM hierarchy?
+คลาสนี้อยู่ตรงไหนในลำดับชั้นของ DOM?
 
-Does it inherit from `Node` or `Element`, or maybe `HTMLElement`?
+`document` สืบทอด (inherit) มาจาก `Node`, `Element` หรือ `HTMLElement` กันแน่?

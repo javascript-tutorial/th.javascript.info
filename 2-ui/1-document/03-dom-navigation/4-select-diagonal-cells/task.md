@@ -2,17 +2,17 @@ importance: 5
 
 ---
 
-# Select all diagonal cells
+# ระบายสีเซลล์ (cell) ตามแนวทแยงของตาราง
 
-Write the code to paint all diagonal table cells in red.
+เขียนโค้ด (code) ให้พื้นหลังของทุกเซลล์ตามแนวทแยงจากมุมซ้ายบนไปมุมขวาล่างเป็นสีแดง
 
-You'll need to get all diagonal `<td>` from the `<table>` and paint them using the code:
+ให้หา `<td>` ทุกตัวที่อยู่ในแนวทแยงนี้ภายใน `<table>` แล้วเปลี่ยนสีทีละเซลล์ด้วยโค้ดต่อไปนี้
 
 ```js
-// td should be the reference to the table cell
+// ให้ td อ้างถึงเซลล์ที่ต้องการเปลี่ยนสี
 td.style.backgroundColor = 'red';
 ```
 
-The result should be:
+เมื่อทำเสร็จแล้ว ควรได้ผลแบบนี้
 
 [iframe src="solution" height=180]

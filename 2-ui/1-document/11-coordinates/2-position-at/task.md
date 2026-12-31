@@ -2,17 +2,17 @@ importance: 5
 
 ---
 
-# Show a note near the element
+# แสดงกล่องข้อความกำกับ (note) ข้างองค์ประกอบ (element)
 
-Create a function `positionAt(anchor, position, elem)` that positions `elem`, depending on `position` near `anchor` element.
+สร้างฟังก์ชัน (function) `positionAt(anchor, position, elem)` เพื่อวาง `elem` ไว้ใกล้กับองค์ประกอบอ้างอิง `anchor` ตามตำแหน่งที่ระบุใน `position`
 
-The `position` must be a string with any one of 3 values:
-- `"top"` - position `elem` right above `anchor`
-- `"right"` - position `elem` immediately at the right of `anchor`
-- `"bottom"` - position `elem` right below `anchor`
+`position` ต้องเป็นสตริง (string) ที่มีค่าใดค่าหนึ่งในสามค่านี้
+- `"top"` วาง `elem` ชิดด้านบนของ `anchor`
+- `"right"` วาง `elem` ชิดด้านขวาของ `anchor`
+- `"bottom"` วาง `elem` ชิดด้านล่างของ `anchor`
 
-It's used inside function `showNote(anchor, position, html)`, provided in the task source code, that creates a "note" element with given `html` and shows it at the given `position` near the `anchor`.
+ในโค้ด (code) เริ่มต้นของโจทย์มีฟังก์ชัน `showNote(anchor, position, html)` ให้แล้ว ฟังก์ชันนี้สร้างกล่องข้อความกำกับที่มีเนื้อหาตาม `html` แล้วเรียก `positionAt` เพื่อวางกล่องไว้ด้านนอกของ `anchor` ตามตำแหน่งที่กำหนด
 
-Here's the demo of notes:
+ตัวอย่างการวางกล่องข้อความกำกับทั้งสามตำแหน่ง
 
 [iframe src="solution" height="350" border="1" link]

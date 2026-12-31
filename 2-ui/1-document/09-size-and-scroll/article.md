@@ -1,12 +1,12 @@
-# Element size and scrolling
+# ขนาดขององค์ประกอบ (element) และการเลื่อนดูเนื้อหา (scrolling)
 
-There are many JavaScript properties that allow us to read information about element width, height and other geometry features.
+JavaScript มีพร็อพเพอร์ตี้ (property) หลายตัวที่บอกความกว้าง ความสูง และข้อมูลอื่น ๆ เกี่ยวกับขนาดและตำแหน่งขององค์ประกอบ
 
-We often need them when moving or positioning elements in JavaScript.
+เรามักต้องใช้ข้อมูลเหล่านี้เวลาเขียน JavaScript เพื่อย้ายหรือจัดตำแหน่งองค์ประกอบ
 
-## Sample element
+## กล่อง div ที่ใช้เป็นตัวอย่าง
 
-As a sample element to demonstrate properties we'll use the one given below:
+เราจะลองอ่านค่าพร็อพเพอร์ตี้ต่าง ๆ จากองค์ประกอบต่อไปนี้
 
 ```html no-beautify
 <div id="example">
@@ -23,49 +23,49 @@ As a sample element to demonstrate properties we'll use the one given below:
 </style>
 ```
 
-It has the border, padding and scrolling. The full set of features. There are no margins, as they are not the part of the element itself, and there are no special properties for them.
+กล่องนี้มีทั้งเส้นขอบ (border) ระยะขอบด้านใน (padding) และเลื่อนดูเนื้อหาได้เมื่อข้อความยาวเกินกล่อง เราไม่กำหนดระยะขอบด้านนอก (margin) เพราะอยู่ภายนอกตัวองค์ประกอบ และในบรรดาพร็อพเพอร์ตี้ที่เราจะดูกันก็ไม่มีตัวไหนวัดระยะนี้โดยตรง
 
-The element looks like this:
+เมื่อใส่ข้อความยาว ๆ ลงไป เราจะเห็นกล่องแบบนี้ ในภาพใช้หน่วยพิกเซล (pixel) และมีแถบเลื่อน (scrollbar) อยู่ทางขวา
 
-![](metric-css.svg)
+![|alt="กล่องมีเส้นขอบหนา 25 พิกเซลและระยะขอบด้านใน 20 พิกเซลทุกด้าน พื้นที่เนื้อหาสูง 200 พิกเซล กว้าง 284 พิกเซลหลังหักแถบเลื่อนด้านขวา 16 พิกเซล"](metric-css.svg)
 
-You can [open the document in the sandbox](sandbox:metric).
+ลอง[เปิดเอกสาร (document) ตัวอย่างในพื้นที่ทดลอง (sandbox)](sandbox:metric) เพื่อดูค่าต่าง ๆ ได้
 
-```smart header="Mind the scrollbar"
-The picture above demonstrates the most complex case when the element has a scrollbar. Some browsers (not all) reserve the space for it by taking it from the content (labeled as "content width" above).
+```smart header="อย่าลืมเผื่อพื้นที่สำหรับแถบเลื่อน"
+ภาพข้างบนแสดงกรณีที่ต้องคิดเพิ่มอีกขั้น เพราะมีแถบเลื่อนอยู่ด้วย เบราว์เซอร์ (browser) บางตัวกันพื้นที่ส่วนหนึ่งไว้ให้แถบเลื่อน จึงเหลือความกว้างสำหรับเนื้อหาน้อยลง ดูส่วนที่กำกับว่า “content width” ในภาพ
 
-So, without scrollbar the content width would be `300px`, but if the scrollbar is `16px` wide (the width may vary between devices and browsers) then only `300 - 16 = 284px` remains, and we should take it into account. That's why examples from this chapter assume that there's a scrollbar. Without it, some calculations are simpler.
+เมื่อไม่มีแถบเลื่อน เนื้อหาจะมีพื้นที่กว้าง `300px` ถ้าต้องกันไว้ให้แถบเลื่อน 16 พิกเซล ก็จะเหลือ `300 - 16 = 284px` ความกว้างของแถบเลื่อนขึ้นอยู่กับอุปกรณ์และเบราว์เซอร์ ในบทนี้เราจะใช้ตัวอย่างที่ต้องเผื่อพื้นที่ให้แถบเลื่อน ถ้าไม่ต้องเผื่อ การคำนวณบางอย่างก็จะง่ายขึ้น
 ```
 
-```smart header="The `padding-bottom` area may be filled with text"
-Usually paddings are shown empty on our illustrations, but if there's a lot of text in the element and it overflows, then browsers show the "overflowing" text at `padding-bottom`, that's normal.
+```smart header="อาจเห็นข้อความในพื้นที่ `padding-bottom`"
+ในภาพประกอบเรามักเว้นระยะขอบด้านในให้ว่างไว้ แต่เมื่อมีข้อความมากจนล้นกล่อง เราอาจเห็นข้อความส่วนที่ล้นเข้ามาอยู่ในบริเวณ `padding-bottom` ได้ตามปกติ
 ```
 
-## Geometry
+## พร็อพเพอร์ตี้ของ DOM ที่บอกขนาดและตำแหน่ง
 
-Here's the overall picture with geometry properties:
+ภาพนี้แสดงให้เห็นว่าพร็อพเพอร์ตี้แต่ละตัววัดระยะจากไหนถึงไหน
 
-![](metric-all.svg)
+![|alt="offsetLeft และ offsetTop บอกตำแหน่งกล่อง ส่วน offsetWidth และ offsetHeight วัดรวมเส้นขอบ ระยะ clientLeft และ clientTop วัดเข้ามาถึงขอบด้านใน ขนาด clientWidth และ clientHeight วัดพื้นที่ที่มองเห็น ส่วน scrollHeight รวมเนื้อหาที่ซ่อนอยู่ด้วย และ scrollTop วัดระยะที่เลื่อนผ่านไปแล้ว"](metric-all.svg)
 
-Values of these properties are technically numbers, but these numbers are "of pixels", so these are pixel measurements.
+ค่าระยะที่ได้เป็นตัวเลข (number) ในหน่วยพิกเซล
 
-Let's start exploring the properties starting from the outside of the element.
+ลองไล่ดูจากด้านนอกขององค์ประกอบเข้ามาข้างในกัน
 
-## offsetParent, offsetLeft/Top
+## ตำแหน่งเทียบกับ offsetParent ด้วย offsetLeft และ offsetTop
 
-These properties are rarely needed, but still they are the "most outer" geometry properties, so we'll start with them.
+เราไม่ค่อยได้ใช้พร็อพเพอร์ตี้กลุ่มนี้ แต่จะเริ่มที่กลุ่มนี้ก่อนเพราะเป็นการวัดจากด้านนอกสุดขององค์ประกอบ
 
-The `offsetParent` is the nearest ancestor that the browser uses for calculating coordinates during rendering.
+ในบรรดาโหนดบรรพบุรุษ (ancestor) ขององค์ประกอบที่เราสนใจ `offsetParent` คือตัวที่อยู่ใกล้ที่สุดที่เบราว์เซอร์ใช้เป็นจุดอ้างอิงในการคำนวณพิกัด (coordinates) ขณะจัดวางหน้าเว็บ
 
-That's the nearest ancestor that is one of the following:
+ในกรณีทั่วไปที่เราจะพบในบทนี้ ให้ไล่ดูองค์ประกอบที่ครอบอยู่ชั้นถัดขึ้นไปเรื่อย ๆ จนพบตัวแรกที่ตรงกับข้อใดข้อหนึ่ง
 
-1. CSS-positioned (`position` is `absolute`, `relative`, `fixed` or `sticky`),  or
-2. `<td>`, `<th>`, or `<table>`,  or
-3. `<body>`.
+1. เป็นองค์ประกอบที่กำหนดตำแหน่งด้วย CSS โดยตั้ง `position` เป็น `absolute`, `relative`, `fixed` หรือ `sticky`
+2. เป็น `<td>`, `<th>` หรือ `<table>` ในกรณีที่องค์ประกอบซึ่งเรากำลังหาตำแหน่งมี `position: static`
+3. เป็น `<body>`
 
-Properties `offsetLeft/offsetTop` provide x/y coordinates relative to `offsetParent` upper-left corner.
+`offsetLeft` และ `offsetTop` บอกพิกัดตามแกน x และ y ตามลำดับ โดยวัดจากมุมซ้ายบนด้านในเส้นขอบของ `offsetParent` ไปยังมุมซ้ายบนด้านนอกเส้นขอบขององค์ประกอบ
 
-In the example below the inner `<div>` has `<main>` as `offsetParent` and `offsetLeft/offsetTop` shifts from its upper-left corner (`180`):
+ในตัวอย่างนี้ `<div>` อยู่ใน `<article>` แต่ `<main>` เป็นองค์ประกอบที่ใกล้ที่สุดที่กำหนด `position: relative` จึงเป็น `offsetParent` ของ `<div>` เราวาง `<div>` ห่างจากมุมซ้ายบนของ `<main>` ไปทางขวา `180` พิกเซลและลงมา `180` พิกเซล
 
 ```html run height=10
 <main style="position: relative" id="main">
@@ -75,40 +75,40 @@ In the example below the inner `<div>` has `<main>` as `offsetParent` and `offse
 </main>
 <script>
   alert(example.offsetParent.id); // main
-  alert(example.offsetLeft); // 180 (note: a number, not a string "180px")
+  alert(example.offsetLeft); // 180 (เป็นตัวเลข ไม่ใช่สตริง (string) "180px")
   alert(example.offsetTop); // 180
 </script>
 ```
 
-![](metric-offset-parent.svg)
+![|alt="มุมซ้ายบนของ div อยู่ทางขวาและต่ำกว่ามุมซ้ายบนของ main อย่างละ 180 พิกเซล ทั้ง offsetLeft และ offsetTop จึงเป็น 180"](metric-offset-parent.svg)
 
-There are several occasions when `offsetParent` is `null`:
+ในบางกรณี `offsetParent` มีค่าเป็น `null` เช่น
 
-1. For not shown elements (`display:none` or not in the document).
-2. For `<body>` and `<html>`.
-3. For elements with `position:fixed`.
+1. เมื่อองค์ประกอบไม่มีกล่องบนหน้าเว็บ เช่น มี `display:none` หรือยังไม่ได้ใส่ลงในเอกสาร
+2. เมื่อองค์ประกอบคือ `<body>` หรือ `<html>`
+3. เมื่อองค์ประกอบมี `position:fixed` และยึดตำแหน่งกับพื้นที่แสดงผล (viewport) ของเบราว์เซอร์
 
-## offsetWidth/Height
+## ขนาดรวมเส้นขอบจาก offsetWidth และ offsetHeight
 
-Now let's move on to the element itself.
+คราวนี้มาดูขนาดของตัวองค์ประกอบกันบ้าง
 
-These two properties are the simplest ones. They provide the "outer" width/height of the element. Or, in other words, its full size including borders.
+พร็อพเพอร์ตี้สองตัวนี้บอกความกว้างและความสูงที่วัดจากขอบนอกสุดขององค์ประกอบ จึงรวมความหนาของเส้นขอบด้วย
 
-![](metric-offset-width-height.svg)
+![|alt="กล่องกว้าง 390 พิกเซล จากเส้นขอบซ้าย 25 ระยะขอบด้านใน 20 เนื้อหา 284 ระยะขอบด้านใน 20 แถบเลื่อน 16 และเส้นขอบขวา 25 ส่วนความสูงรวม 290 พิกเซล"](metric-offset-width-height.svg)
 
-For our sample element:
+ลองคำนวณจากกล่องตัวอย่าง
 
-- `offsetWidth = 390` -- the outer width, can be calculated as inner CSS-width (`300px`) plus paddings (`2 * 20px`) and borders (`2 * 25px`).
-- `offsetHeight = 290` -- the outer height.
+- `offsetWidth = 390` มาจากความกว้างที่กำหนดไว้ใน CSS (`300px`) บวกระยะขอบด้านในทั้งซ้ายและขวา (`2 * 20px`) แล้วบวกความหนาของเส้นขอบทั้งสองด้าน (`2 * 25px`)
+- `offsetHeight = 290` คิดแบบเดียวกันจากความสูง `200px` บวกระยะขอบด้านในและความหนาของเส้นขอบทั้งด้านบนและด้านล่าง
 
-````smart header="Geometry properties are zero/null for elements that are not displayed"
-Geometry properties are calculated only for displayed elements.
+````smart header="เมื่อองค์ประกอบไม่มีกล่องให้วัด เราจะได้ค่า 0 หรือ null"
+เบราว์เซอร์ต้องจัดวางกล่องขององค์ประกอบก่อน เราจึงจะวัดขนาดและตำแหน่งได้
 
-If an element (or any of its ancestors) has `display:none` or is not in the document, then all geometry properties are zero (or `null` for `offsetParent`).
+ถ้าองค์ประกอบนั้นหรือองค์ประกอบที่ครอบอยู่ชั้นใดชั้นหนึ่งมี `display:none` หรือถ้าองค์ประกอบยังไม่อยู่ในเอกสาร ค่าที่วัดได้เหล่านี้จะเป็นศูนย์ ส่วน `offsetParent` จะเป็น `null`
 
-For example, `offsetParent` is `null`, and `offsetWidth`, `offsetHeight` are `0` when we created an element, but haven't inserted it into the document yet, or it (or its ancestor) has `display:none`.
+เช่น ถ้าเราเพิ่งสร้างองค์ประกอบแต่ยังไม่ได้แทรกลงในเอกสาร เราจะได้ `offsetParent` เป็น `null` ส่วน `offsetWidth` และ `offsetHeight` เป็น `0` เช่นเดียวกับเมื่อซ่อนองค์ประกอบนั้นหรือองค์ประกอบที่ครอบอยู่ด้วย `display:none`
 
-We can use this to check if an element is hidden, like this:
+เราจึงใช้วิธีนี้ช่วยตรวจว่าองค์ประกอบถูกซ่อนอยู่หรือไม่
 
 ```js
 function isHidden(elem) {
@@ -116,122 +116,122 @@ function isHidden(elem) {
 }
 ```
 
-Please note that such `isHidden` returns `true` for elements that are on-screen, but have zero sizes.
+แต่ต้องระวังว่า `isHidden` จะคืนค่า (return) `true` ด้วยถ้าองค์ประกอบอยู่บนหน้าเว็บแต่มีทั้งความกว้างและความสูงเป็นศูนย์
 ````
 
-## clientTop/Left
+## ระยะจากขอบนอกถึงขอบในด้วย clientTop และ clientLeft
 
-Inside the element we have the borders.
+พอขยับจากขอบนอกเข้ามา สิ่งแรกที่เราเจอคือเส้นขอบ
 
-To measure them, there are properties `clientTop` and `clientLeft`.
+เราใช้ `clientTop` และ `clientLeft` วัดระยะจากด้านบนและด้านซ้ายเข้ามาได้
 
-In our example:
+สำหรับกล่องตัวอย่าง เราได้ค่าดังนี้
 
-- `clientLeft = 25` -- left border width
-- `clientTop = 25` -- top border width
+- `clientLeft = 25` เท่ากับความหนาของเส้นขอบซ้าย
+- `clientTop = 25` เท่ากับความหนาของเส้นขอบบน
 
-![](metric-client-left-top.svg)
+![|alt="ที่มุมซ้ายบน เส้นขอบหนา 25 พิกเซลทั้งสองด้าน จึงวัด clientLeft และ clientTop ได้ด้านละ 25 พิกเซล"](metric-client-left-top.svg)
 
-...But to be precise -- these properties are not border width/height, but rather relative coordinates of the inner side from the outer side.
+ถ้าจะพูดให้ตรงกว่านั้น สองค่านี้บอกระยะจากขอบนอกขององค์ประกอบเข้ามาถึงขอบของพื้นที่ด้านใน จึงอาจวัดได้มากกว่าความหนาของเส้นขอบ
 
-What's the difference?
+ลองดูว่าความต่างนี้เกิดขึ้นเมื่อไร
 
-It becomes visible when the document is right-to-left (the operating system is in Arabic or Hebrew languages). The scrollbar is then not on the right, but on the left, and then `clientLeft` also includes the scrollbar width.
+ถ้าเอกสารมีทิศทางการเขียนจากขวาไปซ้าย (right-to-left) เช่น ภาษาอาหรับหรือภาษาฮีบรู เบราว์เซอร์อาจวางแถบเลื่อนแนวตั้งไว้ทางซ้าย ถ้าแถบเลื่อนกินพื้นที่ด้านนั้น `clientLeft` ก็จะรวมความกว้างของแถบเลื่อนด้วย
 
-In that case, `clientLeft` would be not `25`, but with the scrollbar width `25 + 16 = 41`.
+ในตัวอย่างนี้เบราว์เซอร์จึงให้ค่า `clientLeft` เป็น `25 + 16 = 41` พิกเซล
 
-Here's the example in hebrew:
+ลองดูตัวอย่างข้อความภาษาฮีบรู
 
-![](metric-client-left-top-rtl.svg)
+![|alt="แถบเลื่อนกว้าง 16 พิกเซลอยู่ถัดจากเส้นขอบซ้ายหนา 25 พิกเซล ทำให้ clientLeft เป็น 41 พิกเซล ส่วน clientTop ยังเป็น 25 พิกเซล"](metric-client-left-top-rtl.svg)
 
-## clientWidth/Height
+## ขนาดพื้นที่ด้านในจาก clientWidth และ clientHeight
 
-These properties provide the size of the area inside the element borders.
+พร็อพเพอร์ตี้สองตัวนี้บอกขนาดของพื้นที่ด้านในเส้นขอบขององค์ประกอบ
 
-They include the content width together with paddings, but without the scrollbar:
+ขนาดนี้รวมเนื้อหาและระยะขอบด้านใน แต่หักพื้นที่ที่กันไว้ให้แถบเลื่อนออกแล้ว
 
-![](metric-client-width-height.svg)
+![|alt="clientHeight เท่ากับ 200 บวก 20 ด้านบนและ 20 ด้านล่าง รวม 240 พิกเซล ส่วน clientWidth เท่ากับ 284 บวก 20 ทางซ้ายและ 20 ทางขวา รวม 324 พิกเซล"](metric-client-width-height.svg)
 
-On the picture above let's first consider `clientHeight`.
+จากภาพข้างบน ลองดู `clientHeight` ก่อน
 
-There's no horizontal scrollbar, so it's exactly the sum of what's inside the borders: CSS-height `200px` plus top and bottom paddings (`2 * 20px`) total `240px`.
+กล่องนี้ไม่มีแถบเลื่อนแนวนอน พื้นที่ด้านในจึงสูงเท่ากับความสูงที่กำหนดใน CSS คือ `200px` บวกระยะขอบด้านในทั้งบนและล่างอีก `2 * 20px` รวมเป็น `240px`
 
-Now `clientWidth` -- here the content width is not `300px`, but `284px`, because `16px` are occupied by the scrollbar. So the sum is `284px` plus left and right paddings, total `324px`.
+ส่วน `clientWidth` ต้องคิดถึงแถบเลื่อนแนวตั้งด้วย จากความกว้าง `300px` แถบเลื่อนใช้ไป `16px` จึงเหลือพื้นที่เนื้อหา `284px` เมื่อบวกระยะขอบด้านในทั้งซ้ายและขวาก็ได้ `324px`
 
-**If there are no paddings, then `clientWidth/Height` is exactly the content area, inside the borders and the scrollbar (if any).**
+**ถ้าไม่มีระยะขอบด้านใน `clientWidth` และ `clientHeight` จะบอกขนาดพื้นที่เนื้อหาพอดี โดยหักทั้งเส้นขอบและพื้นที่ที่กันไว้ให้แถบเลื่อนออกแล้ว**
 
-![](metric-client-width-nopadding.svg)
+![|alt="เมื่อ padding เป็น 0 จากความกว้าง 300 พิกเซลใน CSS หักแถบเลื่อน 16 พิกเซล เหลือ clientWidth เท่ากับความกว้างของเนื้อหา 284 พิกเซล"](metric-client-width-nopadding.svg)
 
-So when there's no padding we can use `clientWidth/clientHeight` to get the content area size.
+กรณีที่ไม่ได้เว้นระยะขอบด้านใน เราจึงอ่านขนาดของพื้นที่เนื้อหาได้โดยตรงจาก `clientWidth` และ `clientHeight`
 
-## scrollWidth/Height
+## ขนาดเนื้อหาทั้งหมดจาก scrollWidth และ scrollHeight
 
-These properties are like `clientWidth/clientHeight`, but they also include the scrolled out (hidden) parts:
+สองค่านี้วัดคล้ายกับ `clientWidth` และ `clientHeight` แต่รวมเนื้อหาส่วนที่ต้องเลื่อนจึงจะมองเห็นด้วย
 
-![](metric-scroll-width-height.svg)
+![|alt="กล่องนี้เลื่อนได้ในแนวตั้ง ความสูงทั้งหมด scrollHeight เท่ากับ 723 พิกเซล รวมส่วนที่อยู่เหนือและใต้กรอบ ส่วน scrollWidth เท่ากับ 324 พิกเซล"](metric-scroll-width-height.svg)
 
-On the picture above:
+ในภาพข้างบน
 
-- `scrollHeight = 723` -- is the full inner height of the content area including the scrolled out parts.
-- `scrollWidth = 324` -- is the full inner width, here we have no horizontal scroll, so it equals `clientWidth`.
+- `scrollHeight = 723` คือความสูงทั้งหมดของเนื้อหาด้านใน รวมถึงส่วนที่เลื่อนพ้นกรอบไปแล้วและส่วนที่ยังเลื่อนไปไม่ถึง
+- `scrollWidth = 324` คือความกว้างทั้งหมดด้านใน ในตัวอย่างนี้เราไม่ต้องเลื่อนในแนวนอน ค่านี้จึงเท่ากับ `clientWidth`
 
-We can use these properties to expand the element wide to its full width/height.
+เราใช้สองค่านี้ขยายความกว้างหรือความสูงขององค์ประกอบให้แสดงเนื้อหาได้ทั้งหมด
 
-Like this:
+เช่น ในกล่องที่ไม่มีระยะขอบด้านใน เราขยายความสูงได้แบบนี้
 
 ```js
-// expand the element to the full content height
+// ขยายกล่องให้สูงพอที่จะแสดงเนื้อหาทั้งหมด
 element.style.height = `${element.scrollHeight}px`;
 ```
 
 ```online
-Click the button to expand the element:
+ลองคลิกปุ่มใต้กล่องเพื่อขยายกล่องให้เห็นข้อความทั้งหมด
 
 <div id="element" style="width:300px;height:200px; padding: 0;overflow: auto; border:1px solid black;">text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text</div>
 
 <button style="padding:0" onclick="element.style.height = `${element.scrollHeight}px`">element.style.height = `${element.scrollHeight}px`</button>
 ```
 
-## scrollLeft/scrollTop
+## ระยะที่เลื่อนไปด้วย scrollLeft และ scrollTop
 
-Properties `scrollLeft/scrollTop` are the width/height of the hidden, scrolled out part of the element.
+`scrollLeft` และ `scrollTop` บอกว่าเราเลื่อนดูเนื้อหาไปไกลแค่ไหนในแนวนอนและแนวตั้งตามลำดับ
 
-On the picture below we can see `scrollHeight` and `scrollTop` for a block with a vertical scroll.
+ลองเทียบ `scrollHeight` กับ `scrollTop` ของกล่องที่เลื่อนดูเนื้อหาในแนวตั้งได้
 
-![](metric-scroll-top.svg)
+![|alt="scrollTop วัดจากส่วนบนสุดของเนื้อหาถึงขอบบนของพื้นที่ที่มองเห็น ส่วน scrollHeight วัดความสูงทั้งหมด 723 พิกเซล"](metric-scroll-top.svg)
 
-In other words, `scrollTop` is "how much is scrolled up".
+ในตัวอย่างนี้ `scrollTop` ก็คือความสูงของเนื้อหาส่วนที่เลื่อนพ้นขอบบนไปแล้ว
 
-````smart header="`scrollLeft/scrollTop` can be modified"
-Most of the geometry properties here are read-only, but `scrollLeft/scrollTop` can be changed, and the browser will scroll the element.
+````smart header="เราเปลี่ยนค่า `scrollLeft` และ `scrollTop` ได้"
+พร็อพเพอร์ตี้ที่ใช้วัดขนาดและตำแหน่งส่วนใหญ่ให้อ่านได้อย่างเดียว (read-only) แต่เรากำหนดค่าให้ `scrollLeft` และ `scrollTop` ได้ แล้วเบราว์เซอร์จะเลื่อนเนื้อหาไปยังตำแหน่งนั้น
 
 ```online
-If you click the element below, the code `elem.scrollTop += 10` executes. That makes the element content scroll `10px` down.
+ลองคลิกกล่องที่เขียนว่า Click Me ข้างล่างนี้ แต่ละครั้งที่คลิก โค้ด (code) `this.scrollTop+=10` จะเพิ่มค่า `scrollTop` ของกล่อง เหมือนกับเขียน `elem.scrollTop += 10` เมื่อ `elem` อ้างถึงกล่องนี้ เราจึงเลื่อนลงไปดูเนื้อหาถัดไปได้ครั้งละ `10px`
 
 <div onclick="this.scrollTop+=10" style="cursor:pointer;border:1px solid black;width:100px;height:80px;overflow:auto">Click<br>Me<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</div>
 ```
 
-Setting `scrollTop` to `0` or a big value, such as `1e9` will make the element scroll to the very top/bottom respectively.
+ถ้ากำหนด `scrollTop` เป็น `0` เราจะกลับไปที่บนสุดของกล่องนี้ แต่ถ้ากำหนดเป็นค่ามาก ๆ เช่น `1e9` ก็จะเลื่อนลงไปจนถึงล่างสุด
 ````
 
-## Don't take width/height from CSS
+## ทำไมจึงไม่ควรใช้ width และ height จาก CSS วัดขนาด
 
-We've just covered geometry properties of DOM elements, that can be used to get widths, heights and calculate distances.
+เราได้รู้จักพร็อพเพอร์ตี้ขององค์ประกอบใน DOM ที่ใช้วัดความกว้าง ความสูง และคำนวณระยะต่าง ๆ กันแล้ว
 
-But as we know from the chapter <info:styles-and-classes>, we can read CSS-height and width using `getComputedStyle`.
+แต่ในบท <info:styles-and-classes> เราก็เพิ่งเรียนมาว่าใช้ `getComputedStyle` อ่านความสูงและความกว้างจาก CSS ได้
 
-So why not to read the width of an element with `getComputedStyle`, like this?
+แล้วทำไมเราไม่อ่านความกว้างด้วย `getComputedStyle` แบบนี้เลยล่ะ?
 
 ```js run
 let elem = document.body;
 
-alert( getComputedStyle(elem).width ); // show CSS width for elem
+alert( getComputedStyle(elem).width ); // แสดงความกว้างของ elem ที่อ่านจาก CSS
 ```
 
-Why should we use geometry properties instead? There are two reasons:
+มีเหตุผลหลักสองข้อที่เราควรเลือกใช้พร็อพเพอร์ตี้สำหรับวัดขนาด
 
-1. First, CSS `width/height` depend on another property: `box-sizing` that defines "what is" CSS width and height. A change in `box-sizing` for CSS purposes may break such JavaScript.
-2. Second, CSS `width/height` may be `auto`, for instance for an inline element:
+1. ค่า `width` และ `height` ใน CSS ขึ้นอยู่กับ `box-sizing` ซึ่งกำหนดว่าความกว้างและความสูงรวมส่วนไหนของกล่องบ้าง ถ้าเราเปลี่ยน `box-sizing` เพื่อปรับการแสดงผล โค้ด JavaScript ที่อาศัยค่าสองตัวนี้อาจคำนวณผิดได้
+2. ค่า `width` และ `height` ที่อ่านจาก CSS อาจเป็น `auto` เช่น เมื่ออ่านความกว้างขององค์ประกอบแบบอินไลน์ (inline element)
 
     ```html run
     <span id="elem">Hello!</span>
@@ -243,34 +243,34 @@ Why should we use geometry properties instead? There are two reasons:
     </script>
     ```
 
-    From the CSS standpoint, `width:auto` is perfectly normal, but in JavaScript we need an exact size in `px` that we can use in calculations. So here CSS width is useless.
+    ใน CSS ค่า `width:auto` เป็นเรื่องปกติ แต่ใน JavaScript เราต้องการขนาดเป็น `px` เพื่อนำไปคำนวณต่อ ค่า `auto` จึงใช้วัดความกว้างในกรณีนี้ไม่ได้
 
-And there's one more reason: a scrollbar. Sometimes the code that works fine without a scrollbar becomes buggy with it, because a scrollbar takes the space from the content in some browsers. So the real width available for the content is *less* than CSS width. And `clientWidth/clientHeight` take that into account.
+ยังมีอีกเรื่องที่ต้องระวังคือแถบเลื่อน โค้ดที่ทำงานถูกต้องเมื่อไม่มีแถบเลื่อนอาจคำนวณผิดเมื่อมีแถบเลื่อน เพราะบางเบราว์เซอร์กันพื้นที่ส่วนหนึ่งไว้ให้แถบเลื่อน ความกว้างที่เหลือให้เนื้อหาจึง*น้อยกว่า*ความกว้างที่กำหนดใน CSS ส่วน `clientWidth` และ `clientHeight` หักพื้นที่ที่กันไว้นี้ออกให้แล้ว
 
-...But with `getComputedStyle(elem).width` the situation is different. Some browsers (e.g. Chrome) return the real inner width, minus the scrollbar, and some of them (e.g. Firefox) -- CSS width (ignore the scrollbar). Such cross-browser differences is the reason not to use `getComputedStyle`, but rather rely on geometry properties.
+เมื่ออ่าน `getComputedStyle(elem).width` เราอาจได้ผลต่างกันในแต่ละเบราว์เซอร์ บางกรณีจะได้ความกว้างหลังหักพื้นที่แถบเลื่อนแล้ว เช่น ที่พบใน Chrome แต่บางกรณีจะได้ความกว้างที่กำหนดใน CSS เช่น ที่พบใน Firefox ถ้าอยากรู้ว่าเหลือพื้นที่ให้เนื้อหาเท่าไร จึงควรเลือกใช้พร็อพเพอร์ตี้ที่วัดขนาดส่วนนั้นโดยตรง
 
 ```online
-If your browser reserves the space for a scrollbar (most browsers for Windows do), then you can test it below.
+ถ้าเบราว์เซอร์ของเรากันพื้นที่ไว้ให้แถบเลื่อน อย่างที่มักพบใน Windows ลองกดปุ่มในตัวอย่างนี้ดู
 
 [iframe src="cssWidthScroll" link border=1]
 
-The element with text has CSS `width:300px`.
+กล่องข้อความในตัวอย่างกำหนด `width:300px` ไว้ใน CSS
 
-On a Desktop Windows OS, Firefox, Chrome, Edge all reserve the space for the scrollbar. But  Firefox shows `300px`, while Chrome and Edge show less. That's because Firefox returns the CSS width and other browsers return the "real" width.
+ตัวอย่างความต่างที่พบใน Windows เมื่อเบราว์เซอร์กันพื้นที่ไว้ให้แถบเลื่อนเหมือนกันคือ Firefox อาจแสดง `300px` ตามค่าใน CSS ส่วน Chrome และ Edge อาจแสดงค่าน้อยกว่านั้น เพราะหักความกว้างของแถบเลื่อนแล้ว ผลที่ได้ขึ้นอยู่กับรุ่นและการตั้งค่าของเบราว์เซอร์ด้วย
 ```
 
-Please note that the described difference is only about reading `getComputedStyle(...).width` from JavaScript, visually everything is correct.
+จุดที่ต่างกันนี้คือค่าที่ JavaScript อ่านได้จาก `getComputedStyle(...).width` เท่านั้น กล่องบนหน้าเว็บยังแสดงผลได้ถูกต้องเหมือนกัน
 
-## Summary
+## สรุปการวัดขนาดและตำแหน่งใน DOM
 
-Elements have the following geometry properties:
+พร็อพเพอร์ตี้ที่เราใช้วัดขนาดและตำแหน่งขององค์ประกอบมีดังนี้
 
-- `offsetParent` -- is the nearest positioned ancestor or `td`, `th`, `table`, `body`.
-- `offsetLeft/offsetTop` -- coordinates relative to the upper-left edge of `offsetParent`.
-- `offsetWidth/offsetHeight` -- "outer" width/height of an element including borders.
-- `clientLeft/clientTop` -- the distances from the upper-left outer corner to the upper-left inner (content + padding) corner. For left-to-right OS they are always the widths of left/top borders. For right-to-left OS the vertical scrollbar is on the left so `clientLeft` includes its width too.
-- `clientWidth/clientHeight` -- the width/height of the content including paddings, but without the scrollbar.
-- `scrollWidth/scrollHeight` -- the width/height of the content, just like `clientWidth/clientHeight`, but also include scrolled-out, invisible part of the element.
-- `scrollLeft/scrollTop` -- width/height of the scrolled out upper part of the element, starting from its upper-left corner.
+- `offsetParent` คือโหนดบรรพบุรุษที่ใช้เป็นจุดอ้างอิง โดยทั่วไปเป็นตัวที่อยู่ใกล้ที่สุดที่กำหนดตำแหน่งไว้ หรืออาจเป็น `td`, `th`, `table` หรือ `body` ตามเงื่อนไขที่กล่าวไปข้างต้น
+- `offsetLeft` และ `offsetTop` บอกพิกัดเทียบกับมุมซ้ายบนด้านในเส้นขอบของ `offsetParent`
+- `offsetWidth` และ `offsetHeight` บอกความกว้างและความสูงทั้งหมดขององค์ประกอบ รวมเส้นขอบ
+- `clientLeft` และ `clientTop` บอกระยะจากมุมซ้ายบนด้านนอกเข้ามาถึงมุมซ้ายบนของพื้นที่เนื้อหารวมระยะขอบด้านใน โดยทั่วไปจะเท่ากับความหนาของเส้นขอบซ้ายและบน ถ้าแถบเลื่อนอยู่ทางซ้ายและกินพื้นที่ เช่น ในเอกสารที่เขียนจากขวาไปซ้าย `clientLeft` ก็จะรวมความกว้างของแถบเลื่อนด้วย
+- `clientWidth` และ `clientHeight` บอกความกว้างและความสูงของพื้นที่เนื้อหาที่มองเห็น รวมระยะขอบด้านใน แต่ไม่รวมพื้นที่ที่กันไว้ให้แถบเลื่อน
+- `scrollWidth` และ `scrollHeight` วัดแบบเดียวกับ `clientWidth` และ `clientHeight` แต่รวมส่วนที่ต้องเลื่อนจึงจะเห็นด้วย
+- `scrollLeft` และ `scrollTop` บอกระยะที่เลื่อนไปในแนวนอนและแนวตั้ง ในตัวอย่างที่เริ่มจากมุมซ้ายบน ค่านี้บอกความกว้างและความสูงของส่วนที่เลื่อนพ้นขอบซ้ายและขอบบนไปแล้ว
 
-All properties are read-only except `scrollLeft/scrollTop` that make the browser scroll the element if changed.
+พร็อพเพอร์ตี้เหล่านี้อ่านค่าได้อย่างเดียว ยกเว้น `scrollLeft` และ `scrollTop` ที่เรากำหนดค่าใหม่เพื่อให้เบราว์เซอร์เลื่อนเนื้อหาได้

@@ -2,17 +2,17 @@ importance: 4
 
 ---
 
-# Search for elements
+# ค้นหาองค์ประกอบ (element) ในหน้าเว็บ
 
-Here's the document with the table and form.
+ในเอกสาร (document) ที่ให้มามีทั้งตารางและฟอร์ม (form)
 
-How to find?...
+ลองหาวิธีเข้าถึงองค์ประกอบต่อไปนี้
 
-1. The table with `id="age-table"`.
-2. All `label` elements inside that table (there should be 3 of them).
-3. The first `td` in that table (with the word "Age").
-4. The `form` with `name="search"`.
-5. The first `input` in that form.
-6. The last `input` in that form.
+1. ตารางที่มี `id="age-table"`
+2. `label` ทุกตัวในตารางนั้น ซึ่งควรมี 3 ตัว
+3. `td` ตัวแรกในตารางนั้น ซึ่งมีคำว่า `Age`
+4. `form` ที่มี `name="search"`
+5. `input` ตัวแรกในฟอร์มนั้น
+6. `input` ตัวสุดท้ายในฟอร์มนั้น
 
-Open the page [table.html](table.html) in a separate window and make use of browser tools for that.
+ให้เปิดหน้า [table.html](table.html) ในหน้าต่าง (window) แยกต่างหาก แล้วใช้เครื่องมือสำหรับนักพัฒนา (developer tools) ในเบราว์เซอร์ (browser) ลองค้นหาดู

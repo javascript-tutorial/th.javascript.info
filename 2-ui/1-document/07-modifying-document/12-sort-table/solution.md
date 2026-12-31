@@ -1,4 +1,4 @@
-The solution is short, yet may look a bit tricky, so here I provide it with extensive comments:
+โค้ด (code) สำหรับเรียงแถวมีเพียงไม่กี่บรรทัด แต่แต่ละบรรทัดทำอะไรหลายอย่าง ลองดูทีละขั้น โดย `table` ในตัวอย่างนี้อ้างถึงตารางที่มี `id="table"` ในไฟล์ (file) เริ่มต้นของโจทย์
 
 ```js
 let sortedRows = Array.from(table.tBodies[0].rows) // 1
@@ -7,12 +7,12 @@ let sortedRows = Array.from(table.tBodies[0].rows) // 1
 table.tBodies[0].append(...sortedRows); // (3)
 ```
 
-The step-by-step algorthm:
+โค้ดนี้ทำงานเป็นสามขั้นตอน
 
-1. Get all `<tr>`, from `<tbody>`.
-2. Then sort them comparing by the content of the first `<td>` (the name field).
-3. Now insert nodes in the right order by `.append(...sortedRows)`.
+1. ใช้ `Array.from` นำแถว `<tr>` ทั้งหมดใน `<tbody>` มาเก็บในอาร์เรย์ (array)
+2. เรียงแถวโดยใช้ `localeCompare` เปรียบเทียบเนื้อหาในช่อง (cell) `<td>` แรกของแต่ละแถว ซึ่งในตารางนี้ก็คือชื่อ
+3. นำโหนด (node) ของแถวเหล่านั้นไปใส่กลับใน `<tbody>` ตามลำดับใหม่ด้วย `.append(...sortedRows)`
 
-We don't have to remove row elements, just "re-insert", they leave the old place automatically.
+เราไม่ต้องลบแถวเดิมก่อน เมื่อแทรกแถวเข้าไปใหม่ แต่ละแถวจะย้ายออกจากตำแหน่งเดิมเอง
 
-P.S. In our case, there's an explicit `<tbody>` in the table, but even if HTML table doesn't have `<tbody>`, the DOM structure always has it.
+ในตัวอย่างนี้เราเขียน `<tbody>` ไว้ใน HTML แล้ว แม้จะละแท็ก (tag) นี้ไว้แล้วเขียนแถวข้อมูล `<tr>` ไว้ตรงใต้ `<table>` เบราว์เซอร์ (browser) ก็จะสร้าง `<tbody>` ครอบแถวเหล่านั้นให้ใน DOM ตอนอ่าน HTML
