@@ -1,3 +1,3 @@
-# Document
+# เอกสาร (document)
 
-Here we'll learn to manipulate a web-page using JavaScript.
+ในบทนี้เราจะเรียนรู้วิธีใช้ JavaScript จัดการเนื้อหาและองค์ประกอบ (element) บนหน้าเว็บ

@@ -1,81 +1,81 @@
-# Node properties: type, tag and contents
+# พร็อพเพอร์ตี้ (property) ของโหนด (node) ที่บอกชนิด ชื่อแท็ก (tag) และเนื้อหา
 
-Let's get a more in-depth look at DOM nodes.
+ตอนนี้เรารู้วิธีเข้าถึงโหนดต่าง ๆ ใน DOM แล้ว ลองมาดูกันว่าเมื่อเข้าถึงโหนดหนึ่งได้ เราจะรู้อะไรเกี่ยวกับโหนดนั้นบ้าง
 
-In this chapter we'll see more into what they are and learn their most used properties.
+ในบทนี้เราจะทำความรู้จักโหนดให้มากขึ้น แล้วลองใช้พร็อพเพอร์ตี้ที่พบบ่อย
 
-## DOM node classes
+## คลาส (class) ของโหนดใน DOM
 
-Different DOM nodes may have different properties. For instance, an element node corresponding to tag `<a>` has link-related properties, and the one corresponding to `<input>` has input-related properties and so on. Text nodes are not the same as element nodes. But there are also common properties and methods between all of them, because all classes of DOM nodes form a single hierarchy.
+โหนดแต่ละชนิดมีพร็อพเพอร์ตี้ต่างกันไป เช่น โหนดองค์ประกอบ (element node) ที่แทนแท็ก `<a>` มีพร็อพเพอร์ตี้เกี่ยวกับลิงก์ (link) ส่วน `<input>` ก็มีพร็อพเพอร์ตี้เกี่ยวกับการรับข้อมูล โหนดข้อความ (text node) ก็ทำงานต่างจากโหนดองค์ประกอบ ถึงอย่างนั้น ทุกโหนดยังมีพร็อพเพอร์ตี้และเมธอด (method) บางอย่างเหมือนกัน เพราะคลาสของโหนดใน DOM อยู่ในลำดับชั้น (hierarchy) เดียวกัน
 
-Each DOM node belongs to the corresponding built-in class.
+แต่ละโหนดใน DOM เป็นออบเจ็กต์ (object) ของคลาสที่เบราว์เซอร์ (browser) มีไว้ให้
 
-The root of the hierarchy is [EventTarget](https://dom.spec.whatwg.org/#eventtarget), that is inherited by  [Node](https://dom.spec.whatwg.org/#interface-node), and other DOM nodes inherit from it.
+ที่บนสุดของลำดับชั้นในภาพคือ [EventTarget](https://dom.spec.whatwg.org/#eventtarget) คลาส [Node](https://dom.spec.whatwg.org/#interface-node) สืบทอด (inherit) มาจาก `EventTarget` แล้วคลาสของโหนดชนิดต่าง ๆ ก็สืบทอดจาก `Node` อีกที
 
-Here's the picture, explanations to follow:
+ลองดูภาพรวมก่อน แล้วค่อยไล่ดูทีละคลาส
 
-![](dom-class-hierarchy.svg)
+![|alt="ลูกศรชี้จากคลาสลูกไปยังคลาสแม่ ทั้ง Document, Element และ CharacterData สืบทอดจาก Node ซึ่งสืบทอดจาก EventTarget อีกที ส่วน Text และ Comment อยู่ใต้ CharacterData และคลาสของแท็ก HTML ต่าง ๆ อยู่ใต้ HTMLElement"](dom-class-hierarchy.svg)
 
-The classes are:
+แต่ละคลาสมีหน้าที่ดังนี้
 
-- [EventTarget](https://dom.spec.whatwg.org/#eventtarget) -- is the root "abstract" class for everything.
+- [EventTarget](https://dom.spec.whatwg.org/#eventtarget) เป็นคลาสพื้นฐานที่อยู่บนสุดของลำดับชั้นในภาพ
 
-    Objects of that class are never created. It serves as a base, so that all DOM nodes support so-called "events", we'll study them later.
+    ในที่นี้เราไม่ได้สร้าง `EventTarget` โดยตรง แต่ใช้เป็นคลาสแม่เพื่อให้ทุกโหนดใน DOM รองรับอีเวนต์ (event) เราจะเรียนเรื่องอีเวนต์กันภายหลัง
 
-- [Node](https://dom.spec.whatwg.org/#interface-node) -- is also an "abstract" class, serving as a base  for DOM nodes.
+- [Node](https://dom.spec.whatwg.org/#interface-node) เป็นคลาสนามธรรม (abstract class) ที่ทำหน้าที่เป็นคลาสพื้นฐานของโหนดใน DOM
 
-    It provides the core tree functionality: `parentNode`, `nextSibling`, `childNodes` and so on (they are getters). Objects of `Node` class are never created. But there are other classes that inherit from it (and so inherit the `Node` functionality).
+    คลาสนี้ให้เราเข้าถึงโหนดต่าง ๆ ในต้นไม้ DOM (DOM tree) ได้ผ่าน `parentNode`, `nextSibling`, `childNodes` และพร็อพเพอร์ตี้อื่น ๆ ในกลุ่มนี้ซึ่งอ่านค่าผ่าน getter เราสร้างออบเจ็กต์ของ `Node` โดยตรงไม่ได้ แต่คลาสที่สืบทอดจาก `Node` จะได้ความสามารถเหล่านี้ไปด้วย
 
-- [Document](https://dom.spec.whatwg.org/#interface-document), for historical reasons often inherited by `HTMLDocument` (though the latest spec doesn't dictate it) -- is a document as a whole.
+- [Document](https://dom.spec.whatwg.org/#interface-document) ใช้แทนเอกสาร (document) ทั้งฉบับ ด้วยเหตุผลทางประวัติศาสตร์ เราอาจเห็นคลาส `HTMLDocument` สืบทอดจาก `Document` ในเบราว์เซอร์ แม้ข้อกำหนด (specification) จะไม่ได้บังคับให้แยกเป็นสองคลาส
 
-    The `document` global object belongs exactly to this class. It serves as an entry point to the DOM.
+    ออบเจ็กต์ `document` ที่เราเข้าถึงได้จากทุกส่วนของหน้าเว็บ เป็นออบเจ็กต์ในกลุ่มนี้ และเป็นจุดเริ่มต้นที่เราใช้เข้าถึง DOM
 
-- [CharacterData](https://dom.spec.whatwg.org/#interface-characterdata) -- an "abstract" class, inherited by:
-    - [Text](https://dom.spec.whatwg.org/#interface-text) -- the class corresponding to a text inside elements, e.g. `Hello` in `<p>Hello</p>`.
-    - [Comment](https://dom.spec.whatwg.org/#interface-comment) -- the class for comments. They are not shown, but each comment becomes a member of DOM.
+- [CharacterData](https://dom.spec.whatwg.org/#interface-characterdata) เป็นคลาสนามธรรมที่มีคลาสต่อไปนี้สืบทอดมา
+    - [Text](https://dom.spec.whatwg.org/#interface-text) ใช้แทนข้อความในองค์ประกอบ เช่น `Hello` ใน `<p>Hello</p>`
+    - [Comment](https://dom.spec.whatwg.org/#interface-comment) ใช้แทนคอมเมนต์ (comment) แม้เราจะไม่เห็นคอมเมนต์บนหน้าเว็บ แต่ทุกคอมเมนต์ก็เป็นส่วนหนึ่งของ DOM
 
-- [Element](https://dom.spec.whatwg.org/#interface-element) -- is the base class for DOM elements.
+- [Element](https://dom.spec.whatwg.org/#interface-element) เป็นคลาสพื้นฐานขององค์ประกอบ (element) ใน DOM
 
-    It provides element-level navigation like `nextElementSibling`, `children` and searching methods like `getElementsByTagName`, `querySelector`.
+    ในคลาสนี้มีทั้งพร็อพเพอร์ตี้สำหรับเข้าถึงองค์ประกอบอื่น เช่น `nextElementSibling` และ `children` กับเมธอดสำหรับค้นหา เช่น `getElementsByTagName` และ `querySelector`
 
-    A browser supports not only HTML, but also XML and SVG. So the `Element` class serves as a base for more specific classes: `SVGElement`, `XMLElement` (we don't need them here) and `HTMLElement`.
+    เบราว์เซอร์รองรับทั้ง HTML, XML และ SVG เราจึงใช้ `Element` แทนองค์ประกอบใน XML ได้ และยังมีคลาสเฉพาะที่สืบทอดจาก `Element` เช่น `SVGElement` กับ `HTMLElement` บทนี้เราจะเน้นที่ `HTMLElement`
 
-- Finally, [HTMLElement](https://html.spec.whatwg.org/multipage/dom.html#htmlelement) is the basic class for all HTML elements. We'll work with it most of the time.
+- [HTMLElement](https://html.spec.whatwg.org/multipage/dom.html#htmlelement) เป็นคลาสพื้นฐานขององค์ประกอบ HTML ทุกตัว เราจะทำงานกับคลาสนี้บ่อยที่สุด
 
-    It is inherited by concrete HTML elements:
-    - [HTMLInputElement](https://html.spec.whatwg.org/multipage/forms.html#htmlinputelement) -- the class for `<input>` elements,
-    - [HTMLBodyElement](https://html.spec.whatwg.org/multipage/semantics.html#htmlbodyelement) -- the class for `<body>` elements,
-    - [HTMLAnchorElement](https://html.spec.whatwg.org/multipage/semantics.html#htmlanchorelement) -- the class for `<a>` elements,
-    - ...and so on.
+    คลาสขององค์ประกอบ HTML แต่ละชนิดที่สืบทอดจาก `HTMLElement` มีหลายคลาส เช่น
+    - [HTMLInputElement](https://html.spec.whatwg.org/multipage/forms.html#htmlinputelement) สำหรับ `<input>`
+    - [HTMLBodyElement](https://html.spec.whatwg.org/multipage/semantics.html#htmlbodyelement) สำหรับ `<body>`
+    - [HTMLAnchorElement](https://html.spec.whatwg.org/multipage/semantics.html#htmlanchorelement) สำหรับ `<a>`
+    - และคลาสอื่น ๆ อีกมาก
 
-There are many other tags with their own classes that may have specific properties and methods, while some elements, such as `<span>`, `<section>`, `<article>` do not have any specific properties, so they are instances of `HTMLElement` class.
+แท็กอีกหลายตัวมีคลาสของตัวเองที่อาจเพิ่มพร็อพเพอร์ตี้หรือเมธอดเฉพาะเข้ามา ส่วน `<span>`, `<section>` และ `<article>` ไม่มีพร็อพเพอร์ตี้เฉพาะเพิ่มเข้ามา เราจึงใช้พร็อพเพอร์ตี้ที่ได้จาก `HTMLElement` ได้เหมือนกันทั้งสามตัว
 
-So, the full set of properties and methods of a given node comes as the result of the chain of inheritance.
+ถ้าอยากรู้ว่าโหนดหนึ่งมีพร็อพเพอร์ตี้และเมธอดอะไรให้ใช้บ้าง เราจึงต้องดูตลอดสายการสืบทอด
 
-For example, let's consider the DOM object for an `<input>` element. It belongs to [HTMLInputElement](https://html.spec.whatwg.org/multipage/forms.html#htmlinputelement) class.
+ลองดูออบเจ็กต์ใน DOM ที่แทน `<input>` ซึ่งเป็นอินสแตนซ์ (instance) ของคลาส [HTMLInputElement](https://html.spec.whatwg.org/multipage/forms.html#htmlinputelement)
 
-It gets properties and methods as a superposition of (listed in inheritance order):
+ถ้าไล่จากคลาสของ `<input>` ขึ้นไปทีละระดับ จะเห็นที่มาของพร็อพเพอร์ตี้และเมธอดต่าง ๆ ดังนี้
 
-- `HTMLInputElement` -- this class provides input-specific properties,
-- `HTMLElement` -- it provides common HTML element methods (and getters/setters),
-- `Element` -- provides generic element methods,
-- `Node` -- provides common DOM node properties,
-- `EventTarget` -- gives the support for events (to be covered),
-- ...and finally it inherits from `Object`, so "plain object" methods like `hasOwnProperty` are also available.
+- `HTMLInputElement` มีพร็อพเพอร์ตี้เฉพาะของช่องรับข้อมูล
+- `HTMLElement` มีเมธอดที่องค์ประกอบ HTML ใช้ร่วมกัน รวมถึง getter และ setter สำหรับอ่านและกำหนดค่า
+- `Element` มีเมธอดทั่วไปขององค์ประกอบ
+- `Node` มีพร็อพเพอร์ตี้ที่โหนดทุกชนิดใน DOM ใช้ร่วมกัน
+- `EventTarget` ช่วยให้เราทำงานกับอีเวนต์ได้ ซึ่งเราจะเรียนกันต่อไป
+- สุดท้ายยังสืบทอดจาก `Object` ด้วย จึงใช้เมธอดของออบเจ็กต์ธรรมดาอย่าง `hasOwnProperty` ได้
 
-To see the DOM node class name, we can recall that an object usually has the `constructor` property. It references the class constructor, and `constructor.name` is its name:
+ถ้าอยากรู้ชื่อคลาสของโหนดใน DOM ลองนึกถึงพร็อพเพอร์ตี้ `constructor` ที่มักมีอยู่ในออบเจ็กต์ พร็อพเพอร์ตี้นี้อ้างถึงคอนสตรักเตอร์ (constructor) ของคลาส เราจึงอ่านชื่อได้จาก `constructor.name`
 
 ```js run
 alert( document.body.constructor.name ); // HTMLBodyElement
 ```
 
-...Or we can just `toString` it:
+อีกวิธีคือแปลงออบเจ็กต์เป็นสตริง (string) ผ่าน `toString` อย่างที่ `alert` ทำในตัวอย่างนี้
 
 ```js run
 alert( document.body ); // [object HTMLBodyElement]
 ```
 
-We also can use `instanceof` to check the inheritance:
+เราใช้ `instanceof` ตรวจสอบการสืบทอดได้ด้วย
 
 ```js run
 alert( document.body instanceof HTMLBodyElement ); // true
@@ -85,38 +85,38 @@ alert( document.body instanceof Node ); // true
 alert( document.body instanceof EventTarget ); // true
 ```
 
-As we can see, DOM nodes are regular JavaScript objects. They use prototype-based classes for inheritance.
+จะเห็นว่าโหนดใน DOM เป็นออบเจ็กต์ JavaScript ทั่วไปที่คลาสสืบทอดกันผ่านโปรโตไทป์ (prototype)
 
-That's also easy to see by outputting an element with `console.dir(elem)` in a browser. There in the console you can see `HTMLElement.prototype`, `Element.prototype` and so on.
+ลองพิมพ์ `console.dir(elem)` ในคอนโซล (console) ของเบราว์เซอร์โดยให้ `elem` เป็นองค์ประกอบ HTML แล้วกางดูโปรโตไทป์ทีละชั้น เราจะพบทั้ง `HTMLElement.prototype`, `Element.prototype` และโปรโตไทป์อื่น ๆ ถัดขึ้นไป
 
-```smart header="`console.dir(elem)` versus `console.log(elem)`"
-Most browsers support two commands in their developer tools: `console.log` and `console.dir`. They output their arguments to the console. For JavaScript objects these commands usually do the same.
+```smart header="`console.dir(elem)` กับ `console.log(elem)` ต่างกันอย่างไร"
+เครื่องมือสำหรับนักพัฒนา (developer tools) ในเบราว์เซอร์ส่วนใหญ่มีคำสั่ง (command) `console.log` และ `console.dir` ไว้แสดงอาร์กิวเมนต์ (argument) ที่เราส่งให้ในคอนโซล สำหรับออบเจ็กต์ JavaScript ทั่วไป ทั้งสองคำสั่งมักแสดงผลคล้ายกัน
 
-But for DOM elements they are different:
+แต่ถ้าอาร์กิวเมนต์เป็นองค์ประกอบใน DOM เราจะเห็นความต่างได้ชัด เช่น ใน Chrome
 
-- `console.log(elem)` shows the element DOM tree.
-- `console.dir(elem)` shows the element as a DOM object, good to explore its properties.
+- `console.log(elem)` แสดงองค์ประกอบในรูปต้นไม้ DOM
+- `console.dir(elem)` แสดงองค์ประกอบในรูปออบเจ็กต์ DOM จึงสะดวกเวลาต้องการดูพร็อพเพอร์ตี้
 
-Try it on `document.body`.
+ลองใช้ทั้งสองคำสั่งกับ `document.body` ดู
 ```
 
-````smart header="IDL in the spec"
-In the specification, DOM classes aren't described by using JavaScript, but a special [Interface description language](https://en.wikipedia.org/wiki/Interface_description_language) (IDL), that is usually easy to understand.
+````smart header="วิธีอ่าน IDL ในข้อกำหนด"
+ในข้อกำหนดของ DOM เราจะพบภาษาเฉพาะสำหรับอธิบายคลาส เรียกว่า [Interface Description Language](https://en.wikipedia.org/wiki/Interface_description_language) หรือ IDL หน้าตาต่างจาก JavaScript เล็กน้อย แต่พอรู้วิธีอ่านก็เข้าใจได้ไม่ยาก
 
-In IDL all properties are prepended with their types. For instance, `DOMString`, `boolean` and so on.
+ใน IDL เราจะเห็นชนิดข้อมูล (data type) เขียนอยู่หน้าชื่อพร็อพเพอร์ตี้ เช่น `DOMString` หรือ `boolean`
 
-Here's an excerpt from it, with comments:
+ลองดูตัวอย่าง IDL แบบย่อพร้อมคอมเมนต์อธิบาย
 
 ```js
-// Define HTMLInputElement
+// กำหนด HTMLInputElement
 *!*
-// The colon ":" means that HTMLInputElement inherits from HTMLElement
+// เครื่องหมาย ":" บอกว่า HTMLInputElement สืบทอดจาก HTMLElement
 */!*
 interface HTMLInputElement: HTMLElement {
-  // here go properties and methods of <input> elements
+  // ส่วนนี้ระบุพร็อพเพอร์ตี้และเมธอดของ <input>
 
 *!*
-  // "DOMString" means that the value of a property is a string
+  // DOMString หมายถึงค่าของพร็อพเพอร์ตี้เป็นสตริง
 */!*
   attribute DOMString accept;
   attribute DOMString alt;
@@ -124,12 +124,12 @@ interface HTMLInputElement: HTMLElement {
   attribute DOMString value;
 
 *!*
-  // boolean value property (true/false)
+  // พร็อพเพอร์ตี้ที่มีค่าเป็นบูลีน (boolean) คือ true หรือ false
   attribute boolean autofocus;
 */!*
   ...
 *!*
-  // now the method: "void" means that the method returns no value
+  // ถัดไปเป็นเมธอด โดย void หมายถึงเมธอดนี้ไม่ได้คืนค่า (return) ให้เรานำไปใช้ต่อ
 */!*
   void select();
   ...
@@ -137,95 +137,95 @@ interface HTMLInputElement: HTMLElement {
 ```
 ````
 
-## The "nodeType" property
+## ดูชนิดของโหนดด้วย nodeType
 
-The `nodeType` property provides one more, "old-fashioned" way to get the "type" of a DOM node.
+พร็อพเพอร์ตี้ `nodeType` เป็นอีกวิธีที่ใช้กันมานานสำหรับตรวจชนิดของโหนดใน DOM
 
-It has a numeric value:
-- `elem.nodeType == 1` for element nodes,
-- `elem.nodeType == 3` for text nodes,
-- `elem.nodeType == 9` for the document object,
-- there are few other values in [the specification](https://dom.spec.whatwg.org/#node).
+ค่าที่ได้เป็นตัวเลข (number) เช่น
+- `elem.nodeType == 1` สำหรับโหนดองค์ประกอบ
+- `elem.nodeType == 3` สำหรับโหนดข้อความ
+- `elem.nodeType == 9` สำหรับออบเจ็กต์เอกสาร
+- ดูค่าอื่น ๆ ได้ใน[ข้อกำหนด DOM เรื่อง Node](https://dom.spec.whatwg.org/#node)
 
-For instance:
+ลองดูชนิดของ `<body>` โหนดลูก (child node) ตัวแรกของ `<body>` และ `document` ตามลำดับ
 
 ```html run
 <body>
   <script>
   let elem = document.body;
 
-  // let's examine: what type of node is in elem?
-  alert(elem.nodeType); // 1 => element
+  // elem เป็นโหนดชนิดไหน?
+  alert(elem.nodeType); // 1 คือโหนดองค์ประกอบ
 
-  // and its first child is...
-  alert(elem.firstChild.nodeType); // 3 => text
+  // โหนดลูกตัวแรกเป็นอะไร?
+  alert(elem.firstChild.nodeType); // 3 คือโหนดข้อความจากการขึ้นบรรทัดใหม่และช่องว่าง
 
-  // for the document object, the type is 9
+  // ออบเจ็กต์เอกสารมี nodeType เป็น 9
   alert( document.nodeType ); // 9
   </script>
 </body>
 ```
 
-In modern scripts, we can use `instanceof` and other class-based tests to see the node type, but sometimes `nodeType` may be simpler. We can only read `nodeType`, not change it.
+ในสคริปต์ (script) ทุกวันนี้ เราใช้ `instanceof` หรือวิธีอื่นที่อาศัยคลาสเพื่อตรวจชนิดของโหนดได้ แต่บางครั้งใช้ `nodeType` ก็สะดวกกว่า เราอ่านค่า `nodeType` ได้อย่างเดียว เปลี่ยนค่าไม่ได้
 
-## Tag: nodeName and tagName
+## อ่านชื่อแท็กด้วย nodeName และ tagName
 
-Given a DOM node, we can read its tag name from `nodeName` or `tagName` properties:
+เมื่อมีโหนดองค์ประกอบใน DOM เราอ่านชื่อแท็กได้จากพร็อพเพอร์ตี้ `nodeName` หรือ `tagName`
 
-For instance:
+ลองใช้ทั้งสองตัวกับ `document.body`
 
 ```js run
 alert( document.body.nodeName ); // BODY
 alert( document.body.tagName ); // BODY
 ```
 
-Is there any difference between `tagName` and `nodeName`?
+แล้ว `tagName` กับ `nodeName` ต่างกันตรงไหน?
 
-Sure, the difference is reflected in their names, but is indeed a bit subtle.
+คำตอบอยู่ในชื่อของพร็อพเพอร์ตี้ทั้งสองตัว
 
-- The `tagName` property exists only for `Element` nodes.
-- The `nodeName` is defined for any `Node`:
-    - for elements it means the same as `tagName`.
-    - for other node types (text, comment, etc.) it has a string with the node type.
+- `tagName` มีเฉพาะโหนดที่เป็น `Element`
+- `nodeName` มีในทุกโหนดที่เป็น `Node`
+    - สำหรับองค์ประกอบ ค่าที่ได้เหมือนกับ `tagName`
+    - สำหรับโหนดชนิดอื่น เช่น ข้อความหรือคอมเมนต์ เราจะได้สตริงที่บอกชนิดของโหนดนั้น
 
-In other words, `tagName` is only supported by element nodes (as it originates from `Element` class), while `nodeName` can say something about other node types.
+ที่เป็นอย่างนี้เพราะ `tagName` มาจากคลาส `Element` ส่วน `nodeName` มาจาก `Node` จึงใช้ดูข้อมูลของโหนดชนิดอื่นได้ด้วย
 
-For instance, let's compare `tagName` and `nodeName` for the `document` and a comment node:
+ลองเปรียบเทียบค่า `tagName` กับ `nodeName` ของโหนดคอมเมนต์และ `document` ดู
 
 
 ```html run
 <body><!-- comment -->
 
   <script>
-    // for comment
-    alert( document.body.firstChild.tagName ); // undefined (not an element)
+    // ดูโหนดคอมเมนต์
+    alert( document.body.firstChild.tagName ); // undefined เพราะคอมเมนต์ไม่ใช่องค์ประกอบ
     alert( document.body.firstChild.nodeName ); // #comment
 
-    // for document
-    alert( document.tagName ); // undefined (not an element)
+    // ดูโหนดเอกสาร
+    alert( document.tagName ); // undefined เพราะ document ไม่ใช่องค์ประกอบ
     alert( document.nodeName ); // #document
   </script>
 </body>
 ```
 
-If we only deal with elements, then we can use both `tagName` and `nodeName` - there's no difference.
+ถ้าเราทำงานกับองค์ประกอบอย่างเดียว จะใช้ `tagName` หรือ `nodeName` ก็ได้ผลเหมือนกัน
 
-```smart header="The tag name is always uppercase except in XML mode"
-The browser has two modes of processing documents: HTML and XML. Usually the HTML-mode is used for webpages. XML-mode is enabled when the browser receives an XML-document with the header: `Content-Type: application/xml+xhtml`.
+```smart header="ตัวพิมพ์ใหญ่และเล็กในชื่อแท็ก HTML กับ XML"
+เบราว์เซอร์อ่านเอกสารได้ทั้งในโหมด (mode) HTML และโหมด XML หน้าเว็บทั่วไปใช้โหมด HTML ส่วนเอกสารที่ส่งมาเป็น XML เช่น XHTML ที่มีส่วนหัว (header) `Content-Type: application/xhtml+xml` เบราว์เซอร์จะอ่านในโหมด XML
 
-In HTML mode `tagName/nodeName` is always uppercased: it's `BODY` either for `<body>` or `<BoDy>`.
+ในโหมด HTML ค่า `tagName` และ `nodeName` ขององค์ประกอบ HTML จะเป็นตัวพิมพ์ใหญ่เสมอ ไม่ว่าจะเขียน `<body>` หรือ `<BoDy>` เราก็ได้ `BODY`
 
-In XML mode the case is kept "as is". Nowadays XML mode is rarely used.
+ในโหมด XML ตัวพิมพ์เล็กและใหญ่จะคงตามที่เขียนไว้ ทุกวันนี้เราไม่ค่อยได้ใช้โหมดนี้กับหน้าเว็บ
 ```
 
 
-## innerHTML: the contents
+## อ่านและแก้ไขเนื้อหาภายในด้วย innerHTML
 
-The [innerHTML](https://w3c.github.io/DOM-Parsing/#the-innerhtml-mixin) property allows to get the HTML inside the element as a string.
+พร็อพเพอร์ตี้ [innerHTML](https://w3c.github.io/DOM-Parsing/#the-innerhtml-mixin) ให้เราอ่าน HTML ที่อยู่ข้างในองค์ประกอบออกมาเป็นสตริง
 
-We can also modify it. So it's one of the most powerful ways to change the page.
+เราเขียนค่าใหม่ลงไปได้ด้วย จึงใช้เปลี่ยนเนื้อหาบนหน้าเว็บได้ทั้งส่วนในคราวเดียว
 
-The example shows the contents of `document.body` and then replaces it completely:
+ตัวอย่างนี้แสดงเนื้อหาปัจจุบันของ `document.body` แล้วแทนที่เนื้อหาทั้งหมดด้วยข้อความใหม่
 
 ```html run
 <body>
@@ -233,71 +233,71 @@ The example shows the contents of `document.body` and then replaces it completel
   <div>A div</div>
 
   <script>
-    alert( document.body.innerHTML ); // read the current contents
-    document.body.innerHTML = 'The new BODY!'; // replace it
+    alert( document.body.innerHTML ); // อ่านเนื้อหาปัจจุบัน
+    document.body.innerHTML = 'The new BODY!'; // แทนที่เนื้อหาเดิม
   </script>
 
 </body>
 ```
 
-We can try to insert invalid HTML, the browser will fix our errors:
+ถ้าเราลองใส่ HTML ที่เขียนไว้ไม่ครบ เบราว์เซอร์ก็ช่วยเติมส่วนที่ขาดให้
 
 ```html run
 <body>
 
   <script>
-    document.body.innerHTML = '<b>test'; // forgot to close the tag
-    alert( document.body.innerHTML ); // <b>test</b> (fixed)
+    document.body.innerHTML = '<b>test'; // ลืมปิดแท็ก
+    alert( document.body.innerHTML ); // <b>test</b> เบราว์เซอร์ปิดแท็กให้แล้ว
   </script>
 
 </body>
 ```
 
-```smart header="Scripts don't execute"
-If `innerHTML` inserts a `<script>` tag into the document -- it becomes a part of HTML, but doesn't execute.
+```smart header="สคริปต์ที่แทรกด้วย innerHTML จะไม่ทำงาน"
+ถ้าเราใช้ `innerHTML` แทรกแท็ก `<script>` ลงในเอกสาร แท็กนั้นจะเป็นส่วนหนึ่งของ HTML แต่เบราว์เซอร์จะไม่รันสคริปต์ในแท็กนั้น
 ```
 
-### Beware: "innerHTML+=" does a full overwrite
+### ระวัง innerHTML += เขียนทับเนื้อหาทั้งหมด
 
-We can append HTML to an element by using `elem.innerHTML+="more html"`.
+เราใช้ `elem.innerHTML+="more html"` เพื่อต่อ HTML ท้ายเนื้อหาเดิมได้
 
-Like this:
+เช่น ถ้าอยากเพิ่มข้อความใน `chatDiv` เราอาจเขียนแบบนี้
 
 ```js
 chatDiv.innerHTML += "<div>Hello<img src='smile.gif'/> !</div>";
 chatDiv.innerHTML += "How goes?";
 ```
 
-But we should be very careful about doing it, because what's going on is *not* an addition, but a full overwrite.
+ตรงนี้ต้องระวัง แม้ผลที่เห็นจะเหมือนมีข้อความเพิ่มต่อท้าย แต่ที่เกิดขึ้นจริงคือ *การเขียนทับเนื้อหาทั้งหมด*
 
-Technically, these two lines do the same:
+สองบรรทัดต่อไปนี้ทำงานเหมือนกัน
 
 ```js
 elem.innerHTML += "...";
-// is a shorter way to write:
+// เป็นวิธีเขียนย่อของบรรทัดนี้
 *!*
 elem.innerHTML = elem.innerHTML + "..."
 */!*
 ```
 
-In other words, `innerHTML+=` does this:
+เมื่อเราใช้ `innerHTML +=` เบราว์เซอร์จะนำ HTML เดิมมาต่อกับสตริงใหม่ แล้วจัดการกับเนื้อหาในองค์ประกอบดังนี้
 
-1. The old contents is removed.
-2. The new `innerHTML` is written instead (a concatenation of the old and the new one).
+1. ลบเนื้อหาเดิมออก
+2. สร้างเนื้อหาขึ้นใหม่ทั้งหมดจากค่า `innerHTML` ที่ได้หลังต่อสตริง
 
-**As the content is "zeroed-out" and rewritten from the scratch, all images and other resources will be reloaded**.
+**เมื่อสร้างเนื้อหาขึ้นใหม่ เบราว์เซอร์อาจต้องโหลดรูปภาพและทรัพยากรอื่น ๆ ในส่วนนั้นอีกครั้ง**
 
-In the `chatDiv` example above the line `chatDiv.innerHTML+="How goes?"` re-creates the HTML content and reloads `smile.gif` (hope it's cached). If `chatDiv` has a lot of other text and images, then the reload becomes clearly visible.
+ในตัวอย่าง `chatDiv` พอถึงบรรทัด `chatDiv.innerHTML+="How goes?"` เบราว์เซอร์จะสร้างองค์ประกอบรูปภาพขึ้นใหม่และต้องใช้ไฟล์ (file) `smile.gif` อีกครั้ง ถ้ารูปอยู่ในแคช (cache) ก็อาจนำมาใช้ได้เลย แต่ถ้า `chatDiv` มีข้อความและรูปภาพจำนวนมาก เราอาจสังเกตเห็นช่วงที่เบราว์เซอร์สร้างเนื้อหาขึ้นใหม่ได้ชัด
 
-There are other side-effects as well. For instance, if the existing text was selected with the mouse, then most browsers will remove the selection upon rewriting `innerHTML`. And if there was an `<input>` with a text entered by the visitor, then the text will be removed. And so on.
+ยังมีผลข้างเคียงอื่น ๆ อีก เช่น ถ้าผู้ใช้ลากเมาส์เลือกข้อความไว้ พอเราเขียน `innerHTML` ใหม่ เบราว์เซอร์ส่วนใหญ่จะยกเลิกการเลือกนั้น และถ้าผู้ใช้พิมพ์ข้อความลงใน `<input>` ข้อความที่เพิ่งพิมพ์ก็อาจหายไปด้วย
 
-Luckily, there are other ways to add HTML besides `innerHTML`, and we'll study them soon.
+โชคดีที่ยังมีวิธีอื่นในการเพิ่ม HTML เราจะได้เรียนกันเร็ว ๆ นี้
 
-## outerHTML: full HTML of the element
+## อ่าน HTML ขององค์ประกอบทั้งตัวด้วย outerHTML
 
-The `outerHTML` property contains the full HTML of the element. That's like `innerHTML` plus the element itself.
+พร็อพเพอร์ตี้ `outerHTML` ให้ HTML ขององค์ประกอบทั้งตัว ครอบคลุมทั้งเนื้อหาที่อ่านได้จาก `innerHTML` และแท็กขององค์ประกอบนั้นเอง
 
-Here's an example:
+ลองอ่าน `outerHTML` ของ `<div>` ดู
 
 ```html run
 <div id="elem">Hello <b>World</b></div>
@@ -307,11 +307,11 @@ Here's an example:
 </script>
 ```
 
-**Beware: unlike `innerHTML`, writing to `outerHTML` does not change the element. Instead, it replaces it in the DOM.**
+**ระวังเวลาเขียนค่าให้ `outerHTML` เพราะเบราว์เซอร์จะนำองค์ประกอบเดิมออกจาก DOM แล้วใส่ HTML ใหม่ลงไปแทนที่**
 
-Yeah, sounds strange, and strange it is, that's why we make a separate note about it here. Take a look.
+จุดนี้ต่างจากการเขียน `innerHTML` และอาจทำให้เราแปลกใจได้
 
-Consider the example:
+ลองทายว่า `alert` ในตัวอย่างนี้จะแสดงอะไร
 
 ```html run
 <div>Hello, world!</div>
@@ -320,39 +320,39 @@ Consider the example:
   let div = document.querySelector('div');
 
 *!*
-  // replace div.outerHTML with <p>...</p>
+  // แทนที่ div ใน DOM ด้วย <p>...</p>
 */!*
   div.outerHTML = '<p>A new element</p>'; // (*)
 
 *!*
-  // Wow! 'div' is still the same!
+  // ตัวแปร div ยังอ้างถึงออบเจ็กต์เดิมอยู่!
 */!*
   alert(div.outerHTML); // <div>Hello, world!</div> (**)
 </script>
 ```
 
-Looks really odd, right?
+ทำไมเรายังเห็น `<div>Hello, world!</div>` อยู่ล่ะ?
 
-In the line `(*)` we replaced `div` with `<p>A new element</p>`. In the outer document (the DOM) we can see the new content instead of the `<div>`. But, as we can see in line `(**)`, the value of the old `div` variable hasn't changed!
+ที่บรรทัด `(*)` เราแทนที่ `<div>` ด้วย `<p>A new element</p>` ถ้าไปดูใน DOM ก็จะเห็น `<p>` อยู่ตรงที่ `<div>` เคยอยู่ แต่พอถึงบรรทัด `(**)` ตัวแปร (variable) `div` ยังมีค่าเดิม
 
-The `outerHTML` assignment does not modify the DOM element (the object referenced by, in this case, the variable 'div'), but removes it from the DOM and inserts the new HTML in its place.
+สาเหตุคือการกำหนดค่าให้ `outerHTML` ไม่ได้แก้ไขออบเจ็กต์ที่ `div` อ้างถึง เบราว์เซอร์เพียงถอดออบเจ็กต์นั้นออกจาก DOM แล้วนำ HTML ใหม่ไปใส่ในตำแหน่งเดิม
 
-So what happened in `div.outerHTML=...` is:
-- `div` was removed from the document.
-- Another piece of HTML `<p>A new element</p>` was inserted in its place.
-- `div` still has its old value. The new HTML wasn't saved to any variable.
+สรุปแล้ว บรรทัด `div.outerHTML=...` มีผลดังนี้
+- องค์ประกอบ `<div>` เดิมถูกนำออกจากเอกสาร
+- `<p>A new element</p>` เข้ามาอยู่แทนที่
+- ตัวแปร `div` ยังอ้างถึงองค์ประกอบเดิม ส่วนองค์ประกอบใหม่ยังไม่ได้เก็บไว้ในตัวแปรใด
 
-It's so easy to make an error here: modify `div.outerHTML` and then continue to work with `div` as if it had the new content in it. But it doesn't. Such thing is correct for `innerHTML`, but not for `outerHTML`.
+ข้อผิดพลาด (error) ที่เกิดขึ้นได้ง่ายคือ หลังเขียน `div.outerHTML` แล้ว เราใช้ `div` ต่อโดยคิดว่าข้างในมีเนื้อหาใหม่แล้ว ความคิดนี้ใช้ได้กับการเขียน `innerHTML` แต่ใช้ไม่ได้กับ `outerHTML`
 
-We can write to `elem.outerHTML`, but should keep in mind that it doesn't change the element we're writing to ('elem'). It puts the new HTML in its place instead. We can get references to the new elements by querying the DOM.
+ดังนั้นถ้าเราเขียน `elem.outerHTML` แล้วอยากทำงานกับองค์ประกอบใหม่ ให้ค้นหาใน DOM อีกครั้ง เพราะ `elem` ยังคงอ้างถึงองค์ประกอบเดิม
 
-## nodeValue/data: text node content
+## อ่านเนื้อหาของโหนดข้อความด้วย nodeValue และ data
 
-The `innerHTML` property is only valid for element nodes.
+ในบรรดาโหนดที่เรากำลังดูอยู่ มีเฉพาะโหนดองค์ประกอบที่ใช้ `innerHTML` ได้
 
-Other node types, such as text nodes, have their counterpart: `nodeValue` and `data` properties. These two are almost the same for practical use, there are only minor specification differences. So we'll use `data`, because it's shorter.
+ส่วนโหนดข้อความและโหนดคอมเมนต์มีพร็อพเพอร์ตี้สำหรับจัดการเนื้อหาคือ `nodeValue` กับ `data` สองตัวนี้มีรายละเอียดในข้อกำหนดต่างกันเล็กน้อย แต่ใช้งานในตัวอย่างของเราได้เหมือนกัน เราจะใช้ `data` เพราะเขียนสั้นกว่า
 
-An example of reading the content of a text node and a comment:
+ลองอ่านข้อความจากโหนดข้อความและโหนดคอมเมนต์ที่อยู่ถัดกัน
 
 ```html run height="50"
 <body>
@@ -361,20 +361,20 @@ An example of reading the content of a text node and a comment:
   <script>
     let text = document.body.firstChild;
 *!*
-    alert(text.data); // Hello
+    alert(text.data); // Hello พร้อมอักขระขึ้นบรรทัดใหม่และช่องว่างที่อยู่รอบ ๆ
 */!*
 
     let comment = text.nextSibling;
 *!*
-    alert(comment.data); // Comment
+    alert(comment.data); // Comment พร้อมช่องว่างข้างหน้าและข้างหลัง
 */!*
   </script>
 </body>
 ```
 
-For text nodes we can imagine a reason to read or modify them, but why comments?
+เราคงพอนึกออกว่าทำไมถึงอยากอ่านหรือแก้โหนดข้อความ แล้วคอมเมนต์ล่ะ เราจะอ่านไปทำไม?
 
-Sometimes developers embed information or template instructions into HTML in them, like this:
+บางครั้งนักพัฒนาฝังข้อมูลหรือคำสั่งสำหรับแม่แบบ (template) ไว้ในคอมเมนต์ HTML อย่างในตัวอย่างนี้
 
 ```html
 <!-- if isAdmin -->
@@ -382,13 +382,13 @@ Sometimes developers embed information or template instructions into HTML in the
 <!-- /if -->
 ```
 
-...Then JavaScript can read it from `data` property and process embedded instructions.
+จากนั้น JavaScript ก็อ่านคำสั่งที่ฝังไว้ผ่านพร็อพเพอร์ตี้ `data` แล้วนำไปประมวลผลต่อได้
 
-## textContent: pure text
+## อ่านและเขียนข้อความล้วนด้วย textContent
 
-The `textContent` provides access to the *text* inside the element: only text, minus all `<tags>`.
+`textContent` ให้เราเข้าถึง *ข้อความ* ภายในองค์ประกอบ รวมถึงข้อความที่ซ้อนอยู่ข้างใน โดยไม่มีแท็ก HTML ติดมาด้วย
 
-For instance:
+ลองดูตัวอย่างนี้
 
 ```html run
 <div id="news">
@@ -397,23 +397,23 @@ For instance:
 </div>
 
 <script>
-  // Headline! Martians attack people!
+  // ได้ทั้ง Headline! และ Martians attack people! รวมถึงช่องว่างและอักขระขึ้นบรรทัดใหม่
   alert(news.textContent);
 </script>
 ```
 
-As we can see, only text is returned, as if all `<tags>` were cut out, but the text in them remained.
+จะเห็นว่าเราได้เฉพาะข้อความ เหมือนกับตัดแท็กทั้งหมดออกแล้วเก็บข้อความข้างในไว้
 
-In practice, reading such text is rarely needed.
+ในงานทั่วไปเราไม่ค่อยต้องอ่านข้อความทั้งหมดในลักษณะนี้
 
-**Writing to `textContent` is much more useful, because it allows to write text the "safe way".**
+**สิ่งที่มีประโยชน์มากกว่าคือการเขียนค่าให้ `textContent` เพราะช่วยให้เราแสดงข้อความที่ผู้ใช้ป้อนได้โดยไม่ต้องกังวลว่าเบราว์เซอร์จะตีความเป็น HTML**
 
-Let's say we have an arbitrary string, for instance entered by a user, and want to show it.
+สมมติว่าเรามีสตริงที่ผู้ใช้พิมพ์เข้ามา แล้วอยากแสดงสตริงนั้นบนหน้าเว็บ
 
-- With `innerHTML` we'll have it inserted "as HTML", with all HTML tags.
-- With `textContent` we'll have it inserted "as text", all symbols are treated literally.
+- ถ้ากำหนดค่าให้ `innerHTML` เบราว์เซอร์จะอ่านสตริงเป็น HTML และประมวลผลแท็กต่าง ๆ ในนั้น
+- ถ้ากำหนดค่าให้ `textContent` เบราว์เซอร์จะถือว่าอักขระ (character) ทุกตัวในสตริงเป็นข้อความตามที่เขียน
 
-Compare the two:
+ลองรันตัวอย่างนี้แล้วกดยืนยันโดยใช้ชื่อที่มีมาให้ จากนั้นเปรียบเทียบผลทั้งสองแบบ
 
 ```html run
 <div id="elem1"></div>
@@ -427,16 +427,16 @@ Compare the two:
 </script>
 ```
 
-1. The first `<div>` gets the name "as HTML": all tags become tags, so we see the bold name.
-2. The second `<div>` gets the name "as text", so we literally see `<b>Winnie-the-Pooh!</b>`.
+1. `<div>` ตัวแรกรับชื่อในรูป HTML เบราว์เซอร์จึงตีความ `<b>` เป็นแท็ก และแสดงชื่อเป็นตัวหนา
+2. `<div>` ตัวที่สองรับชื่อในรูปข้อความ เราจึงเห็น `<b>Winnie-the-Pooh!</b>` ครบทุกตัวอักษร
 
-In most cases, we expect the text from a user, and want to treat it as text. We don't want unexpected HTML in our site. An assignment to `textContent` does exactly that.
+ส่วนใหญ่สิ่งที่เราต้องการจากผู้ใช้คือข้อความธรรมดา การกำหนดค่าให้ `textContent` ในองค์ประกอบที่ใช้แสดงข้อความจึงตรงกับงานนี้ และช่วยป้องกันไม่ให้ผู้ใช้แทรก HTML ที่เราไม่ได้ตั้งใจให้มีบนหน้าเว็บ
 
-## The "hidden" property
+## ซ่อนองค์ประกอบด้วย hidden
 
-The "hidden" attribute and the DOM property specifies whether the element is visible or not.
+เราใช้แอตทริบิวต์ (attribute) `hidden` ใน HTML หรือพร็อพเพอร์ตี้ `hidden` ใน DOM เพื่อกำหนดว่าจะซ่อนองค์ประกอบหรือไม่
 
-We can use it in HTML or assign it using JavaScript, like this:
+ลองดูทั้งแบบที่เขียนไว้ใน HTML และแบบที่กำหนดค่าด้วย JavaScript
 
 ```html run height="80"
 <div>Both divs below are hidden</div>
@@ -450,9 +450,9 @@ We can use it in HTML or assign it using JavaScript, like this:
 </script>
 ```
 
-Technically, `hidden` works the same as `style="display:none"`. But it's shorter to write.
+ในตัวอย่างนี้ `hidden` ให้ผลเหมือน `style="display:none"` แต่เขียนสั้นกว่า
 
-Here's a blinking element:
+ถ้าสลับค่า `hidden` ทุกวินาที เราก็จะได้องค์ประกอบที่กะพริบได้
 
 
 ```html run height=50
@@ -463,16 +463,16 @@ Here's a blinking element:
 </script>
 ```
 
-## More properties
+## พร็อพเพอร์ตี้อื่น ๆ ขององค์ประกอบใน DOM
 
-DOM elements also have additional properties, in particular those that depend on the class:
+องค์ประกอบใน DOM ยังมีพร็อพเพอร์ตี้อีกมาก หลายตัวขึ้นอยู่กับคลาสขององค์ประกอบนั้น เช่น
 
-- `value` -- the value for `<input>`, `<select>` and `<textarea>` (`HTMLInputElement`, `HTMLSelectElement`...).
-- `href` -- the "href" for `<a href="...">` (`HTMLAnchorElement`).
-- `id` -- the value of "id" attribute, for all elements (`HTMLElement`).
-- ...and much more...
+- `value` คือค่าของ `<input>`, `<select>` หรือ `<textarea>` ซึ่งอยู่ในคลาส `HTMLInputElement`, `HTMLSelectElement` และ `HTMLTextAreaElement` ตามลำดับ
+- `href` คือที่อยู่ปลายทางของลิงก์ `<a href="...">` ในคลาส `HTMLAnchorElement`
+- `id` คือค่าของแอตทริบิวต์ `id` ซึ่งใช้ได้กับองค์ประกอบ HTML ทุกตัว
+- และพร็อพเพอร์ตี้อื่น ๆ อีกมาก
 
-For instance:
+เช่น เราอ่านทั้งชนิดของช่องรับข้อมูล ค่า `id` และค่าที่อยู่ในช่องนั้นได้โดยตรง
 
 ```html run height="80"
 <input type="text" id="elem" value="value">
@@ -484,39 +484,39 @@ For instance:
 </script>
 ```
 
-Most standard HTML attributes have the corresponding DOM property, and we can access it like that.
+แอตทริบิวต์มาตรฐานส่วนใหญ่ของ HTML มีพร็อพเพอร์ตี้ใน DOM ที่สอดคล้องกัน เราจึงเข้าถึงได้แบบในตัวอย่าง
 
-If we want to know the full list of supported properties for a given class, we can find them in the specification. For instance, `HTMLInputElement` is documented at <https://html.spec.whatwg.org/#htmlinputelement>.
+ถ้าอยากรู้ว่าคลาสใดรองรับพร็อพเพอร์ตี้อะไรบ้าง เราเปิดดูรายการทั้งหมดในข้อกำหนดได้ เช่น ดูรายละเอียดของ `HTMLInputElement` ได้ที่ <https://html.spec.whatwg.org/#htmlinputelement>
 
-Or if we'd like to get them fast or are interested in a concrete browser specification -- we can always output the element using `console.dir(elem)` and read the properties. Or explore "DOM properties" in the Elements tab of the browser developer tools.
+ถ้าอยากดูอย่างรวดเร็วหรืออยากรู้ว่าเบราว์เซอร์ที่ใช้อยู่รองรับอะไรบ้าง ให้ลองพิมพ์ `console.dir(elem)` แล้วกางดูพร็อพเพอร์ตี้ หรือเปิดแท็บ (tab) Elements ในเครื่องมือสำหรับนักพัฒนาแล้วดูส่วน “DOM properties”
 
-## Summary
+## สรุปพร็อพเพอร์ตี้ของโหนดใน DOM
 
-Each DOM node belongs to a certain class. The classes form a hierarchy. The full set of properties and methods come as the result of inheritance.
+แต่ละโหนดใน DOM เป็นออบเจ็กต์ของคลาสใดคลาสหนึ่ง คลาสเหล่านี้สืบทอดกันเป็นลำดับชั้น พร็อพเพอร์ตี้และเมธอดที่เราใช้ได้จึงมาจากทั้งคลาสของโหนดเองและคลาสที่สืบทอดมา
 
-Main DOM node properties are:
+พร็อพเพอร์ตี้หลักที่เราได้ลองใช้มีดังนี้
 
 `nodeType`
-: We can use it to see if a node is a text or an element node. It has a numeric value: `1` for elements,`3` for text nodes, and a few others for other node types. Read-only.
+: ใช้ดูชนิดของโหนด โดย `1` หมายถึงโหนดองค์ประกอบ `3` หมายถึงโหนดข้อความ ส่วนโหนดชนิดอื่นก็มีหมายเลขของตัวเอง พร็อพเพอร์ตี้นี้อ่านได้อย่างเดียว
 
 `nodeName/tagName`
-: For elements, tag name (uppercased unless XML-mode). For non-element nodes `nodeName` describes what it is. Read-only.
+: สำหรับองค์ประกอบ ทั้งสองตัวให้ชื่อแท็ก ในเอกสาร HTML เราจะได้ชื่อแท็ก HTML เป็นตัวพิมพ์ใหญ่ ส่วนใน XML จะคงตัวพิมพ์ตามเดิม สำหรับโหนดชนิดอื่น เราดูชื่อที่บอกชนิดโหนดได้จาก `nodeName` ทั้งสองพร็อพเพอร์ตี้อ่านได้อย่างเดียว
 
 `innerHTML`
-: The HTML content of the element. Can be modified.
+: HTML ที่อยู่ข้างในองค์ประกอบ อ่านและแก้ไขได้
 
 `outerHTML`
-: The full HTML of the element. A write operation into `elem.outerHTML` does not touch `elem` itself. Instead it gets replaced with the new HTML in the outer context.
+: HTML ขององค์ประกอบทั้งตัว เมื่อเขียนค่าให้ `elem.outerHTML` เบราว์เซอร์จะใส่ HTML ใหม่แทนที่องค์ประกอบเดิมใน DOM ส่วน `elem` ยังอ้างถึงออบเจ็กต์เดิม
 
 `nodeValue/data`
-: The content of a non-element node (text, comment). These two are almost the same, usually we use `data`. Can be modified.
+: เนื้อหาของโหนดอย่างโหนดข้อความและโหนดคอมเมนต์ ทั้งสองพร็อพเพอร์ตี้อ่านและแก้ไขได้ ให้ผลคล้ายกัน โดยทั่วไปเราใช้ `data`
 
 `textContent`
-: The text inside the element: HTML minus all `<tags>`. Writing into it puts the text inside the element, with all special characters and tags treated exactly as text. Can safely insert user-generated text and protect from unwanted HTML insertions.
+: ข้อความในองค์ประกอบโดยไม่รวมแท็ก เมื่อเขียนค่าให้ `textContent` อักขระพิเศษและแท็กต่าง ๆ จะกลายเป็นข้อความธรรมดา เราจึงใช้แสดงข้อความจากผู้ใช้ได้โดยไม่เปิดให้แทรก HTML
 
 `hidden`
-: When set to `true`, does the same as CSS `display:none`.
+: เมื่อกำหนดเป็น `true` ในตัวอย่างนี้ องค์ประกอบจะถูกซ่อนเหมือนใช้ CSS `display:none`
 
-DOM nodes also have other properties depending on their class. For instance, `<input>` elements (`HTMLInputElement`) support `value`, `type`, while `<a>` elements (`HTMLAnchorElement`) support `href` etc. Most standard HTML attributes have a corresponding DOM property.
+โหนดใน DOM ยังมีพร็อพเพอร์ตี้อื่นตามคลาสของตัวเอง เช่น `<input>` ในคลาส `HTMLInputElement` มี `value` กับ `type` ส่วน `<a>` ในคลาส `HTMLAnchorElement` มี `href` แอตทริบิวต์มาตรฐานส่วนใหญ่ของ HTML มีพร็อพเพอร์ตี้ที่สอดคล้องกันใน DOM
 
-However, HTML attributes and DOM properties are not always the same, as we'll see in the next chapter.
+ถึงอย่างนั้น แอตทริบิวต์ใน HTML กับพร็อพเพอร์ตี้ใน DOM ก็ไม่ได้เหมือนกันเสมอไป บทหน้าเราจะมาดูกันว่าต่างกันอย่างไร

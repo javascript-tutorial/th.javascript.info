@@ -2,13 +2,13 @@ importance: 1
 
 ---
 
-# Why does "aaa" remain?
+# ทำไมลบตารางแล้ว "aaa" ยังอยู่?
 
-In the example below, the call `table.remove()` removes the table from the document.
+ในตัวอย่างนี้ `table.remove()` ลบตารางออกจากเอกสาร (document)
 
-But if you run it, you can see that the text `"aaa"` is still visible.
+แต่ถ้าลองรันดู จะเห็นว่าข้อความ `"aaa"` ยังปรากฏบนหน้าเว็บ
 
-Why does that happen?
+ทำไมจึงเป็นเช่นนั้น?
 
 ```html height=100 run
 <table id="table">
@@ -19,9 +19,9 @@ Why does that happen?
 </table>
 
 <script>
-  alert(table); // the table, as it should be
+  alert(table); // ได้ตารางตามที่คาดไว้
 
   table.remove();
-  // why there's still "aaa" in the document?
+  // ทำไมยังเห็น "aaa" ในเอกสาร?
 </script>
 ```

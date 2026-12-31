@@ -2,9 +2,9 @@ importance: 5
 
 ---
 
-# DOM children
+# เข้าถึงโหนดลูก (child node) ใน DOM
 
-Look at this page:
+ลองดูหน้าเว็บนี้
 
 ```html
 <html>
@@ -18,7 +18,7 @@ Look at this page:
 </html>
 ```
 
-For each of the following, give at least one way of how to access them:
-- The `<div>` DOM node?
-- The `<ul>` DOM node?
-- The second `<li>` (with Pete)?
+จะเข้าถึงโหนดต่อไปนี้ได้อย่างไรบ้าง? ลองเขียนมาอย่างน้อยข้อละหนึ่งวิธี
+- โหนด `<div>`
+- โหนด `<ul>`
+- `<li>` ตัวที่สองที่มีข้อความว่า `Pete`

@@ -2,15 +2,15 @@ importance: 3
 
 ---
 
-# Make external links orange
+# เปลี่ยนลิงก์ (link) ภายนอกเป็นสีส้ม
 
-Make all external links orange by altering their `style` property.
+เปลี่ยนสีข้อความของลิงก์ภายนอกทุกลิงก์เป็นสีส้มโดยแก้ไขพร็อพเพอร์ตี้ (property) `style`
 
-A link is external if:
-- Its `href` has `://` in it
-- But doesn't start with `http://internal.com`.
+ในโจทย์นี้ ให้ถือว่าลิงก์เป็นลิงก์ภายนอกเมื่อค่าแอตทริบิวต์ (attribute) `href` ตรงตามเงื่อนไขทั้งสองข้อ
+- มี `://` อยู่ในค่า `href`
+- ไม่ได้ขึ้นต้นด้วย `http://internal.com`
 
-Example:
+ตัวอย่างนี้แสดงวิธีเปลี่ยนสีของ `<a>` เพียงตัวเดียว
 
 ```html run
 <a name="list">the list</a>
@@ -24,12 +24,12 @@ Example:
 </ul>
 
 <script>
-  // setting style for a single link
+  // เปลี่ยนสีของ <a> ตัวแรก
   let link = document.querySelector('a');
   link.style.color = 'orange';
 </script>
 ```
 
-The result should be:
+เมื่อทำเสร็จแล้ว ควรได้ผลดังนี้
 
 [iframe border=1 height=180 src="solution"]

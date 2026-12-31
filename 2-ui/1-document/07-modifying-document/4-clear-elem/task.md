@@ -2,9 +2,9 @@ importance: 5
 
 ---
 
-# Clear the element
+# ล้างเนื้อหาขององค์ประกอบ (element)
 
-Create a function `clear(elem)` that removes everything from the element.
+สร้างฟังก์ชัน (function) `clear(elem)` ที่ลบทุกอย่างภายใน `elem` ออก โดยยังเก็บตัว `elem` ไว้
 
 ```html run height=60
 <ol id="elem">
@@ -13,8 +13,8 @@ Create a function `clear(elem)` that removes everything from the element.
 </ol>
 
 <script>
-  function clear(elem) { /* your code */ }
+  function clear(elem) { /* เขียนโค้ด (code) ตรงนี้ */ }
 
-  clear(elem); // clears the list
+  clear(elem); // ล้างรายการทั้งหมด
 </script>
 ```

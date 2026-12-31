@@ -1,14 +1,14 @@
-# Searching: getElement*, querySelector*
+# ค้นหาองค์ประกอบ (element) ด้วย getElement* และ querySelector*
 
-DOM navigation properties are great when elements are close to each other. What if they are not? How to get an arbitrary element of the page?
+ถ้าองค์ประกอบอยู่ใกล้กัน เราใช้พร็อพเพอร์ตี้ (property) ที่เรียนในบทก่อนหน้าไล่ไปตาม DOM ได้สะดวก แต่ถ้าองค์ประกอบอยู่ไกลกัน หรือเราไม่รู้ด้วยซ้ำว่าองค์ประกอบที่ต้องการอยู่ตรงไหนของหน้าเว็บ จะหาได้อย่างไร?
 
-There are additional searching methods for that.
+DOM มีเมธอด (method) สำหรับค้นหาโดยเฉพาะ
 
-## document.getElementById or just id
+## ค้นหาด้วย document.getElementById หรือใช้ id โดยตรง
 
-If an element has the `id` attribute, we can get the element using the method `document.getElementById(id)`, no matter where it is.
+ถ้าองค์ประกอบมีแอตทริบิวต์ (attribute) `id` เราใช้ `document.getElementById(id)` ค้นหาได้ ไม่ว่าจะอยู่ตรงไหนในเอกสาร (document)
 
-For instance:
+ลองหาองค์ประกอบที่มี `id="elem"` แล้วเปลี่ยนสีพื้นหลังดู
 
 ```html run
 <div id="elem">
@@ -16,17 +16,17 @@ For instance:
 </div>
 
 <script>
-  // get the element
+  // หาองค์ประกอบที่ต้องการ
 *!*
   let elem = document.getElementById('elem');
 */!*
 
-  // make its background red
+  // เปลี่ยนพื้นหลังเป็นสีแดง
   elem.style.background = 'red';
 </script>
 ```
 
-Also, there's a global variable named by `id` that references the element:
+ในเบราว์เซอร์ (browser) เรายังอาจเข้าถึงองค์ประกอบได้เหมือนมีตัวแปรส่วนกลาง (global variable) ชื่อเดียวกับ `id` ที่อ้างถึงองค์ประกอบนั้น
 
 ```html run
 <div id="*!*elem*/!*">
@@ -34,51 +34,51 @@ Also, there's a global variable named by `id` that references the element:
 </div>
 
 <script>
-  // elem is a reference to DOM-element with id="elem"
+  // elem อ้างถึงองค์ประกอบใน DOM ที่มี id="elem"
   elem.style.background = 'red';
 
-  // id="elem-content" has a hyphen inside, so it can't be a variable name
-  // ...but we can access it using square brackets: window['elem-content']
+  // id="elem-content" มีขีดกลาง จึงใช้เป็นชื่อตัวแปรไม่ได้
+  // แต่เข้าถึงผ่านวงเล็บเหลี่ยมได้ด้วย window['elem-content']
 </script>
 ```
 
-...That's unless we declare a JavaScript variable with the same name, then it takes precedence:
+แต่ถ้าเราประกาศตัวแปร (variable) ใน JavaScript ด้วยชื่อเดียวกัน ชื่อนั้นก็จะหมายถึงตัวแปรที่เราประกาศเอง
 
 ```html run untrusted height=0
 <div id="elem"></div>
 
 <script>
-  let elem = 5; // now elem is 5, not a reference to <div id="elem">
+  let elem = 5; // ตอนนี้ elem มีค่าเป็น 5 จึงไม่ได้อ้างถึง <div id="elem"> แล้ว
 
   alert(elem); // 5
 </script>
 ```
 
-```warn header="Please don't use id-named global variables to access elements"
-This behavior is described [in the specification](https://html.spec.whatwg.org/multipage/window-object.html#named-access-on-the-window-object), but it is supported mainly for compatibility.
+```warn header="ควรเลี่ยงการใช้ชื่อตัวแปรส่วนกลางตาม `id` เพื่อเข้าถึงองค์ประกอบ"
+[ข้อกำหนด (specification) ของ HTML เรื่องการเข้าถึงองค์ประกอบผ่านชื่อบน window](https://html.spec.whatwg.org/multipage/window-object.html#named-access-on-the-window-object) อธิบายพฤติกรรมนี้ไว้ เบราว์เซอร์ยังรองรับวิธีนี้เพื่อให้โค้ด (code) เก่าทำงานต่อได้เป็นหลัก
 
-The browser tries to help us by mixing namespaces of JS and DOM. That's fine for simple scripts, inlined into HTML, but generally isn't a good thing. There may be naming conflicts. Also, when one reads JS code and doesn't have HTML in view, it's not obvious where the variable comes from.
+เบราว์เซอร์เปิดให้ใช้ชื่อใน DOM ร่วมกับชื่อใน JavaScript ได้ วิธีนี้อาจสะดวกเวลาเขียนสคริปต์ (script) สั้น ๆ แทรกไว้ใน HTML แต่ชื่ออาจซ้ำกันได้ อีกอย่าง ถ้าใครเปิดอ่านเฉพาะโค้ด JavaScript โดยไม่เห็น HTML ก็จะดูไม่ออกว่าตัวแปรมาจากไหน
 
-Here in the tutorial we use `id` to directly reference an element for brevity, when it's obvious where the element comes from.
+ในบทเรียนนี้ บางครั้งเราจะใช้ `id` อ้างถึงองค์ประกอบโดยตรงเพื่อให้ตัวอย่างสั้นลง เฉพาะเมื่อเห็นชัดว่าองค์ประกอบนั้นมาจากไหน
 
-In real life `document.getElementById` is the preferred method.
+เวลาเขียนโปรแกรมจริง แนะนำให้ใช้ `document.getElementById`
 ```
 
-```smart header="The `id` must be unique"
-The `id` must be unique. There can be only one element in the document with the given `id`.
+```smart header="แต่ละ `id` ต้องไม่ซ้ำกัน"
+ภายในเอกสารเดียวกัน ใช้ `id` แต่ละค่าได้กับองค์ประกอบเพียงตัวเดียว
 
-If there are multiple elements with the same `id`, then the behavior of methods that use it is unpredictable, e.g. `document.getElementById` may return any of such elements at random. So please stick to the rule and keep `id` unique.
+ถ้ามีหลายองค์ประกอบที่ใช้ `id` เดียวกัน เราอาจได้องค์ประกอบคนละตัวกับที่ตั้งใจไว้ เช่น `document.getElementById` จะคืนค่า (return) เป็นองค์ประกอบตัวแรกที่ตรงตามลำดับในต้นไม้ DOM จึงควรตรวจให้แน่ใจว่า `id` ไม่ซ้ำกัน
 ```
 
-```warn header="Only `document.getElementById`, not `anyElem.getElementById`"
-The method `getElementById` can be called only on `document` object. It looks for the given `id` in the whole document.
+```warn header="ใช้ `document.getElementById` ค้นหาทั้งเอกสาร"
+ถ้าจะค้นหา `id` ในเอกสาร ให้เรียก `getElementById` บนออบเจ็กต์ (object) `document` เมธอดนี้จะค้นหาทั้งเอกสาร เราเรียก `anyElem.getElementById` บนองค์ประกอบทั่วไปไม่ได้
 ```
 
 ## querySelectorAll [#querySelectorAll]
 
-By far, the most versatile method, `elem.querySelectorAll(css)` returns all elements inside `elem` matching the given CSS selector.
+เมธอดที่ใช้ค้นหาได้หลากหลายมากคือ `elem.querySelectorAll(css)` ซึ่งคืนองค์ประกอบทั้งหมดภายใน `elem` ที่ตรงกับตัวเลือก CSS (CSS selector) ที่เราระบุ
 
-Here we look for all `<li>` elements that are last children:
+ในตัวอย่างนี้เราจะหา `<li>` ทุกตัวที่เป็นองค์ประกอบลูกตัวสุดท้ายของ `<ul>`
 
 ```html run
 <ul>
@@ -100,34 +100,34 @@ Here we look for all `<li>` elements that are last children:
 </script>
 ```
 
-This method is indeed powerful, because any CSS selector can be used.
+จุดเด่นของเมธอดนี้คือเรานำตัวเลือก CSS รูปแบบต่าง ๆ มาใช้ค้นหาได้เลย
 
-```smart header="Can use pseudo-classes as well"
-Pseudo-classes in the CSS selector like `:hover` and `:active` are also supported. For instance, `document.querySelectorAll(':hover')` will return the collection with elements that the pointer is over now (in nesting order: from the outermost `<html>` to the most nested one).
+```smart header="ใช้คลาสเทียม (pseudo-class) ของ CSS ได้ด้วย"
+เราใช้คลาสเทียมอย่าง `:hover` และ `:active` ในตัวเลือกได้ เช่น `document.querySelectorAll(':hover')` จะให้คอลเลกชัน (collection) ขององค์ประกอบที่ตัวชี้เมาส์อยู่เหนือในขณะนั้น เรียงจาก `<html>` ที่อยู่ชั้นนอกสุดไปจนถึงองค์ประกอบที่ซ้อนอยู่ลึกที่สุด
 ```
 
 ## querySelector [#querySelector]
 
-The call to `elem.querySelector(css)` returns the first element for the given CSS selector.
+ถ้าต้องการเพียงองค์ประกอบตัวแรกที่ตรงกับตัวเลือก CSS ให้ใช้ `elem.querySelector(css)`
 
-In other words, the result is the same as `elem.querySelectorAll(css)[0]`, but the latter is looking for *all* elements and picking one, while `elem.querySelector` just looks for one. So it's faster and also shorter to write.
+เมื่อพบองค์ประกอบ เราจะได้ตัวเดียวกับที่อ่านจาก `elem.querySelectorAll(css)[0]` แต่ `querySelectorAll` ต้องรวบรวมผล *ทั้งหมด* ก่อนที่เราจะเลือกตัวแรก ส่วน `querySelector` หยุดได้ทันทีที่เจอตัวแรก จึงเขียนสั้นกว่าและอาจทำงานเร็วกว่า
 
 ## matches
 
-Previous methods were searching the DOM.
+เมธอดก่อนหน้านี้ใช้ค้นหาองค์ประกอบใน DOM
 
-The [elem.matches(css)](https://dom.spec.whatwg.org/#dom-element-matches) does not look for anything, it merely checks if `elem` matches the given CSS-selector. It returns `true` or `false`.
+ถ้าเรามีองค์ประกอบอยู่แล้วและอยากรู้ว่าตรงกับตัวเลือก CSS หรือไม่ ให้ใช้ [elem.matches(css)](https://dom.spec.whatwg.org/#dom-element-matches) เมธอดนี้ตรวจเฉพาะ `elem` แล้วคืนค่า `true` หรือ `false`
 
-The method comes in handy when we are iterating over elements (like in an array or something) and trying to filter out those that interest us.
+วิธีนี้สะดวกเวลาเราวนดูองค์ประกอบทีละตัว เช่น ในอาร์เรย์ (array) แล้วต้องการคัดเฉพาะตัวที่สนใจ
 
-For instance:
+ลองดูตัวอย่างที่คัดเฉพาะลิงก์ (link) ซึ่งค่า `href` ลงท้ายด้วย `zip`
 
 ```html run
 <a href="http://example.com/file.zip">...</a>
 <a href="http://ya.ru">...</a>
 
 <script>
-  // can be any collection instead of document.body.children
+  // ใช้คอลเลกชันอื่นแทน document.body.children ก็ได้
   for (let elem of document.body.children) {
 *!*
     if (elem.matches('a[href$="zip"]')) {
@@ -140,13 +140,13 @@ For instance:
 
 ## closest
 
-*Ancestors* of an element are: parent, the parent of parent, its parent and so on. The ancestors together form the chain of parents from the element to the top.
+*โหนดบรรพบุรุษ (ancestor)* ขององค์ประกอบหนึ่งคือโหนดแม่ (parent) ขององค์ประกอบนั้น แม่ของแม่ และโหนดถัดขึ้นไปตามลำดับจนถึงยอดต้นไม้
 
-The method `elem.closest(css)` looks for the nearest ancestor that matches the CSS-selector. The `elem` itself is also included in the search.
+เมธอด `elem.closest(css)` ช่วยหาองค์ประกอบที่อยู่ใกล้ที่สุดทางด้านบนของต้นไม้และตรงกับตัวเลือก CSS โดยนับตัว `elem` เองด้วย
 
-In other words, the method `closest` goes up from the element and checks each of parents. If it matches the selector, then the search stops, and the ancestor is returned.
+`closest` เริ่มตรวจที่ `elem` ก่อน ถ้ายังไม่ตรง ก็ขึ้นไปตรวจองค์ประกอบแม่ทีละระดับ เมื่อเจอตัวแรกที่ตรงก็หยุดและคืนองค์ประกอบนั้นทันที
 
-For instance:
+เช่น ถ้าเริ่มจาก `<li>` ตัวแรก เราจะไล่ขึ้นไปเจอ `<ul>` และ `<div>` ที่ครอบอยู่ แต่จะไม่เจอ `<h1>` เพราะอยู่คนละกิ่ง
 
 ```html run
 <h1>Contents</h1>
@@ -159,34 +159,34 @@ For instance:
 </div>
 
 <script>
-  let chapter = document.querySelector('.chapter'); // LI
+  let chapter = document.querySelector('.chapter'); // ได้องค์ประกอบ LI
 
-  alert(chapter.closest('.book')); // UL
-  alert(chapter.closest('.contents')); // DIV
+  alert(chapter.closest('.book')); // ได้ UL
+  alert(chapter.closest('.contents')); // ได้ DIV
 
-  alert(chapter.closest('h1')); // null (because h1 is not an ancestor)
+  alert(chapter.closest('h1')); // null เพราะ h1 ไม่ได้ครอบองค์ประกอบนี้อยู่
 </script>
 ```
 
-## getElementsBy*
+## เมธอดกลุ่ม getElementsBy*
 
-There are also other methods to look for nodes by a tag, class, etc.
+เรายังมีเมธอดอื่นสำหรับค้นหาโหนด (node) จากชื่อแท็ก (tag) คลาส (class) และข้อมูลอื่น ๆ
 
-Today, they are mostly history, as `querySelector` is more powerful and shorter to write.
+ทุกวันนี้เรามักใช้ `querySelector` และ `querySelectorAll` เพราะเขียนได้สั้นและกำหนดเงื่อนไขได้หลากหลายกว่า
 
-So here we cover them mainly for completeness, while you can still find them in the old scripts.
+แต่เรายังอาจเจอเมธอดกลุ่มนี้ในสคริปต์เก่า ๆ จึงควรรู้จักไว้ด้วย
 
-- `elem.getElementsByTagName(tag)` looks for elements with the given tag and returns the collection of them. The `tag` parameter can also be a star `"*"` for "any tags".
-- `elem.getElementsByClassName(className)` returns elements that have the given CSS class.
-- `document.getElementsByName(name)` returns elements with the given `name` attribute, document-wide. Very rarely used.
+- `elem.getElementsByTagName(tag)` ค้นหาองค์ประกอบตามชื่อแท็กแล้วคืนคอลเลกชันขององค์ประกอบที่พบ ถ้าต้องการทุกแท็ก ให้ระบุพารามิเตอร์ (parameter) `tag` เป็น `"*"`
+- `elem.getElementsByClassName(className)` คืนองค์ประกอบที่มีคลาส CSS ตามที่ระบุ
+- `document.getElementsByName(name)` ค้นหาทั้งเอกสารแล้วคืนองค์ประกอบที่มีแอตทริบิวต์ `name` ตรงกับค่าที่ระบุ เราไม่ค่อยได้ใช้เมธอดนี้
 
-For instance:
+ตัวอย่างเช่น เราหา `<div>` ทุกตัวในเอกสารได้แบบนี้
 ```js
-// get all divs in the document
+// หา div ทุกตัวในเอกสาร
 let divs = document.getElementsByTagName('div');
 ```
 
-Let's find all `input` tags inside the table:
+ทีนี้ลองหา `input` ทุกตัวในตาราง แล้วดูค่าและสถานะการเลือกของแต่ละตัว
 
 ```html run height=50
 <table id="table">
@@ -218,31 +218,31 @@ Let's find all `input` tags inside the table:
 </script>
 ```
 
-```warn header="Don't forget the `\"s\"` letter!"
-Novice developers sometimes forget the letter `"s"`. That is, they try to call `getElementByTagName` instead of <code>getElement<b>s</b>ByTagName</code>.
+```warn header="อย่าลืมตัว s ในชื่อเมธอด"
+ตอนเริ่มใช้เมธอดกลุ่มนี้ หลายคนมักลืมตัว `s` โดยเขียนว่า `getElementByTagName` ที่ถูกต้องคือ <code>getElement<b>s</b>ByTagName</code>
 
-The `"s"` letter is absent in `getElementById`, because it returns a single element. But `getElementsByTagName` returns a collection of elements, so there's `"s"` inside.
+ชื่อ `getElementById` ไม่มี `s` เพราะเมธอดนี้หาองค์ประกอบตัวเดียว ส่วน `getElementsByTagName` คืนคอลเลกชันขององค์ประกอบ จึงมี `s` หลังคำว่า `Element`
 ```
 
-````warn header="It returns a collection, not an element!"
-Another widespread novice mistake is to write:
+````warn header="ผลที่ได้เป็นคอลเลกชัน"
+อีกจุดที่พลาดกันบ่อยคือการเขียนแบบนี้
 
 ```js
-// doesn't work
+// เขียนแบบนี้แล้วค่าในช่องกรอกข้อมูลจะไม่เปลี่ยน
 document.getElementsByTagName('input').value = 5;
 ```
 
-That won't work, because it takes a *collection* of inputs and assigns the value to it rather than to elements inside it.
+ค่านี้ถูกกำหนดให้พร็อพเพอร์ตี้ `value` ของ *คอลเลกชัน* ที่รวม `input` ทั้งหมดไว้ จึงไม่มี `input` ตัวไหนได้รับค่า `5`
 
-We should either iterate over the collection or get an element by its index, and then assign, like this:
+ให้เราวนดูสมาชิกในคอลเลกชัน หรือใช้ดัชนี (index) เลือกองค์ประกอบที่ต้องการก่อน แล้วค่อยกำหนดค่าให้ตัวนั้น
 
 ```js
-// should work (if there's an input)
+// ใช้ได้ถ้ามี input อย่างน้อยหนึ่งตัว
 document.getElementsByTagName('input')[0].value = 5;
 ```
 ````
 
-Looking for `.article` elements:
+ลองค้นหาองค์ประกอบที่ตรงกับ `.article` ภายในฟอร์ม (form)
 
 ```html run height=50
 <form name="my-form">
@@ -251,23 +251,23 @@ Looking for `.article` elements:
 </form>
 
 <script>
-  // find by name attribute
+  // หาฟอร์มจากแอตทริบิวต์ name
   let form = document.getElementsByName('my-form')[0];
 
-  // find by class inside the form
+  // หาตามชื่อคลาสภายในฟอร์ม
   let articles = form.getElementsByClassName('article');
-  alert(articles.length); // 2, found two elements with class "article"
+  alert(articles.length); // 2 เพราะพบสององค์ประกอบที่มีคลาส "article"
 </script>
 ```
 
-## Live collections
+## คอลเลกชันที่เปลี่ยนตามเอกสาร (live collection)
 
-All methods `"getElementsBy*"` return a *live* collection. Such collections always reflect the current state of the document and "auto-update" when it changes.
+เมธอดในกลุ่ม `getElementsBy*` ทุกตัวที่กล่าวมาคืนคอลเลกชันแบบ *live* เมื่อเอกสารเปลี่ยนไป สมาชิกในคอลเลกชันก็จะเปลี่ยนตามโดยอัตโนมัติ
 
-In the example below, there are two scripts.
+ในตัวอย่างนี้มีสคริปต์สองชุด
 
-1. The first one creates a reference to the collection of `<div>`. As of now, its length is `1`.
-2. The second scripts runs after the browser meets one more `<div>`, so its length is `2`.
+1. สคริปต์แรกเก็บการอ้างอิง (reference) ถึงคอลเลกชันของ `<div>` ไว้ใน `divs` ขณะนั้นมี `<div>` เพียงตัวเดียว `divs.length` จึงเป็น `1`
+2. เมื่อเบราว์เซอร์อ่านเจอ `<div>` เพิ่มอีกตัวแล้ว สคริปต์ที่สองจึงทำงาน คราวนี้ `divs.length` เป็น `2` ทั้งที่เราไม่ได้เรียกเมธอดค้นหาอีกเลย
 
 ```html run
 <div>First div</div>
@@ -286,9 +286,9 @@ In the example below, there are two scripts.
 </script>
 ```
 
-In contrast, `querySelectorAll` returns a *static* collection. It's like a fixed array of elements.
+ส่วน `querySelectorAll` คืนคอลเลกชันแบบ *คงที่ (static)* รายชื่อองค์ประกอบจะเป็นชุดเดิมตามที่พบตอนค้นหา คล้ายกับที่เราเก็บองค์ประกอบเหล่านั้นไว้ในอาร์เรย์
 
-If we use it instead, then both scripts output `1`:
+ถ้าเปลี่ยนมาใช้ `querySelectorAll` สคริปต์ทั้งสองชุดจะแสดง `1`
 
 
 ```html run
@@ -308,31 +308,31 @@ If we use it instead, then both scripts output `1`:
 </script>
 ```
 
-Now we can easily see the difference. The static collection did not increase after the appearance of a new `div` in the document.
+เราจึงเห็นความต่างได้ชัดเจน แม้จะมี `<div>` เพิ่มเข้ามาในเอกสาร จำนวนสมาชิกในคอลเลกชันแบบคงที่ก็ยังเท่าเดิม
 
-## Summary
+## สรุปวิธีค้นหาใน DOM
 
-There are 6 main methods to search for nodes in DOM:
+เรามีเมธอดหลักสำหรับค้นหาโหนดใน DOM หกเมธอด
 
 <table>
 <thead>
 <tr>
-<td>Method</td>
-<td>Searches by...</td>
-<td>Can call on an element?</td>
-<td>Live?</td>
+<td>เมธอด</td>
+<td>ค้นหาจาก</td>
+<td>เรียกบนองค์ประกอบได้ไหม</td>
+<td>ผลอัปเดตตาม DOM ไหม</td>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>querySelector</code></td>
-<td>CSS-selector</td>
+<td>ตัวเลือก CSS</td>
 <td>✔</td>
 <td>-</td>
 </tr>
 <tr>
 <td><code>querySelectorAll</code></td>
-<td>CSS-selector</td>
+<td>ตัวเลือก CSS</td>
 <td>✔</td>
 <td>-</td>
 </tr>
@@ -350,25 +350,25 @@ There are 6 main methods to search for nodes in DOM:
 </tr>
 <tr>
 <td><code>getElementsByTagName</code></td>
-<td>tag or <code>'*'</code></td>
+<td>ชื่อแท็กหรือ <code>'*'</code></td>
 <td>✔</td>
 <td>✔</td>
 </tr>
 <tr>
 <td><code>getElementsByClassName</code></td>
-<td>class</td>
+<td>ชื่อคลาส</td>
 <td>✔</td>
 <td>✔</td>
 </tr>
 </tbody>
 </table>
 
-By far the most used are `querySelector` and `querySelectorAll`, but `getElement(s)By*` can be sporadically helpful or found in the old scripts.
+เมธอดที่เราใช้บ่อยที่สุดคือ `querySelector` กับ `querySelectorAll` ส่วน `getElement(s)By*` ก็มีประโยชน์ในบางกรณี และยังพบได้ในสคริปต์เก่า ๆ
 
-Besides that:
+นอกจากนี้ยังมีอีกสองเมธอดที่ช่วยตรวจองค์ประกอบตามตัวเลือก CSS
 
-- There is `elem.matches(css)` to check if `elem` matches the given CSS selector.
-- There is `elem.closest(css)` to look for the nearest ancestor that matches the given CSS-selector. The `elem` itself is also checked.
+- `elem.matches(css)` ตรวจว่า `elem` ตรงกับตัวเลือก CSS ที่ให้มาหรือไม่
+- `elem.closest(css)` ค้นหาองค์ประกอบที่ใกล้ที่สุดซึ่งตรงกับตัวเลือก CSS โดยเริ่มตรวจที่ `elem` เอง แล้วไล่ขึ้นไปทางโหนดแม่
 
-And let's mention one more method here to check for the child-parent relationship, as it's sometimes useful:
--  `elemA.contains(elemB)` returns true if `elemB` is inside `elemA` (a descendant of `elemA`) or when `elemA==elemB`.
+ถ้าอยากตรวจว่าโหนดหนึ่งอยู่ภายในอีกโหนดหนึ่งหรือไม่ ยังมีเมธอดที่มีประโยชน์อีกตัว
+- `elemA.contains(elemB)` คืนค่า `true` ถ้า `elemB` เป็นโหนดลูกหลาน (descendant) ของ `elemA` หรือถ้าทั้งคู่เป็นโหนดเดียวกัน (`elemA==elemB`)

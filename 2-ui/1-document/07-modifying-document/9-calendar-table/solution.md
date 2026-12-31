@@ -1,9 +1,9 @@
-We'll create the table as a string: `"<table>...</table>"`, and then assign it to  `innerHTML`.
+เราจะสร้างตารางเป็นสตริง (string) `"<table>...</table>"` แล้วนำสตริงนั้นไปกำหนดให้ `innerHTML`
 
-The algorithm:
+ขั้นตอนมีดังนี้
 
-1. Create the table header with `<th>` and weekday names.
-2. Create the date object `d = new Date(year, month-1)`. That's the first day of `month` (taking into account that months in JavaScript start from `0`, not `1`).
-3. First few cells till the first day of the month `d.getDay()` may be empty. Let's fill them in with `<td></td>`.
-4. Increase the day in `d`: `d.setDate(d.getDate()+1)`. If `d.getMonth()` is not yet the next month, then add the new cell `<td>` to the calendar. If that's a Sunday, then add a newline <code>"&lt;/tr&gt;&lt;tr&gt;"</code>.
-5. If the month has finished, but the table row is not yet full, add empty `<td>` into it, to make it square.
+1. สร้างแถวหัวตารางโดยใช้ `<th>` ใส่ชื่อวันในสัปดาห์
+2. สร้างออบเจ็กต์ (object) วันที่ด้วย `d = new Date(year, month-1)` เราจะได้วันที่ 1 ของเดือนที่ต้องการ ที่ต้องลบ `1` ก็เพราะ JavaScript นับเดือนเริ่มจาก `0`
+3. เติมช่อง (cell) ว่าง `<td></td>` ในสัปดาห์แรกเฉพาะวันก่อนวันที่ 1 ของเดือน เมธอด (method) `d.getDay()` ให้เลข `0` เมื่อเป็นวันอาทิตย์ ในเฉลยจึงมีฟังก์ชัน (function) `getDay(d)` แปลงเลขวันให้เริ่มจากวันจันทร์เป็น `0` ไปจนถึงวันอาทิตย์เป็น `6` เลขที่ได้นี้คือจำนวนช่องว่างก่อนวันที่ 1
+4. ตราบใดที่ `d.getMonth()` ยังเป็นเดือนที่ต้องการ ให้ใส่วันที่ปัจจุบันของ `d` ลงใน `<td>` ถ้าเป็นวันอาทิตย์ ให้ขึ้นแถวใหม่ด้วย <code>"&lt;/tr&gt;&lt;tr&gt;"</code> จากนั้นเลื่อน `d` ไปวันถัดไปด้วย `d.setDate(d.getDate()+1)`
+5. เมื่อครบทุกวันของเดือนแล้ว ถ้าแถวสุดท้ายยังมีวันที่ไม่ครบสัปดาห์ ให้เติม `<td>` ว่างจนครบเจ็ดช่อง

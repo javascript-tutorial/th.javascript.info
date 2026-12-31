@@ -1,35 +1,35 @@
-There are many ways to do it.
+เราค้นหาองค์ประกอบ (element) ที่โจทย์ถามได้หลายวิธี
 
-Here are some of them:
+ลองดูตัวอย่างต่อไปนี้
 
 ```js
-// 1. The table with `id="age-table"`.
+// 1. ตารางที่มี `id="age-table"`
 let table = document.getElementById('age-table')
 
-// 2. All label elements inside that table
+// 2. label ทุกตัวในตารางนั้น
 table.getElementsByTagName('label')
-// or
+// หรือ
 document.querySelectorAll('#age-table label')
 
-// 3. The first td in that table (with the word "Age")
+// 3. td ตัวแรกในตารางนั้น (มีคำว่า "Age")
 table.rows[0].cells[0]
-// or
+// หรือ
 table.getElementsByTagName('td')[0]
-// or
+// หรือ
 table.querySelector('td')
 
-// 4. The form with the name "search"
-// assuming there's only one element with name="search" in the document
+// 4. ฟอร์ม (form) ที่มีชื่อว่า "search"
+// ในหน้านี้ทั้ง form และ input มี name="search" แต่ form อยู่ก่อน จึงเลือกตัวแรกได้
 let form = document.getElementsByName('search')[0]
-// or, form specifically
+// หรือระบุให้หาจาก form โดยเฉพาะ
 document.querySelector('form[name="search"]')
 
-// 5. The first input in that form.
+// 5. input ตัวแรกในฟอร์มนั้น
 form.getElementsByTagName('input')[0]
-// or
+// หรือ
 form.querySelector('input')
 
-// 6. The last input in that form
-let inputs = form.querySelectorAll('input') // find all inputs
-inputs[inputs.length-1] // take the last one
+// 6. input ตัวสุดท้ายในฟอร์มนั้น
+let inputs = form.querySelectorAll('input') // หา input ทั้งหมดในฟอร์ม
+inputs[inputs.length-1] // เลือกตัวสุดท้าย
 ```

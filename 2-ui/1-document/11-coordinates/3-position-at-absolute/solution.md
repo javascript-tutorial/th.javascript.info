@@ -1,4 +1,4 @@
-The solution is actually pretty simple:
+ปรับจากเฉลยข้อก่อนหน้าสองจุด
 
-- Use `position:absolute` in CSS instead of `position:fixed` for `.note`.
-- Use the function [getCoords()](info:coordinates#getCoords) from the chapter <info:coordinates> to get document-relative coordinates.
+- เปลี่ยน CSS ของ `.note` จาก `position:fixed` เป็น `position:absolute`
+- ใช้ฟังก์ชัน (function) [getCoords()](info:coordinates#getCoords) จากบท <info:coordinates> เพื่อหาพิกัด (coordinates) เทียบกับเอกสาร (document)

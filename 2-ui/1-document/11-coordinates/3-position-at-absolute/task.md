@@ -2,10 +2,10 @@ importance: 5
 
 ---
 
-# Show a note near the element (absolute)
+# แสดงกล่องข้อความกำกับ (note) ข้างองค์ประกอบ (element) ด้วย position:absolute
 
-Modify the solution of the [previous task](info:task/position-at) so that the note uses `position:absolute` instead of `position:fixed`.
+แก้ไขเฉลยของ [โจทย์วางกล่องข้อความกำกับข้างองค์ประกอบ](info:task/position-at) โดยเปลี่ยนจาก `position:fixed` เป็น `position:absolute`
 
-That will prevent its "runaway" from the element when the page scrolls.
+เมื่อเลื่อนหน้าเว็บ กล่องข้อความกำกับจะได้เลื่อนไปพร้อมกับองค์ประกอบที่วางไว้ข้างกัน
 
-Take the solution of that task as a starting point. To test the scroll, add the style `<body style="height: 2000px">`.
+ใช้เฉลยของโจทย์ข้อก่อนหน้าเป็นจุดเริ่มต้น แล้วเพิ่มสไตล์ (style) `<body style="height: 2000px">` เพื่อให้หน้าเว็บยาวพอที่จะลองเลื่อนดูได้

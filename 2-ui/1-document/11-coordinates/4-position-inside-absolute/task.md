@@ -2,27 +2,27 @@ importance: 5
 
 ---
 
-# Position the note inside (absolute)
+# วางกล่องข้อความกำกับ (note) ด้านในด้วย position:absolute
 
-Extend the previous task <info:task/position-at-absolute>: teach the function  `positionAt(anchor, position, elem)` to insert `elem` inside the `anchor`.
+ต่อยอดจากโจทย์ <info:task/position-at-absolute> โดยปรับฟังก์ชัน (function) `positionAt(anchor, position, elem)` ให้วาง `elem` ในพื้นที่ด้านในขององค์ประกอบ (element) `anchor` ได้ด้วย
 
-New values for `position`:
+ให้ `position` รับค่าใหม่ดังนี้
 
-- `top-out`, `right-out`, `bottom-out` -- work the same as before, they insert the `elem` over/right/under `anchor`.
-- `top-in`, `right-in`, `bottom-in` -- insert `elem` inside the `anchor`: stick it to the upper/right/bottom edge.
+- `top-out`, `right-out` และ `bottom-out` ทำงานเหมือนข้อที่แล้ว โดยวาง `elem` ด้านนอกของ `anchor` ชิดขอบบน ขอบขวา หรือขอบล่างตามลำดับ
+- `top-in`, `right-in` และ `bottom-in` วาง `elem` ด้านในของ `anchor` ชิดขอบบน ขอบขวา หรือขอบล่างตามลำดับ
 
-For instance:
+ตัวอย่างการเรียกใช้
 
 ```js
-// shows the note above blockquote
+// แสดงกล่องข้อความกำกับเหนือ blockquote
 positionAt(blockquote, "top-out", note);
 
-// shows the note inside blockquote, at the top
+// แสดงกล่องข้อความกำกับด้านใน blockquote ชิดขอบบน
 positionAt(blockquote, "top-in", note);
 ```
 
-The result:
+ตัวอย่างผลลัพธ์
 
 [iframe src="solution" height="310" border="1" link]
 
-As the source code, take the solution of the task <info:task/position-at-absolute>.
+ให้เริ่มเขียนโค้ด (code) จากเฉลยของโจทย์ <info:task/position-at-absolute>

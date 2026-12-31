@@ -1,6 +1,6 @@
-Differences:
+ความแตกต่างที่สังเกตได้มีดังนี้
 
-1. `clientWidth` is numeric, while `getComputedStyle(elem).width` returns a string with `px` at the end.
-2. `getComputedStyle` may return non-numeric width like `"auto"` for an inline element.
-3. `clientWidth` is the inner content area of the element plus paddings, while CSS width (with standard `box-sizing`) is the inner content area *without paddings*.
-4. If there's a scrollbar and the browser reserves the space for it, some browser substract that space from CSS width (cause it's not available for content any more), and some do not. The `clientWidth` property is always the same: scrollbar size is substracted if reserved.
+1. `clientWidth` เป็นตัวเลข (number) ส่วน `getComputedStyle(elem).width` คืนค่า (return) เป็นสตริง (string) ถ้าเป็นค่าในหน่วยพิกเซล (pixel) ก็จะมี `px` ต่อท้าย
+2. `getComputedStyle` อาจให้ความกว้างที่ไม่ได้ระบุเป็นตัวเลข เช่น `"auto"` สำหรับองค์ประกอบแบบอินไลน์ (inline element)
+3. สำหรับกล่องทั่วไป `clientWidth` วัดความกว้างของพื้นที่เนื้อหารวมระยะขอบด้านใน (padding) ส่วนความกว้างใน CSS เมื่อใช้ `box-sizing: content-box` ตามค่าเริ่มต้น จะวัดเฉพาะพื้นที่เนื้อหา *ไม่รวมระยะขอบด้านใน*
+4. เมื่อเบราว์เซอร์ (browser) กันพื้นที่ไว้ให้แถบเลื่อน (scrollbar) บางเบราว์เซอร์จะหักพื้นที่นั้นออกจากความกว้างที่เราอ่านผ่าน `getComputedStyle` เพราะใช้แสดงเนื้อหาไม่ได้แล้ว บางเบราว์เซอร์ก็ไม่หัก ส่วน `clientWidth` จะหักพื้นที่ที่กันไว้ให้แถบเลื่อนออกเสมอ

@@ -2,23 +2,23 @@ importance: 5
 
 ---
 
-# Create a notification
+# สร้างกล่องแจ้งเตือน (notification)
 
-Write a function `showNotification(options)` that creates a notification: `<div class="notification">` with the given content. The notification should automatically disappear after 1.5 seconds.
+เขียนฟังก์ชัน (function) `showNotification(options)` เพื่อสร้างกล่องแจ้งเตือน `<div class="notification">` ที่มีเนื้อหาตามที่กำหนด ให้กล่องนี้หายไปเองหลังจากแสดงครบ 1.5 วินาที
 
-The options are:
+กำหนดตัวเลือก (option) ได้ดังตัวอย่าง
 
 ```js
-// shows an element with the text "Hello" near the right-top of the window
+// แสดงองค์ประกอบ (element) ที่มีข้อความ "Hello!" ใกล้มุมขวาบนของหน้าต่าง (window)
 showNotification({
-  top: 10, // 10px from the top of the window (by default 0px)
-  right: 10, // 10px from the right edge of the window (by default 0px)
-  html: "Hello!", // the HTML of notification
-  className: "welcome" // an additional class for the div (optional)
+  top: 10, // ห่างจากขอบบนของหน้าต่าง 10px ถ้าไม่ระบุจะใช้ 0px
+  right: 10, // ห่างจากขอบขวาของหน้าต่าง 10px ถ้าไม่ระบุจะใช้ 0px
+  html: "Hello!", // เนื้อหา HTML ของกล่องแจ้งเตือน
+  className: "welcome" // คลาส (class) ที่เพิ่มให้ div จะระบุหรือไม่ก็ได้
 });
 ```
 
 [demo src="solution"]
 
 
-Use CSS positioning to show the element at given top/right coordinates. The source document has the necessary styles.
+ใช้ CSS จัดตำแหน่งกล่องตามระยะ `top` และ `right` ที่กำหนด ในไฟล์ (file) เริ่มต้นของโจทย์มีสไตล์ (style) ที่จำเป็นเตรียมไว้ให้แล้ว

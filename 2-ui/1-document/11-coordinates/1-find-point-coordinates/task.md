@@ -2,23 +2,23 @@ importance: 5
 
 ---
 
-# Find window coordinates of the field
+# หาพิกัด (coordinates) ของสนามเทียบกับหน้าต่าง (window)
 
-In the iframe below you can see a document with the green "field".
+ในกรอบ (iframe) ข้างล่างนี้มีเอกสาร (document) ที่แสดงสนามสีเขียว
 
-Use JavaScript to find window coordinates of corners pointed by with arrows.
+ใช้ JavaScript หาพิกัดของมุมสนามที่ลูกศรชี้ โดยวัดเทียบกับหน้าต่างของเอกสารในกรอบ
 
-There's a small feature implemented in the document for convenience. A click at any place shows coordinates there.
+เพื่อให้ตรวจคำตอบได้สะดวก ลองคลิกตรงไหนก็ได้ในเอกสารตัวอย่าง แล้วจะเห็นพิกัดของจุดที่คลิก
 
 [iframe border=1 height=360 src="source" link edit]
 
-Your code should use DOM to get window coordinates of:
+เขียนโค้ด (code) ใช้ DOM หาพิกัดเทียบกับหน้าต่างของมุมทั้งสี่ต่อไปนี้
 
-1. Upper-left, outer corner (that's simple).
-2. Bottom-right, outer corner (simple too).
-3. Upper-left, inner corner (a bit harder).
-4. Bottom-right, inner corner (there are several ways, choose one).
+1. มุมซ้ายบนด้านนอก
+2. มุมขวาล่างด้านนอก
+3. มุมซ้ายบนด้านใน ข้อนี้ต้องคิดเพิ่มอีกนิด
+4. มุมขวาล่างด้านใน ข้อนี้ทำได้หลายวิธี เลือกมาหนึ่งวิธี
 
-The coordinates that you calculate should be the same as those returned by the mouse click.
+พิกัดที่เราคำนวณได้ควรตรงกับพิกัดที่แสดงเมื่อคลิกตรงมุมนั้น
 
-P.S. The code should also work if the element has another size or border, not bound to any fixed values.
+โค้ดควรใช้ได้แม้ขนาดขององค์ประกอบ (element) หรือความหนาของเส้นขอบ (border) จะเปลี่ยนไป จึงไม่ควรกำหนดค่าตายตัวตามตัวอย่าง

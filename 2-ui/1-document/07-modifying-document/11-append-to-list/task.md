@@ -2,9 +2,9 @@ importance: 5
 
 ---
 
-# Insert the HTML in the list
+# แทรก HTML ลงในรายการ
 
-Write the code to insert `<li>2</li><li>3</li>` between two `<li>` here:
+เขียนโค้ด (code) แทรก `<li>2</li><li>3</li>` ระหว่าง `<li>` สองตัวในรายการนี้
 
 ```html
 <ul id="ul">

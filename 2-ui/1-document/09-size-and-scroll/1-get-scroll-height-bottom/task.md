@@ -2,10 +2,10 @@ importance: 5
 
 ---
 
-# What's the scroll from the bottom?
+# ยังเลื่อนลงไปได้อีกเท่าไร?
 
-The `elem.scrollTop` property is the size of the scrolled out part from the top. How to get the size of the bottom scroll (let's call it `scrollBottom`)?
+พร็อพเพอร์ตี้ (property) `elem.scrollTop` บอกความสูงของส่วนที่เลื่อนพ้นขอบบนไปแล้ว เราจะหาความสูงของส่วนที่ยังซ่อนอยู่ด้านล่างได้อย่างไร? ลองเรียกค่านี้ว่า `scrollBottom`
 
-Write the code that works for an arbitrary `elem`.
+เขียนโค้ด (code) ที่ใช้ได้กับองค์ประกอบ (element) `elem` ใด ๆ
 
-P.S. Please check your code: if there's no scroll or the element is fully scrolled down, then it should return `0`.
+ลองตรวจคำตอบดูด้วย ถ้าไม่มีเนื้อหาให้เลื่อน หรือเราเลื่อนลงไปจนสุดแล้ว ค่าที่ได้ควรเป็น `0`

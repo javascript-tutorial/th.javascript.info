@@ -1,9 +1,9 @@
-The HTML in the task is incorrect. That's the reason of the odd thing.
+ที่เราเห็นผลแบบนี้เพราะ HTML ในโจทย์มีโครงสร้างที่ผิด
 
-The browser has to fix it automatically. But there may be no text inside the `<table>`: according to the spec only table-specific tags are allowed. So the browser shows `"aaa"` *before* the `<table>`.
+เบราว์เซอร์ (browser) จึงต้องแก้โครงสร้างให้เอง ตามข้อกำหนด (specification) ของ HTML เราวางข้อความอย่าง `"aaa"` ไว้ตรงใต้ `<table>` แบบในโจทย์ไม่ได้ ตรงนั้นต้องเป็นส่วนประกอบของตาราง เช่น แถวหรือกลุ่มแถว เมื่อเบราว์เซอร์สร้าง DOM จึงวาง `"aaa"` ไว้*ก่อน* `<table>`
 
-Now it's obvious that when we remove the table, it remains.
+เมื่อเราลบตาราง ข้อความ `"aaa"` จึงยังอยู่ เพราะอยู่นอกตารางตั้งแต่แรก
 
-The question can be easily answered by exploring the DOM using the browser tools. You'll see `"aaa"` before the `<table>`.
+ลองเปิดเครื่องมือสำหรับนักพัฒนา (developer tools) ของเบราว์เซอร์แล้วหยุดการทำงานไว้ที่บรรทัด `table.remove()` ก่อนที่คำสั่ง (statement) นี้จะทำงาน เมื่อตรวจดู DOM จะเห็น `"aaa"` อยู่ก่อน `<table>`
 
-The HTML standard specifies in detail how to process bad HTML, and such behavior of the browser is correct.
+มาตรฐาน HTML ระบุวิธีจัดการ HTML ที่เขียนผิดไว้อย่างละเอียด พฤติกรรมที่เห็นนี้จึงตรงตามมาตรฐาน

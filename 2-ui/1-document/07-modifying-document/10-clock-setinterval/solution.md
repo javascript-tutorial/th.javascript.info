@@ -1,6 +1,6 @@
-First, let's make HTML/CSS.
+เรามาเตรียม HTML และ CSS กันก่อน
 
-Each component of the time would look great in its own `<span>`:
+แยกชั่วโมง นาที และวินาทีไว้ใน `<span>` คนละตัว เพื่อให้เรากำหนดสีแต่ละส่วนได้
 
 ```html
 <div id="clock">
@@ -8,9 +8,9 @@ Each component of the time would look great in its own `<span>`:
 </div>
 ```
 
-Also we'll need CSS to color them.
+จากนั้นใช้ CSS กำหนดสีให้แต่ละส่วน
 
-The `update` function will refresh the clock, to be called by `setInterval` every second:
+เราจะเขียนฟังก์ชัน (function) `update` ให้แสดงเวลาปัจจุบันบนนาฬิกา แล้วใช้ `setInterval` เรียกฟังก์ชันนี้ทุกวินาที
 
 ```js
 function update() {
@@ -32,15 +32,15 @@ function update() {
 }
 ```
 
-In the line `(*)` we every time check the current date. The calls to `setInterval` are not reliable: they may happen with delays.
+สังเกตบรรทัด `(*)` เราอ่านวันและเวลาปัจจุบันใหม่ทุกครั้งที่เรียก `update` เพราะ `setInterval` อาจเรียกฟังก์ชันช้ากว่าเวลาที่กำหนด
 
-The clock-managing functions:
+ต่อไปเป็นฟังก์ชันที่ใช้เดินและหยุดนาฬิกา
 
 ```js
 let timerId;
 
-function clockStart() { // run the clock  
-  if (!timerId) { // only set a new interval if the clock is not running
+function clockStart() { // เริ่มเดินนาฬิกา
+  if (!timerId) { // ตั้งเวลาใหม่เฉพาะเมื่อนาฬิกายังไม่เดิน
     timerId = setInterval(update, 1000);
   }
   update(); // (*)
@@ -52,6 +52,8 @@ function clockStop() {
 }
 ```
 
-Please note that the call to `update()` is not only scheduled in `clockStart()`, but immediately run in the line `(*)`. Otherwise the visitor would have to wait till the first execution of `setInterval`. And the clock would be empty till then.
+นอกจากจะตั้งเวลาให้เรียก `update` ทุกวินาทีแล้ว `clockStart()` ยังเรียก `update()` ทันทีที่บรรทัด `(*)` ด้วย ถ้าขาดบรรทัดนี้ นาฬิกาจะยังไม่แสดงเวลาจริงจนกว่า `setInterval` จะเรียก `update` ครั้งแรก
 
-Also it is important to set a new interval in `clockStart()` only when the clock is not running. Otherways clicking the start button several times would set multiple concurrent intervals. Even worse - we would only keep the `timerID` of the last interval, losing references to all others. Then we wouldn't be able to stop the clock ever again! Note that we need to clear the `timerID` when the clock is stopped in the line `(**)`, so that it can be started again by running `clockStart()`.
+ที่สำคัญ `clockStart()` ต้องตั้งตัวจับเวลา (timer) ใหม่เฉพาะตอนที่นาฬิกาหยุดอยู่ ถ้าเรากด Start หลายครั้งแล้วสร้างตัวจับเวลาใหม่ทุกครั้ง ก็จะมีหลายตัวทำงานพร้อมกัน แต่ `timerId` เก็บรหัสของตัวล่าสุดไว้ตัวเดียว เราจึงสั่งหยุดตัวก่อนหน้าไม่ได้ นาฬิกาก็จะเดินต่อแม้กด Stop แล้ว
+
+เมื่อหยุดนาฬิกาด้วย `clearInterval(timerId)` อย่าลืมกำหนด `timerId` ให้เป็น `null` ที่บรรทัด `(**)` ครั้งต่อไปที่เรียก `clockStart()` เงื่อนไข `!timerId` จะเป็นจริง เราจึงเริ่มเดินนาฬิกาใหม่ได้

@@ -1,4 +1,4 @@
-Let's make a loop over `<li>`:
+เริ่มจากเขียนลูป (loop) เพื่อไล่ดู `<li>` ทีละตัว
 
 ```js
 for (let li of document.querySelectorAll('li')) {
@@ -6,16 +6,16 @@ for (let li of document.querySelectorAll('li')) {
 }
 ```
 
-In the loop we need to get the text inside every `li`.
+ในแต่ละรอบ เราต้องอ่านข้อความของ `li` ตัวที่กำลังพิจารณา
 
-We can read the text from the first child node of `li`, that is the text node:
+ในเอกสาร (document) นี้ โหนดลูก (child node) ตัวแรกของ `li` เป็นโหนดข้อความ (text node) เราจึงอ่านชื่อรายการได้จาก `li.firstChild.data` โดยไม่ติดข้อความจากรายการย่อย
 
 ```js
 for (let li of document.querySelectorAll('li')) {
   let title = li.firstChild.data;
 
-  // title is the text in <li> before any other nodes
+  // title คือข้อความใน <li> ที่อยู่ก่อนโหนดอื่น ๆ
 }
 ```
 
-Then we can get the number of descendants as `li.getElementsByTagName('li').length`.
+จากนั้นใช้ `li.getElementsByTagName('li').length` นับจำนวน `li` ที่อยู่ข้างใน วิธีนี้นับลูกหลาน (descendant) ที่เป็น `li` ครบทุกระดับ

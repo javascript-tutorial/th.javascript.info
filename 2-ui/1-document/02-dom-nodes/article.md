@@ -4,35 +4,35 @@ libs:
 
 ---
 
-# DOM tree
+# โครงสร้างต้นไม้ของ DOM (DOM tree)
 
-The backbone of an HTML document is tags.
+แท็ก (tag) เป็นตัวกำหนดโครงสร้างหลักของเอกสาร (document) HTML
 
-According to the Document Object Model (DOM), every HTML tag is an object. Nested tags are  "children" of the enclosing one. The text inside a tag is an object as well.
+ใน Document Object Model หรือ DOM เบราว์เซอร์ (browser) ใช้ออบเจ็กต์ (object) แทนองค์ประกอบ (element) ที่สร้างจากแท็ก HTML เมื่อเขียนแท็กซ้อนกัน องค์ประกอบด้านในก็เป็น “ลูก” ขององค์ประกอบที่ครอบอยู่ แม้แต่ข้อความในแท็กก็มีออบเจ็กต์ของตัวเอง
 
-All these objects are accessible using JavaScript, and we can use them to modify the page.
+เราใช้ JavaScript เข้าถึงออบเจ็กต์เหล่านี้ได้ทั้งหมด และใช้แก้ไขหน้าเว็บได้ด้วย
 
-For example, `document.body` is the object representing the `<body>` tag.
+ตัวอย่างเช่น `document.body` คือออบเจ็กต์ที่แทนองค์ประกอบ `<body>`
 
-Running this code will make the `<body>` red for 3 seconds:
+ลองรันโค้ด (code) นี้ดู พื้นหลังของ `<body>` จะเปลี่ยนเป็นสีแดงนาน 3 วินาที
 
 ```js run
-document.body.style.background = 'red'; // make the background red
+document.body.style.background = 'red'; // เปลี่ยนพื้นหลังเป็นสีแดง
 
-setTimeout(() => document.body.style.background = '', 3000); // return back
+setTimeout(() => document.body.style.background = '', 3000); // เปลี่ยนกลับ
 ```
 
-Here we used `style.background` to change the background color of `document.body`, but there are many other properties, such as:
+ในตัวอย่างนี้เราใช้ `style.background` เปลี่ยนสีพื้นหลังของ `document.body` ออบเจ็กต์นี้ยังมีพร็อพเพอร์ตี้ (property) อีกมาก เช่น
 
-- `innerHTML` -- HTML contents of the node.
-- `offsetWidth` -- the node width (in pixels)
-- ...and so on.
+- `innerHTML` บอกว่าภายในองค์ประกอบมี HTML อะไรอยู่บ้าง
+- `offsetWidth` บอกความกว้างขององค์ประกอบเป็นพิกเซล (pixel)
+- และอื่น ๆ อีกมาก
 
-Soon we'll learn more ways to manipulate the DOM, but first we need to know about its structure.
+ก่อนจะไปดูวิธีอื่น ๆ ในการจัดการ DOM เรามาทำความเข้าใจโครงสร้างของ DOM กันก่อน
 
-## An example of the DOM
+## ตัวอย่างโครงสร้าง DOM
 
-Let's start with the following simple document:
+เริ่มจากเอกสารสั้น ๆ นี้
 
 ```html run no-beautify
 <!DOCTYPE HTML>
@@ -46,7 +46,7 @@ Let's start with the following simple document:
 </html>
 ```
 
-The DOM represents HTML as a tree structure of tags. Here's how it looks:
+DOM แสดงโครงสร้างของ HTML เป็นต้นไม้ ลองดูว่าแต่ละแท็กในตัวอย่างอยู่ตรงไหนของต้นไม้บ้าง
 
 <div class="domtree"></div>
 
@@ -57,31 +57,31 @@ drawHtmlTree(node1, 'div.domtree', 690, 320);
 </script>
 
 ```online
-On the picture above, you can click on element nodes and their children will open/collapse.
+ในภาพด้านบน ลองคลิกที่ชื่อองค์ประกอบเพื่อกางดูหรือซ่อนลูกขององค์ประกอบนั้นได้
 ```
 
-Every tree node is an object.
+แต่ละจุดบนต้นไม้เรียกว่า *โหนด (node)* ทุกโหนดเป็นออบเจ็กต์
 
-Tags are *element nodes* (or just elements) and form the tree structure: `<html>` is at the root, then `<head>` and `<body>` are its children, etc.
+แท็กต่าง ๆ กลายเป็น *โหนดองค์ประกอบ (element node)* หรือเรียกสั้น ๆ ว่าองค์ประกอบ โหนดเหล่านี้กำหนดโครงสร้างของต้นไม้ ในภาพ `<html>` อยู่ที่ราก (root) มี `<head>` และ `<body>` เป็นโหนดลูก (child node) ถัดลงมา
 
-The text inside elements forms *text nodes*, labelled as `#text`. A text node contains only a string. It may not have children and is always a leaf of the tree.
+ข้อความภายในองค์ประกอบจะกลายเป็น *โหนดข้อความ (text node)* ซึ่งในภาพเขียนว่า `#text` โหนดข้อความเก็บแค่สตริง (string) และมีโหนดลูกไม่ได้ จึงเป็นใบ (leaf) ของต้นไม้เสมอ
 
-For instance, the `<title>` tag has the text `"About elk"`.
+อย่างในตัวอย่าง `<title>` มีโหนดลูกเป็นข้อความ `"About elk"`
 
-Please note the special characters in text nodes:
+ในโหนดข้อความจะเห็นสัญลักษณ์พิเศษสองตัว
 
-- a newline: `↵` (in JavaScript known as `\n`)
-- a space: `␣`
+- `↵` แทนการขึ้นบรรทัดใหม่ (newline) ซึ่งใน JavaScript เขียนเป็น `\n`
+- `␣` แทนช่องว่าง (space)
 
-Spaces and newlines are totally valid characters, like letters and digits. They form text nodes and become a part of the DOM. So, for instance, in the example above the `<head>` tag contains some spaces before `<title>`, and that text becomes a `#text` node (it contains a newline and some spaces only).
+ช่องว่างและการขึ้นบรรทัดใหม่เป็นอักขระ (character) เช่นเดียวกับตัวอักษรและตัวเลข จึงอยู่ในโหนดข้อความและเป็นส่วนหนึ่งของ DOM ด้วย ลองดูใน `<head>` ตรงก่อนถึง `<title>` จะมีโหนด `#text` ที่มีเพียงการขึ้นบรรทัดใหม่และช่องว่างสองช่องที่ใช้เยื้องบรรทัด
 
-There are only two top-level exclusions:
-1. Spaces and newlines before `<head>` are ignored for historical reasons.
-2. If we put something after `</body>`, then that is automatically moved inside the `body`, at the end, as the HTML spec requires that all content must be inside `<body>`. So there can't be any spaces after `</body>`.
+ที่ระดับบนสุดของเอกสารมีข้อยกเว้นสองจุดที่ควรรู้
+1. เบราว์เซอร์จะข้ามช่องว่างและการขึ้นบรรทัดใหม่ก่อน `<head>` ตามกติกาที่ใช้กันมาตั้งแต่เดิม
+2. ถ้าเขียนข้อความไว้หลัง `</body>` เบราว์เซอร์จะนำข้อความนั้นไปต่อท้ายเนื้อหาใน `<body>` ตามกฎการอ่าน HTML ช่องว่างที่เขียนไว้หลัง `</body>` จึงไม่ได้อยู่ข้างนอก `<body>` ใน DOM
 
-In other cases everything's straightforward -- if there are spaces (just like any character) in the document, then they become text nodes in the DOM, and if we remove them, then there won't be any.
+ในตำแหน่งอื่น ๆ ของตัวอย่างนี้ ถ้ามีช่องว่างคั่นระหว่างแท็ก ก็จะเกิดโหนดข้อความขึ้นตรงนั้น ถ้าลบช่องว่างและการขึ้นบรรทัดใหม่ออก โหนดข้อความที่มีแต่อักขระเหล่านี้ก็จะหายไป
 
-Here are no space-only text nodes:
+ลองดูเอกสารเดิมที่เขียนแท็กติดกัน คราวนี้ไม่มีโหนดข้อความที่มีแต่ช่องว่างหรือการขึ้นบรรทัดใหม่แล้ว
 
 ```html no-beautify
 <!DOCTYPE HTML>
@@ -96,21 +96,21 @@ let node2 = {"name":"HTML","nodeType":1,"children":[{"name":"HEAD","nodeType":1,
 drawHtmlTree(node2, 'div.domtree', 690, 210);
 </script>
 
-```smart header="Spaces at string start/end and space-only text nodes are usually hidden in tools"
-Browser tools (to be covered soon) that work with DOM usually do not show spaces at the start/end of the text and empty text nodes (line-breaks) between tags.
+```smart header="ทำไมบางครั้งเราจึงมองไม่เห็นช่องว่างในเครื่องมือตรวจ DOM"
+เครื่องมือสำหรับนักพัฒนา (developer tools) ในเบราว์เซอร์ที่เราจะลองใช้กันในบทนี้ มักซ่อนช่องว่างที่ต้นและท้ายข้อความ รวมถึงโหนดข้อความที่มีแต่ช่องว่างหรือการขึ้นบรรทัดใหม่ระหว่างแท็ก
 
-Developer tools save screen space this way.
+วิธีนี้ช่วยประหยัดพื้นที่บนหน้าจอ
 
-On further DOM pictures we'll sometimes omit them when they are irrelevant. Such spaces usually do not affect how the document is displayed.
+ภาพ DOM ในตัวอย่างต่อ ๆ ไปก็จะละโหนดเหล่านี้บ้างเมื่อไม่เกี่ยวกับเรื่องที่อธิบาย เพราะโดยทั่วไปช่องว่างในตำแหน่งเหล่านี้ไม่ได้เปลี่ยนหน้าตาของเอกสาร
 ```
 
-## Autocorrection
+## เบราว์เซอร์แก้ HTML ให้อัตโนมัติ
 
-If the browser encounters malformed HTML, it automatically corrects it when making the DOM.
+ถ้าเบราว์เซอร์พบว่าเราเขียน HTML ผิดรูปแบบ ก็จะแก้โครงสร้างให้ขณะสร้าง DOM
 
-For instance, the top tag is always `<html>`. Even if it doesn't exist in the document, it will exist in the DOM, because the browser will create it. The same goes for `<body>`.
+ตัวอย่างเช่น องค์ประกอบบนสุดของเอกสาร HTML คือ `<html>` แม้เราจะไม่ได้เขียนแท็กนี้ไว้ เบราว์เซอร์ก็สร้างให้ใน DOM `<body>` ก็เช่นกัน
 
-As an example, if the HTML file is the single word `"Hello"`, the browser will wrap it into `<html>` and `<body>`, and add the required `<head>`, and the DOM will be:
+สมมติว่าไฟล์ (file) HTML มีแค่คำว่า `"Hello"` เบราว์เซอร์จะสร้าง `<html>` ขึ้นมา ใส่ `<head>` ที่ว่างอยู่ ตามด้วย `<body>` ที่มีข้อความ `"Hello"` เราจึงได้ DOM แบบนี้
 
 
 <div class="domtree"></div>
@@ -121,9 +121,9 @@ let node3 = {"name":"HTML","nodeType":1,"children":[{"name":"HEAD","nodeType":1,
 drawHtmlTree(node3, 'div.domtree', 690, 150);
 </script>
 
-While generating the DOM, browsers automatically process errors in the document, close tags and so on.
+ขณะสร้าง DOM เบราว์เซอร์ยังจัดการกับส่วนอื่น ๆ ที่เขียนไว้ไม่ครบ เช่น ปิดแท็กให้เรา
 
-A document with unclosed tags:
+ลองดูเอกสารที่ไม่ได้เขียนแท็กปิดเลย
 
 ```html no-beautify
 <p>Hello
@@ -132,7 +132,7 @@ A document with unclosed tags:
 <li>Dad
 ```
 
-...will become a normal DOM as the browser reads tags and restores the missing parts:
+เมื่อเบราว์เซอร์อ่านแท็กและเติมส่วนที่ขาดไป ก็จะได้ `<p>` หนึ่งองค์ประกอบตามด้วย `<li>` สามองค์ประกอบ ทั้งสี่อยู่ใน `<body>` ระดับเดียวกัน
 
 <div class="domtree"></div>
 
@@ -142,16 +142,16 @@ let node4 = {"name":"HTML","nodeType":1,"children":[{"name":"HEAD","nodeType":1,
 drawHtmlTree(node4, 'div.domtree', 690, 360);
 </script>
 
-````warn header="Tables always have `<tbody>`"
-An interesting "special case" is tables. By DOM specification they must have `<tbody>` tag, but HTML text may omit it. Then the browser creates `<tbody>` in the DOM automatically.
+````warn header="เมื่อไรเบราว์เซอร์จะเติม `<tbody>` ให้ตาราง"
+ตารางเป็นกรณีพิเศษที่น่าสนใจ เวลาเขียน HTML เราละแท็ก `<tbody>` ได้ ถ้าเบราว์เซอร์อ่านเจอ `<tr>` อยู่ใน `<table>` โดยตรง ก็จะสร้าง `<tbody>` มาครอบแถวให้ใน DOM
 
-For the HTML:
+ลองดู HTML นี้
 
 ```html no-beautify
 <table id="table"><tr><td>1</td></tr></table>
 ```
 
-DOM-structure will be:
+โครงสร้าง DOM ที่ได้จะเป็นแบบนี้
 <div class="domtree"></div>
 
 <script>
@@ -160,14 +160,14 @@ let node5 = {"name":"TABLE","nodeType":1,"children":[{"name":"TBODY","nodeType":
 drawHtmlTree(node5,  'div.domtree', 600, 200);
 </script>
 
-You see? The `<tbody>` appeared out of nowhere. We should keep this in mind while working with tables to avoid surprises.
+สังเกตว่ามี `<tbody>` เพิ่มเข้ามาระหว่าง `<table>` กับ `<tr>` ทั้งที่เราไม่ได้เขียนไว้ อย่าลืมข้อนี้เวลาไล่ดูโหนดในตาราง
 ````
 
-## Other node types
+## โหนดชนิดอื่นใน DOM
 
-There are some other node types besides elements and text nodes.
+นอกจากโหนดองค์ประกอบและโหนดข้อความแล้ว ยังมีโหนดอีกหลายชนิด
 
-For example, comments:
+ลองดูคอมเมนต์ (comment) ในตัวอย่างนี้
 
 ```html
 <!DOCTYPE HTML>
@@ -193,90 +193,90 @@ let node6 = {"name":"HTML","nodeType":1,"children":[{"name":"HEAD","nodeType":1,
 drawHtmlTree(node6, 'div.domtree', 690, 500);
 </script>
 
-We can see here a new tree node type -- *comment node*, labeled as `#comment`, between two text nodes.
+ระหว่างโหนดข้อความสองโหนดใน `<ol>` มีโหนดอีกชนิดหนึ่งเพิ่มเข้ามา คือ *โหนดคอมเมนต์ (comment node)* ที่เขียนว่า `#comment`
 
-We may think -- why is a comment added to the DOM? It doesn't affect the visual representation in any way. But there's a rule -- if something's in HTML, then it also must be in the DOM tree.
+ทำไมคอมเมนต์ถึงอยู่ใน DOM ด้วย ทั้งที่เราไม่เห็นคอมเมนต์บนหน้าเว็บเลย? เพราะ DOM เก็บโครงสร้างของเอกสารไว้ รวมถึงส่วนที่เบราว์เซอร์ไม่ได้แสดงบนหน้าเว็บ
 
-**Everything in HTML, even comments, becomes a part of the DOM.**
+**แม้แต่คอมเมนต์ที่เขียนไว้ใน HTML ก็เป็นส่วนหนึ่งของ DOM**
 
-Even the `<!DOCTYPE...>` directive at the very beginning of HTML is also a DOM node. It's in the DOM tree right before `<html>`. Few people know about that. We are not going to touch that node, we even don't draw it on diagrams, but it's there.
+ถ้าสังเกตให้ดี `<!DOCTYPE...>` ที่ต้นเอกสาร HTML ก็เป็นโหนดใน DOM เช่นกัน โหนดนี้อยู่ก่อน `<html>` พอดี เราจะไม่ได้ใช้งานโหนดนี้ จึงละไว้ในแผนภาพ
 
-The `document` object that represents the whole document is, formally, a DOM node as well.
+แม้แต่ออบเจ็กต์ `document` ที่แทนเอกสารทั้งฉบับก็เป็นโหนดใน DOM ด้วย
 
-There are [12 node types](https://dom.spec.whatwg.org/#node). In practice we usually work with 4 of them:
+ข้อกำหนด (specification) ของ DOM ระบุ[หมายเลขชนิดของโหนดไว้ 12 ค่า](https://dom.spec.whatwg.org/#node) ในงานทั่วไปเราจะเจอโหนดสี่ชนิดนี้บ่อยที่สุด
 
-1. `document` -- the "entry point" into DOM.
-2. element nodes -- HTML-tags, the tree building blocks.
-3. text nodes -- contain text.
-4. comments -- sometimes we can put information there, it won't be shown, but JS can read it from the DOM.
+1. `document` เป็นจุดเริ่มต้นที่เราใช้เข้าถึง DOM
+2. โหนดองค์ประกอบเกิดจากแท็ก HTML และกำหนดโครงสร้างของต้นไม้
+3. โหนดข้อความเก็บข้อความ
+4. โหนดคอมเมนต์ใช้เก็บข้อมูลที่ไม่แสดงบนหน้าเว็บ แต่ JavaScript อ่านจาก DOM ได้
 
-## See it for yourself
+## ลองสำรวจ DOM ด้วยตัวเอง
 
-To see the DOM structure in real-time, try [Live DOM Viewer](https://software.hixie.ch/utilities/js/live-dom-viewer/). Just type in the document, and it will show up as a DOM at an instant.
+ถ้าอยากเห็นโครงสร้าง DOM เปลี่ยนไปทันทีที่เขียน HTML ลองเปิด [Live DOM Viewer](https://software.hixie.ch/utilities/js/live-dom-viewer/) แล้วพิมพ์เอกสารลงไปได้เลย
 
-Another way to explore the DOM is to use the browser developer tools. Actually, that's what we use when developing.
+อีกวิธีหนึ่งคือใช้เครื่องมือสำหรับนักพัฒนาในเบราว์เซอร์ ซึ่งเป็นวิธีที่เราใช้กันเวลาพัฒนาเว็บ
 
-To do so, open the web page [elk.html](elk.html), turn on the browser developer tools and switch to the Elements tab.
+ลองเปิดหน้า [elk.html](elk.html) แล้วเปิดเครื่องมือสำหรับนักพัฒนา จากนั้นไปที่แท็บ (tab) Elements
 
-It should look like this:
+ใน Chrome จะเห็นหน้าตาคล้ายภาพนี้
 
-![](elk.svg)
+![|alt="แท็บ Elements แสดงต้นไม้ DOM ของ elk.html ทางซ้าย โดยเลือก body อยู่ ส่วนทางขวาแสดงกฎ CSS ที่ใช้กับ body"](elk.svg)
 
-You can see the DOM, click on elements, see their details and so on.
+เราคลิกเลือกองค์ประกอบในต้นไม้ DOM เพื่อดูรายละเอียดของแต่ละองค์ประกอบได้
 
-Please note that the DOM structure in developer tools is simplified. Text nodes are shown just as text. And there are no "blank" (space only) text nodes at all. That's fine, because most of the time we are interested in element nodes.
+สังเกตว่าเครื่องมือนี้แสดงโครงสร้าง DOM แบบย่อ โหนดข้อความจะแสดงเป็นข้อความธรรมดา ส่วนโหนดที่มีแต่ช่องว่างจะถูกซ่อนไว้ ปกติเราสนใจโหนดองค์ประกอบเป็นหลัก จึงดูโครงสร้างแบบนี้ได้สะดวก
 
-Clicking the <span class="devtools" style="background-position:-328px -124px"></span> button in the left-upper corner allows us to choose a node from the webpage using a mouse (or other pointer devices) and "inspect" it (scroll to it in the Elements tab). This works great when we have a huge HTML page (and corresponding huge DOM) and would like to see the place of a particular element in it.
+ถ้าอยากรู้ว่าสิ่งที่เห็นบนหน้าเว็บอยู่ตรงไหนใน DOM ให้คลิกปุ่มเลือกองค์ประกอบ <span class="devtools" style="background-position:-328px -124px"></span> ตรงมุมซ้ายบน แล้วใช้เมาส์หรืออุปกรณ์ชี้ตำแหน่งอื่นคลิกเลือกองค์ประกอบบนหน้าเว็บ แท็บ Elements จะเลื่อนไปยังโหนดนั้นให้ วิธีนี้ช่วยได้มากเวลาหน้าเว็บมี HTML จำนวนมากจนหาโหนดที่ต้องการได้ยาก
 
-Another way to do it would be just right-clicking on a webpage and selecting "Inspect" in the context menu.
+อีกวิธีคือคลิกขวาที่จุดที่สนใจบนหน้าเว็บ แล้วเลือก “Inspect” จากเมนูที่ปรากฏ
 
-![](inspect.svg)
+![|alt="เมื่อเลือกตรวจคำว่า smart ในหน้าเว็บ แท็บ Elements จะเน้น li ตัวแรกที่มีคำนี้อยู่"](inspect.svg)
 
-At the right part of the tools there are the following subtabs:
-- **Styles** -- we can see CSS applied to the current element rule by rule, including built-in rules (gray). Almost everything can be edited in-place, including the dimensions/margins/paddings of the box below.
-- **Computed** -- to see CSS applied to the element by property: for each property we can see a rule that gives it (including CSS inheritance and such).
-- **Event Listeners** -- to see event listeners attached to DOM elements (we'll cover them in the next part of the tutorial).
-- ...and so on.
+ด้านขวาของเครื่องมือมีแท็บย่อยหลายแท็บ เช่น
+- **Styles** แสดง CSS ที่ใช้กับองค์ประกอบที่เลือกไว้ทีละกฎ รวมถึงกฎที่เบราว์เซอร์กำหนดมาให้เอง ซึ่งในภาพเป็นสีเทา เราแก้ค่าได้แทบทุกอย่างจากตรงนี้ รวมถึงขนาด ระยะขอบด้านนอก (margin) และระยะขอบด้านใน (padding) ในแผนภาพกล่องด้านล่าง
+- **Computed** แสดงค่า CSS ที่ใช้กับองค์ประกอบแยกตามพร็อพเพอร์ตี้ เราดูได้ว่าแต่ละค่ามาจากกฎไหน รวมถึงค่าที่สืบทอดมา
+- **Event Listeners** แสดงตัวรับฟังอีเวนต์ (event listener) ที่ผูกไว้กับองค์ประกอบใน DOM เราจะเรียนเรื่องนี้ในส่วนถัดไปของบทเรียน
+- ยังมีแท็บอื่น ๆ ให้ลองใช้อีก
 
-The best way to study them is to click around. Most values are editable in-place.
+วิธีทำความคุ้นเคยที่ดีที่สุดคือลองคลิกดูทีละแท็บ ค่าส่วนใหญ่แก้ได้จากตรงนั้นเลย
 
-## Interaction with console
+## ใช้ Elements ร่วมกับคอนโซล (console)
 
-As we work the DOM, we also may want to apply JavaScript to it. Like: get a node and run some code to modify it, to see the result. Here are few tips to travel between the Elements tab and the console.
+ระหว่างสำรวจ DOM เราอาจอยากลองใช้ JavaScript แก้ไขโหนดที่เห็นแล้วดูผลทันที มาดูวิธีส่งโหนดจากแท็บ Elements ไปใช้ในคอนโซล และวิธีย้อนกลับมาหาโหนดใน Elements กัน
 
-For the start:
+เริ่มจากสองขั้นตอนนี้
 
-1. Select the first `<li>` in the Elements tab.
-2. Press `key:Esc` -- it will open console right below the Elements tab.
+1. เลือก `<li>` ตัวแรกในแท็บ Elements
+2. กด `key:Esc` เพื่อเปิดคอนโซลใต้แท็บ Elements
 
-Now the last selected element is available as `$0`, the previously selected is `$1` etc.
+ตอนนี้เราใช้ `$0` อ้างถึงองค์ประกอบที่เลือกล่าสุดได้ ส่วน `$1` คือองค์ประกอบที่เลือกก่อนหน้านั้น ไล่ย้อนกลับไปตามลำดับ
 
-We can run commands on them. For instance, `$0.style.background = 'red'` makes the selected list item red, like this:
+เราสั่งให้ JavaScript ทำงานกับองค์ประกอบเหล่านี้ได้ เช่น ลองพิมพ์ `$0.style.background = 'red'` พื้นหลังของรายการที่เลือกไว้จะเปลี่ยนเป็นสีแดง
 
-![](domconsole0.svg)
+![|alt="เมื่อเปลี่ยนสีจากคอนโซล รายการแรกมีพื้นหลังสีแดง และแท็บ Elements แสดง style ที่เพิ่มให้ li ตัวแรก"](domconsole0.svg)
 
-That's how to get a node from Elements in Console.
+นี่คือวิธีนำโหนดที่เลือกใน Elements มาใช้ใน Console
 
-There's also a road back. If there's a variable referencing a DOM node, then we can use the command `inspect(node)` in Console to see it in the Elements pane.
+ถ้าอยากทำกลับกัน สมมติว่าเรามีตัวแปร (variable) ที่อ้างถึงโหนดใน DOM อยู่แล้ว เราใช้คำสั่ง (command) `inspect(node)` ใน Console เพื่อให้แท็บ Elements แสดงตำแหน่งของโหนดนั้นได้
 
-Or we can just output the DOM node in the console and explore "in-place", like `document.body` below:
+หรือจะแสดงโหนดในคอนโซลแล้วกางดูรายละเอียดตรงนั้นเลยก็ได้ เช่น ลองพิมพ์ `document.body` อย่างในภาพ
 
-![](domconsole1.svg)
+![|alt="คอนโซลแสดง body ที่กางดูเนื้อหาข้างในได้ เมื่อชี้ที่ body ในคอนโซล เบราว์เซอร์จะเน้นพื้นที่ของ body บนหน้าเว็บ"](domconsole1.svg)
 
-That's for debugging purposes of course. From the next chapter on we'll access and modify DOM using JavaScript.
+วิธีเหล่านี้ช่วยให้เราแกะรอยหาสาเหตุของข้อผิดพลาด (error) ได้ ตั้งแต่บทหน้าเป็นต้นไป เราจะเข้าไปอ่านและแก้ไข DOM ด้วย JavaScript
 
-The browser developer tools are a great help in development: we can explore the DOM, try things and see what goes wrong.
+เครื่องมือสำหรับนักพัฒนาช่วยเราได้มากระหว่างเขียนโปรแกรม ทั้งสำรวจ DOM ทดลองแก้ค่า และดูว่าเกิดข้อผิดพลาดตรงไหน
 
-## Summary
+## สรุปเรื่องต้นไม้ DOM
 
-An HTML/XML document is represented inside the browser as the DOM tree.
+เบราว์เซอร์ใช้ต้นไม้ DOM แทนโครงสร้างของเอกสาร HTML หรือ XML
 
-- Tags become element nodes and form the structure.
-- Text becomes text nodes.
-- ...etc, everything in HTML has its place in DOM, even comments.
+- แท็กกลายเป็นโหนดองค์ประกอบและกำหนดโครงสร้างของต้นไม้
+- ข้อความกลายเป็นโหนดข้อความ
+- แม้แต่คอมเมนต์ใน HTML ก็มีที่อยู่ใน DOM
 
-We can use developer tools to inspect DOM and modify it manually.
+เราใช้เครื่องมือสำหรับนักพัฒนาตรวจดู DOM และลองแก้ไขด้วยตัวเองได้
 
-Here we covered the basics, the most used and important actions to start with. There's an extensive documentation about Chrome Developer Tools at <https://developers.google.com/web/tools/chrome-devtools>. The best way to learn the tools is to click here and there, read menus: most options are obvious. Later, when you know them in general, read the docs and pick up the rest.
+บทนี้เราได้ลองใช้เครื่องมือพื้นฐานที่จำเป็นและใช้บ่อยไปแล้ว ลองคลิกดูส่วนต่าง ๆ และอ่านชื่อเมนูเพื่อทำความคุ้นเคยกับเครื่องมือ หลายเมนูแค่เห็นชื่อก็พอเดาได้ว่าทำอะไร เมื่อเริ่มใช้คล่องแล้ว ค่อยดูความสามารถอื่น ๆ ในคู่มือ Chrome DevTools ที่ <https://developers.google.com/web/tools/chrome-devtools>
 
-DOM nodes have properties and methods that allow us to travel between them, modify them, move around the page, and more. We'll get down to them in the next chapters.
+โหนดใน DOM ยังมีพร็อพเพอร์ตี้และเมธอด (method) ที่ให้เราเข้าถึงโหนดอื่น แก้ไขโหนด ย้ายตำแหน่งบนหน้าเว็บ และทำอย่างอื่นได้อีกมาก เราจะเริ่มใช้กันในบทต่อ ๆ ไป
